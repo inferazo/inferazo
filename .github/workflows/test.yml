@@ -1,0 +1,17 @@
+name: test
+on: [push, pull_request]
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      # Recipe tests run against a checkout of inferazo/recipes beside this repo and skip when it is absent.
+      # Both repos are private until release; once public, add:
+      #   - uses: actions/checkout@v4
+      #     with: {repository: inferazo/recipes, path: recipes}
+      #   and move it to ../recipes before pytest.
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: pip install -e . pytest
+      - run: pytest -q tests
+      - run: inferazo --version
