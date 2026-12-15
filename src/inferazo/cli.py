@@ -30,7 +30,11 @@ def main(argv: list[str] | None = None) -> int:
     if a.cmd == "bench":
         print("inferazo bench arrives in v0.1. Until then see https://github.com/inferazo/inferazo#roadmap", file=sys.stderr)
         return 2
-    rec = rc.load(a.id, a.recipes_dir)
+    try:
+        rec = rc.load(a.id, a.recipes_dir)
+    except (LookupError, OSError) as e:
+        print(f"inferazo: {e}", file=sys.stderr)
+        return 1
     tdir = a.recipes_dir
     if a.llama_swap:
         print(rc.llama_swap_entry(rec, a.models_dir, tdir), end="")

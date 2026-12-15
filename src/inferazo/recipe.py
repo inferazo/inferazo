@@ -4,6 +4,7 @@ from __future__ import annotations
 import json
 import os
 import shlex
+import urllib.error
 import urllib.request
 from pathlib import Path
 
@@ -16,10 +17,20 @@ def load(recipe_id: str, recipes_dir: str | None = None) -> dict:
     """Read recipes/<id>.yaml from a local checkout, or from GitHub when no directory is given."""
     recipes_dir = recipes_dir or os.environ.get("INFERAZO_RECIPES")
     if recipes_dir:
-        text = (Path(recipes_dir) / "recipes" / f"{recipe_id}.yaml").read_text()
+        path = Path(recipes_dir) / "recipes" / f"{recipe_id}.yaml"
+        if not path.is_file():
+            known = sorted(p.stem for p in (Path(recipes_dir) / "recipes").glob("*.yaml"))
+            raise LookupError(f"no recipe called {recipe_id!r} in {recipes_dir}"
+                              + (f". Available: {', '.join(known)}" if known else ""))
+        text = path.read_text()
     else:
-        with urllib.request.urlopen(RAW.format(path=f"recipes/{recipe_id}.yaml"), timeout=20) as r:
-            text = r.read().decode()
+        try:
+            with urllib.request.urlopen(RAW.format(path=f"recipes/{recipe_id}.yaml"), timeout=20) as r:
+                text = r.read().decode()
+        except urllib.error.HTTPError as e:
+            if e.code == 404:
+                raise LookupError(f"no recipe called {recipe_id!r} at github.com/inferazo/recipes") from None
+            raise
     recipe = yaml.safe_load(text)
     if False in recipe.get("reasoning", {}):
         raise ValueError(f"{recipe_id}: write \"off\": with quotes, or YAML reads the key as false")
