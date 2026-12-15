@@ -31,3 +31,11 @@ def test_llama_swap_uses_port_macro():
 def test_cli_summary(capsys):
     assert cli.main(["recipe", "qwen4-35b-a3b", "--recipes-dir", str(RECIPES), "--summary"]) == 0
     assert json.loads(capsys.readouterr().out)["tools"] == "12/12"
+
+
+def test_unknown_recipe_lists_the_known_ones(tmp_path):
+    import pytest
+    (tmp_path / "recipes").mkdir()
+    (tmp_path / "recipes" / "a-model.yaml").write_text("id: a-model\n")
+    with pytest.raises(LookupError, match="Available: a-model"):
+        rc.load("nope", str(tmp_path))
