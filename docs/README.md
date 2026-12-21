@@ -95,7 +95,7 @@ Every page starts with a line saying who it is for. Where the hosted trial and y
 | [What is logged](security/logging.md)                                  | The activity log, container logs, what is never recorded                               |
 | [Encryption at rest](security/encryption-at-rest.md)                   | Workspace keys, Vault and your own key, rotation, crypto-shredding, search trade-offs  |
 | [Bots' computers: acceptable use](security/computer-acceptable-use.md) | What the computer will not do (CAPTCHAs, spam, scraping), its limits, prohibited use   |
-| Desktop isolation (internal, not published)                        | How the hosted service keeps each bot computer in its own microVM, and the escape test |
+| Desktop isolation (internal, not published)                            | How the hosted service keeps each bot computer in its own microVM, and the escape test |
 
 ## Internal notes
 

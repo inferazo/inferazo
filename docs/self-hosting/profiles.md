@@ -55,8 +55,8 @@ The compose file pulls the images of its own services. These three are started o
 and have no service in the file, so `docker compose pull` does not fetch them. Get them onto the server once, and
 again after each update:
 
-| Image                                                   | Used by                                                        | How                                                                                                 |
-| ------------------------------------------------------- | -------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- |
+| Image                                               | Used by                                                        | How                                                                                                 |
+| --------------------------------------------------- | -------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- |
 | `ghcr.io/inferazo/inferazo-stack-meetbot:<tag>`     | The meeting bot                                                | `docker pull` it at your `INFERAZO_TAG`.                                                            |
 | `ghcr.io/inferazo/inferazo-stack-mcp-sandbox:<tag>` | Command-line MCP servers added by hand (Apps → Add MCP server) | `docker pull` it at your `INFERAZO_TAG`.                                                            |
-| `inferazo/code-sandbox:1`                               | The Coding area's agent                                        | Build it: `docker build -f infra/sandbox/code.Dockerfile -t inferazo/code-sandbox:1 infra/sandbox`. |
+| `inferazo/code-sandbox:1`                           | The Coding area's agent                                        | Build it: `docker build -f infra/sandbox/code.Dockerfile -t inferazo/code-sandbox:1 infra/sandbox`. |
