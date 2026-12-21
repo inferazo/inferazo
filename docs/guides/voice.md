@@ -16,8 +16,7 @@ Kokoro 82M (Apache-2.0), Qwen3-TTS 1.7B (Apache-2.0), Chatterbox (MIT), CosyVoic
 
 On Inferazo Cloud you pick one of six voices and a speed, and press **Speak**; the result is an MP3. Speech is made
 by Kokoro 82M through OpenRouter's zero-data-retention providers. The limit is 20 clips a day per workspace (the day
-is counted in UTC), and each clip counts against the spend cap. Voice cloning is not part of the trial. Don't use
-real client data in the trial.
+is counted in UTC), and each clip counts against the spend cap. Voice cloning is not part of the trial.
 
 ## Voice cloning (admins)
 

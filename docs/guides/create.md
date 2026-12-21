@@ -72,7 +72,6 @@ or train on it); pictures, narration, captions and the render stay on your serve
 - Captions come from Inferazo's own speech to text. Your audio does not go to an outside AI company.
 - One render at a time per workspace, and 10 drafts and changes a day per workspace (the day is counted in UTC).
   The model, narration and pictures count against the spend cap.
-- Don't use real client data in the trial.
 
 ## Bots
 

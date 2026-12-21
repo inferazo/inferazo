@@ -101,11 +101,10 @@ and `packages/media/src/openrouter.ts`, with the API and licence links).
 - kie's result URLs expire after about 14 days: each result is downloaded at once into the tenant's storage and
   served from there; the browser never gets a kie URL.
 - Every result and the tab carry the label from `lib/privacy.ts` (`kieTrialLabel` for kie, `trialPreviewLabel` for
-  OpenRouter): e.g. "Trial preview: made by Z-Image Turbo (open weights, Apache-2.0) via kie.ai, a third-party API:
+  OpenRouter): e.g. "Made by Z-Image Turbo (open weights, Apache-2.0) via kie.ai, a third-party API:
   kie keeps the files for 14 days and its logs for 2 months, and its terms let it use what you send to run and
   improve its service without saying whether that includes training. On your own server this runs on the same open
-  model (Z-Image Turbo) and nothing leaves your office." Above the inputs: "Trial only: don't use real client data
-  here."
+  model (Z-Image Turbo) and nothing leaves your office."
 - Limits per workspace per UTC day: `TRIAL_IMAGES_PER_DAY` (10), `TRIAL_VIDEOS_PER_DAY` (1), `TRIAL_SPEECH_PER_DAY`
   (20). Clips are 6 s at 720p (LTX 2.5 fast's shortest; `TRIAL_VIDEO_SECONDS` may raise it to 8 or 10). Model
   overrides `TRIAL_IMAGE_MODEL` / `TRIAL_SPEECH_MODEL` / `TRIAL_VIDEO_MODEL` are treated as closed and not

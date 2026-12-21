@@ -38,5 +38,5 @@ trial. Pictures (Z-Image Turbo, Apache-2.0) and clips (LTX 2.5 Fast, 6 seconds a
 Lightricks' community licence, which is not an OSI licence) are made through kie.ai, a third-party API: kie keeps the
 files for 14 days and its logs for 2 months, and its terms let it use what you send to run and improve its service
 without saying whether that includes training. Limits: 10 pictures and 1 clip a day per workspace (the day is counted
-in UTC), counted against the spend cap. Don't use real client data in the trial. On your own server nothing is sent
+in UTC), counted against the spend cap. On your own server nothing is sent
 to kie.ai.

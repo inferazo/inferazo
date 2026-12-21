@@ -144,5 +144,5 @@ of page and builds one. See [Pages](pages.md).
 On your own server, by the office's model on the server, unless your admin chose OpenRouter for Ask in Model
 sources (the line above the chat says so). On Inferazo Cloud, your documents are searched on Inferazo's server and
 answers are written by an open model through OpenRouter's zero-data-retention providers (they agree not to store or
-train on it). Don't use real client data in the trial. See
+train on it). See
 [What leaves the server](../security/what-leaves-the-server.md).

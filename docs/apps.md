@@ -39,6 +39,6 @@ skills work on workspace documents.
 
 ## Trial labels
 
-In the hosted trial every card says where its data goes (`appDataLabel` in `apps/web/lib/privacy.ts`): through the
-trial and, for a company's service, that company's servers, with "don't use real client data". On your own server
+On Inferazo Cloud every card says where its data goes (`appDataLabel` in `apps/web/lib/privacy.ts`): through
+Inferazo Cloud and, for a company's service, that company's servers. On your own server
 it says the server talks to the app directly with the office's keys, or that the data stays on the network.

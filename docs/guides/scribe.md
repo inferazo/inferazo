@@ -94,7 +94,7 @@ with a flag ("The draft was cut off at the model's length limit") so you can che
 
 On your own server the recording is transcribed and the note drafted on the server; the audio and the note don't go
 to an outside AI company. On Inferazo Cloud transcription runs on Inferazo's server and the note is drafted by an
-open model through OpenRouter's zero-data-retention providers. Don't use real client data in the trial.
+open model through OpenRouter's zero-data-retention providers.
 
 Meetings in Teams, Zoom or Jitsi: press **Meeting bot**, and see [Meetings](meetings.md). Recordings and notes are
 also listed in your [Library](library.md).
