@@ -160,4 +160,9 @@ describe("no free trial (TRIAL_DAYS=0, the hosted service since 20 Dec 2026)", (
   it("a paid plan has full access", () => {
     expect(accessOf({ plan: "personal", planStatus: "active" }).level).toBe("full");
   });
+  it("a paid plan keeps full access after its old trial date (the bot broker relies on this)", () => {
+    const past = new Date(Date.now() - 86_400_000);
+    expect(accessOf({ plan: "team", planStatus: "active", trialEndsAt: past }).level).toBe("full");
+    expect(accessOf({ plan: "trial", trialEndsAt: past }).level).toBe("read_only");
+  });
 });

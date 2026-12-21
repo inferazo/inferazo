@@ -10,7 +10,7 @@
  */
 import { createHash, randomBytes } from "node:crypto";
 import http from "node:http";
-import { type AppConfig, log, SYSTEM_TENANT } from "@inferazo/core";
+import { type AppConfig, accessOf, log, SYSTEM_TENANT } from "@inferazo/core";
 import {
   botApprovals,
   botRuns,
@@ -1585,7 +1585,12 @@ export class BotBroker {
     const ctx = await withTenant(this.d.db, a.tenantId, async (tx) => {
       const { run, bot } = await this.load(tx, a);
       const [settings] = await tx.select().from(tenantSettings).where(eq(tenantSettings.tenantId, a.tenantId));
-      if (settings?.trialEndsAt && settings.trialEndsAt.getTime() < Date.now()) return { err: "The trial has ended" };
+      // The same rule as the web app (packages/core plans.ts accessOf): a paid plan runs whatever its old trial date
+      // says; a read-only workspace (trial over, plan ended, payment failed past grace) gets the reason. Until 21 Dec
+      // 2026 this looked only at trial_ends_at, so a workspace that subscribed after its trial still got "The trial has
+      // ended" from every bot.
+      const access = settings ? accessOf(settings) : null;
+      if (access && access.level !== "full") return { err: access.reason ?? "The trial has ended" };
       try {
         // The routine's or the bot's own model (bot-models.ts), then the bot's own backup and the backup models for
         // "bots" (Model sources): tried in order when the main one is unreachable, times out, has a server error or
