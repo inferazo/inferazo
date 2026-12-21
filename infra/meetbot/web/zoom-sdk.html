@@ -1,0 +1,17 @@
+<!doctype html>
+<!-- Inferazo meeting bot, Zoom Meeting SDK route. This page and zoom-sdk.js are Inferazo's (Apache-2.0). Zoom's
+     Meeting SDK for web is NOT in this image: zoom-sdk.js loads it, unmodified, from Zoom's servers at run time,
+     under the customer's own Meeting SDK app (docs/meetings.md). -->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Zoom meeting</title>
+    <script src="zoom-sdk.js"></script>
+  </head>
+  <body>
+    <div id="zmmtg-root"></div>
+    <script>
+      izZoomStart(JSON.parse(decodeURIComponent(location.hash.slice(1) || "%7B%7D")));
+    </script>
+  </body>
+</html>

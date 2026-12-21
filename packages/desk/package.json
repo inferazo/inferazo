@@ -1,0 +1,31 @@
+{
+  "name": "@inferazo/desk",
+  "version": "0.1.0",
+  "private": true,
+  "license": "Apache-2.0",
+  "type": "module",
+  "exports": {
+    ".": "./src/token.ts",
+    "./proxy": "./src/proxy.ts",
+    "./agent": "./src/agent.ts",
+    "./demo-tasks": "./src/demo-tasks.ts",
+    "./egress": "./src/egress.ts",
+    "./hosts": "./src/hosts.ts",
+    "./file-types": "./src/file-types.ts",
+    "./terminal": "./src/terminal.ts",
+    "./playbooks": "./src/playbooks.ts",
+    "./robots": "./src/robots.ts",
+    "./bot-check": "./src/bot-check.ts",
+    "./relay": "./src/relay.ts",
+    "./relay-protocol": "./src/relay-protocol.ts",
+    "./local-addresses": "./src/local-addresses.ts",
+    "./host-protocol": "./src/host-protocol.ts",
+    "./guest-protocol": "./src/guest-protocol.ts",
+    "./desk-env": "./src/desk-env.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -p .",
+    "proxy": "node src/proxy.ts",
+    "egress": "node src/egress.ts"
+  }
+}

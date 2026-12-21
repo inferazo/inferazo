@@ -1,0 +1,36 @@
+{
+  "name": "inferazo-stack",
+  "private": true,
+  "version": "0.1.0",
+  "license": "Apache-2.0",
+  "type": "module",
+  "packageManager": "pnpm@11.25.0",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "pnpm --filter @inferazo/web dev",
+    "build": "pnpm --filter @inferazo/web build",
+    "db:migrate": "pnpm --filter @inferazo/db migrate",
+    "db:generate": "pnpm --filter @inferazo/db generate",
+    "lint": "biome check .",
+    "format": "biome format --write .",
+    "typecheck": "pnpm -r --parallel typecheck",
+    "test": "vitest run --project unit",
+    "test:integration": "bash scripts/test-integration.sh",
+    "test:live-openrouter": "RUN_OPENROUTER_LIVE=1 vitest run --project live",
+    "licenses:check": "node scripts/check-licenses.mjs"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.6.11",
+    "@types/node": "^26.6.12",
+    "@types/pg": "^8.23.1",
+    "esbuild": "^0.28.2",
+    "fflate": "0.8.4",
+    "happy-dom": "^21.0.4",
+    "pg": "^8.23.1",
+    "tsx": "^4.23.16",
+    "typescript": "~6.0.3",
+    "vitest": "^5.1.2"
+  }
+}

@@ -1,0 +1,223 @@
+{
+  "comment": "Vetted external MCP servers the gateway may run, one per app. OSI licences only, each read from the repository's LICENSE file with `gh api repos/<repo>/license` on 16 Dec 2026; stars and last push from `gh api repos/<repo>` the same day. Pin the commit or image tag before an install. Only twenty-crm has been run by us (CRM head-to-head and the M3 integration test); the rest are listed, not yet tested, and run only on-prem, sandboxed. readOnlyTools: regex of tool names treated as read-only; every other tool counts as a write tool. Left out: HubSpot (no maintained OSI server: the best, baryhuang/mcp-hubspot, MIT, was last pushed Nov 2025; HubSpot's own mcp-server repo has no licence), Activepieces and n8n (licences, see docs/DECISIONS.md).",
+  "checked": "2026-12-16",
+  "servers": [
+    {
+      "id": "twenty-crm",
+      "name": "Twenty CRM",
+      "repo": "mhenry3164/twenty-crm-mcp-server",
+      "licence": "MIT",
+      "licenceFile": "LICENSE",
+      "stars": 110,
+      "lastPush": "2026-07-30",
+      "tested": "Tested by us on 16 Dec: did 9 of 11 CRM tasks, resisted both planted attacks, starts in 0.3 seconds, uses about 80 MB when idle and made no outside calls. Our automated tests also run it against a stand-in Twenty server.",
+      "transport": "stdio",
+      "launch": {
+        "docker": {
+          "build": "https://github.com/mhenry3164/twenty-crm-mcp-server.git",
+          "commit": "47a2e77f1c57f1c15748a640c6fddffd02dbbce2",
+          "image": "inferazo/mcp-twenty-crm:47a2e77"
+        },
+        "node": { "entry": "index.js" }
+      },
+      "network": "egress",
+      "env": [
+        { "name": "TWENTY_API_KEY", "label": "Twenty API key", "secret": true, "required": true },
+        {
+          "name": "TWENTY_BASE_URL",
+          "label": "Twenty address",
+          "secret": false,
+          "required": false,
+          "default": "https://api.twenty.com"
+        }
+      ],
+      "readOnlyTools": "^(get_|list_|search_)",
+      "defaultScope": { "access": "read", "tools": "readOnly" },
+      "keysFrom": "Twenty → Settings → APIs & Webhooks → Create API key"
+    },
+    {
+      "id": "quickbooks-online",
+      "name": "QuickBooks Online",
+      "repo": "intuit/quickbooks-online-mcp-server",
+      "licence": "Apache-2.0",
+      "licenceFile": "LICENSE",
+      "stars": 475,
+      "lastPush": "2026-12-08",
+      "tested": "not yet",
+      "transport": "stdio",
+      "launch": {
+        "docker": {
+          "build": "https://github.com/intuit/quickbooks-online-mcp-server.git",
+          "commit": "pin-before-install"
+        }
+      },
+      "network": "egress",
+      "env": [
+        { "name": "QUICKBOOKS_CLIENT_ID", "label": "Client ID", "secret": false, "required": true },
+        { "name": "QUICKBOOKS_CLIENT_SECRET", "label": "Client secret", "secret": true, "required": true },
+        { "name": "QUICKBOOKS_REFRESH_TOKEN", "label": "Refresh token", "secret": true, "required": true },
+        { "name": "QUICKBOOKS_REALM_ID", "label": "Company (realm) ID", "secret": false, "required": true },
+        {
+          "name": "QUICKBOOKS_ENVIRONMENT",
+          "label": "sandbox or production",
+          "secret": false,
+          "required": false,
+          "default": "production"
+        }
+      ],
+      "readOnlyTools": "^(get_|list_|search_|read_|query_)",
+      "defaultScope": { "access": "read", "tools": "readOnly" },
+      "keysFrom": "developer.intuit.com → an app in the office's own Intuit developer account (production needs Intuit's approval steps: check before promising)"
+    },
+    {
+      "id": "xero",
+      "name": "Xero",
+      "repo": "XeroAPI/xero-mcp-server",
+      "licence": "MIT",
+      "licenceFile": "LICENSE",
+      "stars": 402,
+      "lastPush": "2026-11-10",
+      "tested": "not yet",
+      "transport": "stdio",
+      "launch": {
+        "docker": { "build": "https://github.com/XeroAPI/xero-mcp-server.git", "commit": "pin-before-install" }
+      },
+      "network": "egress",
+      "env": [
+        { "name": "XERO_CLIENT_ID", "label": "Custom connection client ID", "secret": false, "required": true },
+        { "name": "XERO_CLIENT_SECRET", "label": "Custom connection client secret", "secret": true, "required": true }
+      ],
+      "readOnlyTools": "^(list-|get-|list_|get_)",
+      "defaultScope": { "access": "read", "tools": "readOnly" },
+      "keysFrom": "developer.xero.com → My Apps → a Custom Connection in the office's own Xero organisation"
+    },
+    {
+      "id": "slack",
+      "name": "Slack",
+      "repo": "korotovsky/slack-mcp-server",
+      "licence": "MIT",
+      "licenceFile": "LICENSE",
+      "stars": 1932,
+      "lastPush": "2026-07-16",
+      "tested": "not yet",
+      "transport": "stdio",
+      "launch": { "docker": { "image": "ghcr.io/korotovsky/slack-mcp-server:latest", "pin": "pin-before-install" } },
+      "network": "egress",
+      "env": [{ "name": "SLACK_MCP_XOXB_TOKEN", "label": "Bot token (xoxb-…)", "secret": true, "required": true }],
+      "readOnlyTools": "^(channels_list|conversations_history|conversations_replies|conversations_search_messages|users_)",
+      "defaultScope": { "access": "read", "tools": "readOnly" },
+      "keysFrom": "api.slack.com/apps → Create app → from scratch in the office's workspace → bot scopes → install → copy the bot token"
+    },
+    {
+      "id": "github",
+      "name": "GitHub",
+      "repo": "github/github-mcp-server",
+      "licence": "MIT",
+      "licenceFile": "LICENSE",
+      "stars": 35325,
+      "lastPush": "2026-12-16",
+      "tested": "not yet",
+      "transport": "stdio",
+      "launch": { "docker": { "image": "ghcr.io/github/github-mcp-server", "pin": "pin-before-install" } },
+      "network": "egress",
+      "env": [
+        {
+          "name": "GITHUB_PERSONAL_ACCESS_TOKEN",
+          "label": "Fine-grained access token",
+          "secret": true,
+          "required": true
+        },
+        {
+          "name": "GITHUB_READ_ONLY",
+          "label": "Read-only mode (1 = on)",
+          "secret": false,
+          "required": false,
+          "default": "1"
+        }
+      ],
+      "readOnlyTools": "^(get_|list_|search_)",
+      "defaultScope": { "access": "read", "tools": "readOnly" },
+      "keysFrom": "github.com → Settings → Developer settings → Fine-grained tokens, limited to the chosen repositories"
+    },
+    {
+      "id": "gitlab",
+      "name": "GitLab",
+      "repo": "zereight/gitlab-mcp",
+      "licence": "MIT",
+      "licenceFile": "LICENSE",
+      "stars": 2161,
+      "lastPush": "2026-12-16",
+      "tested": "not yet",
+      "transport": "stdio",
+      "launch": { "node": { "package": "@zereight/mcp-gitlab", "version": "pin-before-install" } },
+      "network": "egress",
+      "env": [
+        {
+          "name": "GITLAB_PERSONAL_ACCESS_TOKEN",
+          "label": "Project or group access token",
+          "secret": true,
+          "required": true
+        },
+        {
+          "name": "GITLAB_API_URL",
+          "label": "GitLab API address",
+          "secret": false,
+          "required": false,
+          "default": "https://gitlab.com/api/v4"
+        },
+        {
+          "name": "GITLAB_READ_ONLY_MODE",
+          "label": "Read-only mode",
+          "secret": false,
+          "required": false,
+          "default": "true"
+        }
+      ],
+      "readOnlyTools": "^(get_|list_|search_)",
+      "defaultScope": { "access": "read", "tools": "readOnly" },
+      "keysFrom": "GitLab → project or group → Settings → Access tokens"
+    },
+    {
+      "id": "postgres",
+      "name": "PostgreSQL (read-only)",
+      "repo": "crystaldba/postgres-mcp",
+      "licence": "MIT",
+      "licenceFile": "LICENSE",
+      "stars": 3548,
+      "lastPush": "2026-11-30",
+      "tested": "not yet",
+      "transport": "stdio",
+      "launch": {
+        "docker": {
+          "image": "crystaldba/postgres-mcp",
+          "args": ["--access-mode=restricted"],
+          "pin": "pin-before-install"
+        }
+      },
+      "network": "egress",
+      "env": [
+        { "name": "DATABASE_URI", "label": "Database address (a read-only user)", "secret": true, "required": true }
+      ],
+      "readOnlyTools": "^(list_|get_|explain_|analyze_|execute_sql)",
+      "defaultScope": { "access": "read", "tools": "readOnly" },
+      "keysFrom": "The office's database admin creates a read-only role for it"
+    },
+    {
+      "id": "filesystem",
+      "name": "Folder (MCP reference server)",
+      "repo": "modelcontextprotocol/servers",
+      "licence": "MIT OR Apache-2.0",
+      "licenceFile": "LICENSE (relicensing from MIT to Apache-2.0; both OSI)",
+      "stars": 92940,
+      "lastPush": "2026-12-13",
+      "tested": "not yet; the built-in Server folder connector covers read-only folders",
+      "transport": "stdio",
+      "launch": { "node": { "package": "@modelcontextprotocol/server-filesystem", "version": "pin-before-install" } },
+      "network": "none",
+      "env": [],
+      "readOnlyTools": "^(read_|list_|search_|get_|directory_tree)",
+      "defaultScope": { "access": "read", "tools": "readOnly" },
+      "keysFrom": "Nothing: a folder mounted on the server"
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+# The desktop microVMs' bridge izdesk0 and its nftables tables (docs/security/desk-isolation.md).
+[Unit]
+Description=Inferazo desk bridge and firewall
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/opt/inferazo-desk/desk-net.sh up
+ExecStop=/opt/inferazo-desk/desk-net.sh down
+
+[Install]
+WantedBy=multi-user.target

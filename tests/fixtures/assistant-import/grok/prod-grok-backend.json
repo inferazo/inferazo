@@ -1,0 +1,29 @@
+{
+  "conversations": [
+    {
+      "conversation": {
+        "id": "fixture-grok-1",
+        "title": "Supplier list cleanup",
+        "create_time": "2026-12-01T10:00:00Z"
+      },
+      "responses": [
+        {
+          "response": {
+            "_id": "r2",
+            "sender": "ASSISTANT",
+            "message": "Merge duplicates by VAT number first.",
+            "create_time": { "$date": { "$numberLong": "1764583260000" } }
+          }
+        },
+        {
+          "response": {
+            "_id": "r1",
+            "sender": "human",
+            "message": "How do I clean up a supplier list with duplicates?",
+            "create_time": { "$date": { "$numberLong": "1764583200000" } }
+          }
+        }
+      ]
+    }
+  ]
+}

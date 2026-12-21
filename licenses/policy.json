@@ -1,0 +1,18 @@
+{
+  "comment": "Licence policy for every dependency (npm and Python). Allowed: OSI-approved permissive licences. Weak copyleft (MPL, LGPL), strong copyleft (GPL, AGPL), source-available (SSPL, BUSL, Elastic, Commons Clause) and unknown licences fail the check unless the package is listed in exceptions.json with a reason. Reviewed by: nobody yet; a lawyer should read this list before the first sale.",
+  "allowed": [
+    "MIT",
+    "MIT-0",
+    "MIT-CMU",
+    "Apache-2.0",
+    "ISC",
+    "BSD-2-Clause",
+    "BSD-3-Clause",
+    "0BSD",
+    "Zlib",
+    "PSF-2.0",
+    "BlueOak-1.0.0",
+    "Unlicense",
+    "Python-2.0"
+  ]
+}

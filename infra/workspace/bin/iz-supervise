@@ -1,0 +1,31 @@
+#!/bin/sh
+# PID 1's only child (HostConfig.Init gives the container tini). Maps the web app's unix sockets in /sock to local
+# ports, and keeps the project's preview (the dev server in /sock/dev.sh, written by the web app) running.
+#   127.0.0.1:11434  -> /sock/model.sock    model relay (OpenAI-compatible; the web app adds the key and meters it)
+#   127.0.0.1:3128   -> /sock/egress.sock   egress proxy (HTTP_PROXY): registries, github/gitlab, approved hosts
+#   /sock/preview.sock -> 127.0.0.1:$IZ_PORT  the preview the web app shows (and proxies HMR websockets to)
+umask 000
+mkdir -p "$HOME" /tmp/iz
+socat TCP-LISTEN:11434,bind=127.0.0.1,fork,reuseaddr UNIX-CONNECT:/sock/model.sock 2>/dev/null &
+socat TCP-LISTEN:3128,bind=127.0.0.1,fork,reuseaddr UNIX-CONNECT:/sock/egress.sock 2>/dev/null &
+socat UNIX-LISTEN:/sock/preview.sock,fork,mode=777,unlink-early TCP:127.0.0.1:"${IZ_PORT:-5173}" 2>/dev/null &
+: > /sock/dev.log
+# Keep the preview log under 2 MB.
+( while :; do
+    if [ "$(stat -c %s /sock/dev.log 2>/dev/null || echo 0)" -gt 2000000 ]; then
+      tail -c 400000 /sock/dev.log > /tmp/iz/dev.tail && cat /tmp/iz/dev.tail > /sock/dev.log
+    fi
+    sleep 20
+  done ) &
+while :; do
+  if [ -f /sock/dev.sh ] && [ ! -f /tmp/iz/dev.paused ]; then
+    echo "[inferazo] starting the preview" >> /sock/dev.log
+    started=$(date +%s)
+    setsid sh -c 'echo $$ > /tmp/iz/dev.pgid; exec sh /sock/dev.sh' >> /sock/dev.log 2>&1 < /dev/null &
+    wait $!
+    echo "[inferazo] the preview stopped (exit $?)" >> /sock/dev.log
+    # A preview that dies at once (no dependencies yet, a syntax error) is retried slowly.
+    if [ $(( $(date +%s) - started )) -lt 10 ]; then sleep 8; fi
+  fi
+  sleep 2
+done

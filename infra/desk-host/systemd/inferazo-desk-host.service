@@ -1,0 +1,49 @@
+# The desk host (apps/desk-host): starts and drives the desktop microVMs. User izdesk: not in the docker, sudo or kvm
+# groups, no root, and no IP networking at all: the web app's API (api.sock), nginx's /desk/ (view.sock), the root
+# helper, the egress proxy's control socket and the VMs' vsock sockets are all unix sockets.
+[Unit]
+Description=Inferazo desk host
+Requires=inferazo-desk-net.service inferazo-desk-vmctl.socket inferazo-desk-egress.service
+After=inferazo-desk-net.service inferazo-desk-vmctl.socket inferazo-desk-egress.service
+
+[Service]
+User=izdesk
+Group=izdesk
+SupplementaryGroups=izdesk-egress izdesk-api
+EnvironmentFile=/etc/inferazo-desk/desk-host.env
+ExecStart=/opt/inferazo-desk/node/bin/node /opt/inferazo-desk/desk-host.mjs
+Restart=always
+RestartSec=2
+IPAddressDeny=any
+RuntimeDirectory=inferazo-desk-view
+RuntimeDirectoryMode=0755
+# jail: only to connect to the VMs' vsock sockets (the directory modes give it nothing else there).
+ReadWritePaths=/var/lib/inferazo-desk/api /var/lib/inferazo-desk/homes /var/lib/inferazo-desk/dl /var/lib/inferazo-desk/log /var/lib/inferazo-desk/jail
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectKernelLogs=yes
+ProtectControlGroups=yes
+ProtectClock=yes
+ProtectHostname=yes
+ProtectProc=invisible
+RestrictAddressFamilies=AF_UNIX
+RestrictNamespaces=yes
+RestrictRealtime=yes
+RestrictSUIDSGID=yes
+LockPersonality=yes
+CapabilityBoundingSet=
+AmbientCapabilities=
+SystemCallArchitectures=native
+SystemCallFilter=@system-service
+SystemCallErrorNumber=EPERM
+UMask=0007
+MemoryMax=1G
+TasksMax=512
+
+[Install]
+WantedBy=multi-user.target

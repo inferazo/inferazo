@@ -1,0 +1,191 @@
+/* Routines page: template gallery, grouped list, calendar, ask-for-changes chat, run history. */
+.rt-bar {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+  margin: 10px 0 6px;
+}
+.rt-bar .grow {
+  flex: 1;
+}
+.rt-seg {
+  margin: 0;
+  padding: 0;
+  min-inline-size: 0;
+  display: inline-flex;
+  border: 1px solid var(--ln);
+  border-radius: 8px;
+  overflow: hidden;
+}
+.rt-seg button {
+  background: none;
+  border: 0;
+  padding: 6px 12px;
+  color: inherit;
+  cursor: pointer;
+  font: inherit;
+}
+.rt-seg button[aria-pressed="true"] {
+  background: var(--ln);
+  font-weight: 600;
+}
+.rt-group h3 {
+  margin: 18px 0 4px;
+  font-size: 15px;
+}
+.rt-tag {
+  font-size: 11px;
+  border-radius: 6px;
+  padding: 1px 6px;
+  background: var(--ln);
+  color: var(--dim);
+  white-space: nowrap;
+}
+.rt-problem {
+  display: block;
+  margin-top: 4px;
+  font-size: 13px;
+  color: var(--rd);
+}
+.rt-problem.am {
+  color: var(--warn);
+}
+.rt-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgb(0 0 0 / 45%);
+  z-index: 50;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  padding: 5vh 12px;
+  overflow-y: auto;
+}
+.rt-sheet {
+  background: var(--bg, #fff);
+  border: 1px solid var(--ln);
+  border-radius: 12px;
+  padding: 18px;
+  width: min(100%, 960px);
+}
+.rt-sheet.narrow {
+  width: min(100%, 640px);
+}
+.rt-sheet header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+}
+.rt-sheet header h2 {
+  margin: 0;
+}
+.rt-gallery .card h4 {
+  margin: 0;
+  font-size: 15px;
+}
+.rt-gallery .card ul {
+  margin: 0;
+  padding-left: 18px;
+  font-size: 13px;
+}
+.rt-gallery .card .rt-actions {
+  margin-top: auto;
+  padding-top: 8px;
+}
+.rt-cal {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 4px;
+  margin-top: 8px;
+}
+.rt-cal .day {
+  border: 1px solid var(--ln);
+  border-radius: 8px;
+  padding: 6px;
+  min-height: 90px;
+  font-size: 12px;
+  overflow: hidden;
+}
+.rt-cal .day.out {
+  opacity: 0.45;
+}
+.rt-cal .day.today {
+  border-color: var(--accent, #2563eb);
+}
+.rt-cal .day b {
+  display: block;
+  margin-bottom: 4px;
+}
+.rt-cal .ev {
+  display: block;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  padding: 1px 4px;
+  border-radius: 4px;
+  background: var(--ln);
+  margin-bottom: 2px;
+}
+.rt-cal .ev.paused {
+  opacity: 0.5;
+  text-decoration: line-through;
+}
+.rt-cal .wd {
+  color: var(--dim);
+  font-size: 12px;
+  text-align: center;
+}
+.rt-chat {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-height: 50vh;
+  overflow-y: auto;
+  margin: 10px 0;
+}
+.rt-chat .msg {
+  padding: 8px 10px;
+  border-radius: 10px;
+  max-width: 85%;
+  white-space: pre-wrap;
+}
+.rt-chat .msg.user {
+  align-self: flex-end;
+  background: var(--ln);
+}
+.rt-chat .msg.bot {
+  align-self: flex-start;
+  border: 1px solid var(--ln);
+}
+.rt-diff {
+  border: 1px solid var(--accent, #2563eb);
+  border-radius: 10px;
+  padding: 10px;
+  margin-top: 6px;
+}
+.rt-diff del {
+  color: var(--rd);
+}
+.rt-diff ins {
+  color: var(--ok);
+  text-decoration: none;
+}
+.rt-diff .field {
+  margin: 6px 0;
+  font-size: 13px;
+  white-space: pre-wrap;
+}
+.rt-steps {
+  margin: 4px 0 8px 16px;
+  font-size: 12px;
+}
+@media (max-width: 640px) {
+  .rt-cal {
+    grid-template-columns: 1fr;
+  }
+  .rt-cal .wd {
+    display: none;
+  }
+}

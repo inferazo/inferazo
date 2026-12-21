@@ -1,0 +1,52 @@
+# End-to-end check of the remote access path with real containers (scripts/remote-e2e.sh):
+#   client (the "internet" only) -> relay (frps, the office's VPS) -> tunnel (frpc) -> remote entry (Caddy) -> web (stub)
+# The client has no route to the office network, so an answer proves the tunnel; the certificate it sees is the
+# entry's (TLS ends at the office), and the stub web app echoes the headers the entry added.
+name: ${E2E_PROJECT:-inferazo-remote-e2e}
+services:
+  relay:
+    image: fatedier/frps:v0.72.1
+    command: ["-c", "/cfg/frps.toml"]
+    volumes: ["./cfg:/cfg:ro"]
+    networks: [internet]
+  remote-tunnel:
+    image: fatedier/frpc:v0.72.1
+    entrypoint: ["sh", "-c"]
+    command:
+      - |
+        CFG=/remote-config/frpc.toml
+        while :; do
+          while [ ! -s "$$CFG" ]; do sleep 5; done
+          sum=$$(md5sum "$$CFG")
+          /usr/bin/frpc -c "$$CFG" & pid=$$!
+          while kill -0 $$pid 2>/dev/null && [ "$$(md5sum "$$CFG" 2>/dev/null)" = "$$sum" ]; do sleep 5; done
+          kill $$pid 2>/dev/null; wait $$pid 2>/dev/null; sleep 2
+        done
+    volumes: ["./cfg:/remote-config:ro"]
+    cap_drop: [ALL]
+    networks: [internet, office]
+  remote-ingress:
+    image: caddy:2.11.9-alpine
+    entrypoint: ["sh", "-c"]
+    command: ["exec caddy run --config /remote-config/Caddyfile --adapter caddyfile --watch"]
+    environment:
+      REMOTE_INGRESS_SECRET: ${E2E_SECRET}
+      REMOTE_UPSTREAM: web:3000
+    volumes: ["./cfg:/remote-config:ro"]
+    cap_drop: [ALL]
+    cap_add: [NET_BIND_SERVICE]
+    networks: [office]
+  web:
+    image: node:24-alpine
+    command:
+      - node
+      - -e
+      - require("http").createServer((q,s)=>s.end(JSON.stringify(q.headers))).listen(3000)
+    networks: [office]
+  client:
+    image: curlimages/curl:8.11.1
+    entrypoint: ["sleep", "600"]
+    networks: [internet]
+networks:
+  internet: {}
+  office: { internal: true }

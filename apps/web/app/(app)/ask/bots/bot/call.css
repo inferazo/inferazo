@@ -1,0 +1,377 @@
+/* Voice call bar: docked over the top centre of the bot's chat column, a small pill on other pages, a slim bar under
+   the header on phones. The chat stays readable and typable underneath. */
+.call-slot {
+  position: relative;
+  height: 0;
+  z-index: 40;
+}
+.call-bar {
+  z-index: 40;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+.call-bar.docked {
+  position: absolute;
+  top: 10px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: calc(100% - 16px);
+}
+.call-bar.floating {
+  position: fixed;
+  top: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 1000;
+}
+.call-bar.floating .call-name,
+.call-bar.floating .call-status {
+  display: none;
+}
+.call-pill {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 5px 6px 5px 6px;
+  border-radius: 999px;
+  border: 1px solid var(--ln);
+  background: rgb(16 20 29 / 86%);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  box-shadow: 0 10px 30px rgb(0 0 0 / 45%);
+  color: var(--ink);
+}
+.call-who {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-right: 4px;
+  color: inherit;
+  text-decoration: none;
+  min-width: 0;
+}
+.call-name {
+  font-weight: 600;
+  font-size: 14px;
+  max-width: 140px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.call-status {
+  font-size: 12px;
+  color: var(--mu);
+  min-width: 78px;
+  max-width: 200px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.call-level {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  height: 22px;
+  padding: 0 6px;
+}
+.call-level i {
+  display: block;
+  width: 4px;
+  height: 18px;
+  border-radius: 2px;
+  background: var(--ok);
+  transform: scaleY(0.25);
+  transition: transform 80ms linear;
+}
+.call-level.p-speaking i {
+  background: #6cb6ff;
+  animation: call-talk 0.9s ease-in-out infinite;
+}
+.call-level.p-speaking i:nth-child(2n) {
+  animation-delay: -0.45s;
+}
+.call-level.p-speaking i:nth-child(3) {
+  animation-delay: -0.2s;
+}
+.call-level.p-thinking i,
+.call-level.p-connecting i {
+  background: var(--am);
+  animation: call-wait 1.2s ease-in-out infinite;
+}
+.call-level.p-thinking i:nth-child(2),
+.call-level.p-connecting i:nth-child(2) {
+  animation-delay: 0.15s;
+}
+.call-level.p-thinking i:nth-child(3),
+.call-level.p-connecting i:nth-child(3) {
+  animation-delay: 0.3s;
+}
+.call-level.p-thinking i:nth-child(4),
+.call-level.p-connecting i:nth-child(4) {
+  animation-delay: 0.45s;
+}
+.call-level.p-thinking i:nth-child(5),
+.call-level.p-connecting i:nth-child(5) {
+  animation-delay: 0.6s;
+}
+.call-level.muted i {
+  background: var(--dim);
+  animation: none;
+  transform: scaleY(0.25);
+}
+@keyframes call-talk {
+  0%,
+  100% {
+    transform: scaleY(0.3);
+  }
+  50% {
+    transform: scaleY(1);
+  }
+}
+@keyframes call-wait {
+  0%,
+  100% {
+    transform: scaleY(0.25);
+    opacity: 0.5;
+  }
+  50% {
+    transform: scaleY(0.45);
+    opacity: 1;
+  }
+}
+.call-ib {
+  display: inline-grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  cursor: pointer;
+}
+.call-ib:hover,
+.call-ib.on {
+  background: rgb(255 255 255 / 9%);
+}
+.call-ib.warn {
+  color: var(--warn);
+}
+.call-ib.small {
+  width: 28px;
+  height: 28px;
+}
+.call-ib:focus-visible,
+.call-talk:focus-visible {
+  outline: 2px solid var(--am);
+  outline-offset: 1px;
+}
+.call-hang {
+  width: 40px;
+  height: 34px;
+  margin-left: 2px;
+  border-radius: 999px;
+  background: var(--rd);
+  color: #fff;
+}
+.call-hang:hover {
+  background: #e5484d;
+}
+.call-talk {
+  border: 1px solid var(--ln);
+  border-radius: 999px;
+  background: var(--p2);
+  color: var(--ink);
+  padding: 6px 12px;
+  font-size: 13px;
+  touch-action: none;
+  user-select: none;
+}
+.call-talk.on {
+  background: var(--ok);
+  color: #06210f;
+  border-color: var(--ok);
+}
+.call-drop {
+  width: min(380px, calc(100vw - 24px));
+  max-height: 50vh;
+  overflow: auto;
+  padding: 12px;
+  border-radius: 14px;
+  border: 1px solid var(--ln);
+  background: rgb(16 20 29 / 94%);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  box-shadow: 0 10px 30px rgb(0 0 0 / 45%);
+  display: grid;
+  gap: 10px;
+  font-size: 13px;
+}
+.call-drop label {
+  display: grid;
+  gap: 4px;
+  color: var(--mu);
+}
+.call-drop select {
+  width: 100%;
+}
+.call-drop fieldset {
+  border: 0;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 6px;
+}
+.call-drop legend {
+  color: var(--mu);
+  margin-bottom: 4px;
+}
+.call-drop .call-radio {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  color: var(--ink);
+}
+.call-turn {
+  margin: 0;
+  line-height: 1.45;
+}
+.call-turn b {
+  margin-right: 6px;
+}
+.call-turn.you b {
+  color: var(--am);
+}
+
+/* Call card in the conversation */
+.call-card {
+  border: 1px solid var(--ln);
+  border-radius: 14px;
+  background: var(--p);
+  margin: 6px 0;
+  overflow: hidden;
+}
+.call-card-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--ln);
+}
+.call-card.closed .call-card-head {
+  border-bottom: 0;
+}
+.call-card-ic {
+  display: inline-grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--p2);
+  color: #6cb6ff;
+  flex: none;
+}
+.call-card-title {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  gap: 8px;
+  align-items: baseline;
+}
+.call-card-title b {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.call-card-title .note {
+  font-variant-numeric: tabular-nums;
+}
+.call-menu {
+  position: relative;
+}
+.call-menu-list {
+  position: absolute;
+  right: 0;
+  top: 32px;
+  z-index: 20;
+  min-width: 180px;
+  display: grid;
+  padding: 4px;
+  border-radius: 10px;
+  border: 1px solid var(--ln);
+  background: var(--p2);
+  box-shadow: 0 10px 30px rgb(0 0 0 / 45%);
+}
+.call-menu-list button {
+  text-align: left;
+  padding: 8px 10px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--ink);
+  cursor: pointer;
+}
+.call-menu-list button:hover {
+  background: rgb(255 255 255 / 7%);
+}
+.call-menu-list .danger {
+  color: var(--rd);
+}
+.call-card-body {
+  max-height: 340px;
+  overflow: auto;
+  padding: 14px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  mask-image: linear-gradient(transparent, #000 14px, #000 calc(100% - 14px), transparent);
+  -webkit-mask-image: linear-gradient(transparent, #000 14px, #000 calc(100% - 14px), transparent);
+}
+.call-card-body .msg {
+  margin: 0;
+}
+.bp-via {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-size: 11px;
+  color: #6cb6ff;
+}
+
+@media (max-width: 640px) {
+  .call-bar.docked,
+  .call-bar.floating {
+    position: fixed;
+    top: 57px;
+    left: 0;
+    right: 0;
+    transform: none;
+    width: 100%;
+    max-width: none;
+    z-index: 1000;
+  }
+  .call-pill {
+    width: 100%;
+    border-radius: 0;
+    border-left: 0;
+    border-right: 0;
+    justify-content: space-between;
+  }
+  .call-bar .call-name {
+    display: none;
+  }
+  .call-bar .call-status {
+    display: inline;
+    flex: 1;
+    min-width: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .call-level i {
+    animation: none !important;
+    transition: none;
+  }
+}

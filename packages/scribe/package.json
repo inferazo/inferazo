@@ -1,0 +1,20 @@
+{
+  "name": "@inferazo/scribe",
+  "version": "0.1.0",
+  "private": true,
+  "license": "Apache-2.0",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./templates": "./src/templates.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -p ."
+  },
+  "dependencies": {
+    "@inferazo/core": "workspace:*",
+    "@inferazo/db": "workspace:*",
+    "@inferazo/models": "workspace:*",
+    "drizzle-orm": "^0.45.4"
+  }
+}

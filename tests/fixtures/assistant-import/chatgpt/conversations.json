@@ -1,0 +1,96 @@
+[
+  {
+    "title": "Quarterly VAT checklist",
+    "create_time": 1765000000.5,
+    "update_time": 1765000300.1,
+    "conversation_id": "fixture-gpt-1",
+    "current_node": "n4",
+    "mapping": {
+      "root": { "id": "root", "message": null, "parent": null, "children": ["n1"] },
+      "n1": {
+        "id": "n1",
+        "message": {
+          "author": { "role": "system" },
+          "content": { "content_type": "text", "parts": [""] },
+          "metadata": { "is_visually_hidden_from_conversation": true }
+        },
+        "parent": "root",
+        "children": ["n2"]
+      },
+      "n2": {
+        "id": "n2",
+        "message": {
+          "author": { "role": "user" },
+          "create_time": 1765000010,
+          "content": {
+            "content_type": "text",
+            "parts": ["What goes on a quarterly VAT checklist for a small practice?"]
+          }
+        },
+        "parent": "n1",
+        "children": ["n3", "n3b"]
+      },
+      "n3b": {
+        "id": "n3b",
+        "message": {
+          "author": { "role": "assistant" },
+          "content": { "content_type": "text", "parts": ["An older answer that was regenerated."] }
+        },
+        "parent": "n2",
+        "children": []
+      },
+      "n3": {
+        "id": "n3",
+        "message": {
+          "author": { "role": "assistant" },
+          "create_time": 1765000020,
+          "content": {
+            "content_type": "text",
+            "parts": ["1. Reconcile sales and purchase ledgers.\n2. Check reverse-charge invoices."]
+          }
+        },
+        "parent": "n2",
+        "children": ["n4"]
+      },
+      "n4": {
+        "id": "n4",
+        "message": {
+          "author": { "role": "user" },
+          "create_time": 1765000030,
+          "content": {
+            "content_type": "multimodal_text",
+            "parts": [{ "asset_pointer": "file-x" }, "Thanks, add the filing deadline too."]
+          }
+        },
+        "parent": "n3",
+        "children": []
+      }
+    }
+  },
+  {
+    "title": "",
+    "create_time": 1764000000,
+    "id": "fixture-gpt-2",
+    "mapping": {
+      "a": { "id": "a", "message": null, "parent": null, "children": ["b"] },
+      "b": {
+        "id": "b",
+        "message": {
+          "author": { "role": "user" },
+          "content": { "parts": ["Draft a polite payment reminder for Fixture Ltd"] }
+        },
+        "parent": "a",
+        "children": ["c"]
+      },
+      "c": {
+        "id": "c",
+        "message": {
+          "author": { "role": "assistant" },
+          "content": { "parts": ["Dear Fixture Ltd, a friendly reminder..."] }
+        },
+        "parent": "b",
+        "children": []
+      }
+    }
+  }
+]

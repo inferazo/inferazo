@@ -1,0 +1,36 @@
+/* The model picker of a bot and a routine (model-picker.tsx). A model's line is long ("Qwen4 · Runs on our cloud, zero
+   data retention · $0.07 in, $0.30 out per million tokens"), so the select is capped and the line wraps under it. */
+.gs-model {
+  max-width: 300px;
+  text-overflow: ellipsis;
+}
+
+/* New Bot → Advanced: closed by default, so the dialog stays name + picture as in Grok Bot. */
+.gm-advanced {
+  border-top: 0.5px solid var(--ask-border);
+  padding-top: 10px;
+  font-size: 14px;
+}
+.gm-advanced summary {
+  cursor: pointer;
+  color: var(--ask-muted, inherit);
+  list-style-position: inside;
+}
+.gm-advanced[open] summary {
+  margin-bottom: 8px;
+}
+.gm-advanced .gm-adv-label {
+  display: block;
+  margin-bottom: 6px;
+}
+.gm-advanced .gs-model {
+  max-width: 100%;
+  width: 100%;
+}
+.gm-advanced .note {
+  margin: 6px 0 0;
+}
+
+.bs-member-note {
+  margin: 8px 0 0;
+}

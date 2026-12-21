@@ -1,0 +1,67 @@
+# Lint, typecheck, unit and integration tests only. CI never pushes images and never deploys: release images are
+# built on the GPU box (infra/scripts/build-push.sh) and production pulls them (infra/scripts/deploy-pull.sh).
+# Actions minutes on this private repo are metered against the account's free allowance.
+
+name: ci
+on:
+  push: { branches: [main] }
+  pull_request:
+
+env:
+  NEXT_TELEMETRY_DISABLED: "1"
+  BETTER_AUTH_TELEMETRY: "0"
+  DO_NOT_TRACK: "1"
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24, cache: pnpm }
+      - uses: astral-sh/setup-uv@v6
+      # Inferazo Connect's client is Go (apps/connect); pnpm test builds it for its end-to-end test.
+      - uses: actions/setup-go@v5
+        with: { go-version-file: apps/connect/go.mod, cache-dependency-path: apps/connect/go.sum }
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm lint
+      - name: Inferazo Connect client (go vet, go test)
+        working-directory: apps/connect
+        run: |
+          test -z "$(gofmt -l .)" || { gofmt -l .; exit 1; }
+          go vet ./...
+          go test -race ./...
+      - run: pnpm typecheck
+      - name: Pillow (deskctl's password-masking test, apps/web/test/computer-logins.test.ts)
+        run: python3 -m pip install --user --break-system-packages -q pillow
+      - run: pnpm test
+      - name: Python deps (for the licence check and service tests)
+        run: |
+          (cd services/parser && uv sync --frozen)
+          (cd services/embedder && uv sync --frozen)
+          (cd services/stt && uv sync --frozen)
+      - name: Licence check (fails on non-OSI or copyleft surprises)
+        run: pnpm licenses:check
+      - name: Parser unit tests
+        working-directory: services/parser
+        env: { HF_HUB_DISABLE_TELEMETRY: "1", INDRA_OCR_MODEL_DIR: /tmp/indra-tiny }
+        run: uv run python download_models.py && HF_HUB_OFFLINE=1 uv run pytest -q
+
+      - name: Embedder unit tests
+        working-directory: services/embedder
+        env: { HF_HUB_DISABLE_TELEMETRY: "1", EMBEDDER_CACHE_DIR: /tmp/fastembed }
+        run: uv run python download_models.py && HF_HUB_OFFLINE=1 uv run pytest -q
+
+  integration:
+    runs-on: ubuntu-latest
+    needs: checks
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24, cache: pnpm }
+      - run: pnpm install --frozen-lockfile
+      # The bot-sandbox test starts a relay container from node:24-alpine and does not pull images itself.
+      - run: docker pull -q node:24-alpine
+      - run: pnpm test:integration

@@ -1,0 +1,18 @@
+#!/bin/sh
+# Stops the agent (or "run", "setup") with its whole process group: TERM, then KILL after 3 seconds.
+# "iz-stop open" makes everything the sandbox wrote readable and removable by the web app (pip and XDG folders are
+# created 0700), so deleting the project can remove its files; the web app runs it before stopping the sandbox.
+what="${1:-agent}"
+if [ "$what" = open ]; then
+  chmod -R a+rwX /work /home/iz 2>/dev/null
+  echo opened
+  exit 0
+fi
+f="/tmp/iz/$what.pgid"
+[ -f "$f" ] || { echo "nothing to stop"; exit 0; }
+pg=$(cat "$f")
+kill -TERM -- "-$pg" 2>/dev/null
+sleep 3
+kill -KILL -- "-$pg" 2>/dev/null
+rm -f "$f"
+echo "stopped $what"

@@ -1,0 +1,10 @@
+#!/bin/sh
+# One agent turn: pi in JSON mode on /work, the model through the relay socket. The web app writes the model name and
+# the prompt to /sock/agent before it runs this (docker exec through the socket proxy) and reads pi's events from
+# stdout as they come. iz-stop kills the whole process group.
+umask 000
+mkdir -p /tmp/iz
+cd /work || exit 1
+exec setsid --wait sh -c 'echo $$ > /tmp/iz/agent.pgid; exec pi -p --mode json --offline --no-session \
+  --model "relay/$(cat /sock/agent/model)" --tools read,bash,edit,write,grep,find,ls \
+  --no-skills --no-prompt-templates --no-themes --no-mcp --no-extensions "$(cat /sock/agent/prompt.txt)"' < /dev/null

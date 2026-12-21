@@ -1,0 +1,37 @@
+# Inferazo Connect: the small program people run on their own computer so their bots' computer browses through
+# their internet connection (apps/connect, Go; docs/guides/own-connection.md). Go cross-compiles, so one Linux
+# runner builds every system's file (static, CGO_ENABLED=0): macOS arm64/x64, Linux x64/arm64, Windows x64, about
+# 7 MB each, with SHA256SUMS. Runs only when started by hand or by a connect-v* tag; ci.yml runs the client's tests
+# and its end-to-end test against the server on every push.
+
+name: connect-client
+on:
+  workflow_dispatch:
+  push:
+    tags: ["connect-v*"]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with: { go-version-file: apps/connect/go.mod, cache-dependency-path: apps/connect/go.sum }
+      - name: Test
+        working-directory: apps/connect
+        run: go vet ./... && go test -race ./...
+      - name: Build
+        run: sh apps/connect/build.sh "${GITHUB_REF_NAME#connect-v}"
+        if: startsWith(github.ref, 'refs/tags/connect-v')
+      - name: Build
+        run: sh apps/connect/build.sh
+        if: "!startsWith(github.ref, 'refs/tags/connect-v')"
+      - name: Smoke test
+        run: apps/connect/dist/inferazo-connect-linux-x64 version && apps/connect/dist/inferazo-connect-linux-x64 status
+      - uses: actions/upload-artifact@v4
+        with:
+          name: inferazo-connect
+          path: |
+            apps/connect/dist/inferazo-connect-*
+            apps/connect/dist/SHA256SUMS
+          if-no-files-found: error

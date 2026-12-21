@@ -1,0 +1,24 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "local",
+  "description": "The app's own pages (server chooser, desktop settings, approval card). The server's pages never get these.",
+  "windows": ["home", "approve"],
+  "permissions": [
+    "core:default",
+    "allow-app-state",
+    "allow-check-server",
+    "allow-add-server",
+    "allow-add-server-from-link",
+    "allow-select-server",
+    "allow-forget-server",
+    "allow-set-this-computer",
+    "allow-set-open-at-login",
+    "allow-local-detect",
+    "allow-local-start",
+    "allow-approval-list",
+    "allow-approval-decide",
+    "allow-connect-retry",
+    "allow-open-docs",
+    "allow-check-updates"
+  ]
+}

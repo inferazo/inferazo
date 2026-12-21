@@ -1,0 +1,24 @@
+{
+  "name": "@inferazo/create",
+  "version": "0.1.0",
+  "private": true,
+  "license": "Apache-2.0",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./render": "./src/render/index.ts",
+    "./templates": "./src/templates.ts",
+    "./html": "./src/html.ts",
+    "./schema": "./src/schema.ts",
+    "./enabled": "./src/enabled.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -p ."
+  },
+  "dependencies": {
+    "typebox": "^1.1.24"
+  },
+  "devDependencies": {
+    "playwright-core": "1.66.0"
+  }
+}

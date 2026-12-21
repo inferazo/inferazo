@@ -1,0 +1,220 @@
+{
+ "base": "http://localhost:3010",
+ "ingest_s": 4.441,
+ "questions": [
+  {
+   "id": "Q01",
+   "status": 200,
+   "answer": "Full-time employees receive **24 days** of paid annual leave per calendar year, in addition to public holidays [1].",
+   "cited": [
+    "01_hr_leave_policy.md"
+   ],
+   "answer_s": 2.419
+  },
+  {
+   "id": "Q02",
+   "status": 200,
+   "answer": "Up to 5 unused days may be carried over into the next year, and they must be used by 31 March — any carried-over days not used by then are lost [1].",
+   "cited": [
+    "01_hr_leave_policy.md"
+   ],
+   "answer_s": 2.887
+  },
+  {
+   "id": "Q03",
+   "status": 200,
+   "answer": "Up to $70 per day for meals on international travel [1].",
+   "cited": [
+    "02_expense_policy.md"
+   ],
+   "answer_s": 2.644
+  },
+  {
+   "id": "Q04",
+   "status": 200,
+   "answer": "Expense claims must be submitted within 30 days of the expense date; later claims are rejected unless the Finance Director grants an exception [1].",
+   "cited": [
+    "02_expense_policy.md"
+   ],
+   "answer_s": 2.541
+  },
+  {
+   "id": "Q05",
+   "status": 200,
+   "answer": "The standard AQ-7 has a battery life of 18 months [1].",
+   "cited": [
+    "04_product_spec_aq7.md"
+   ],
+   "answer_s": 2.768
+  },
+  {
+   "id": "Q06",
+   "status": 200,
+   "answer": "The AQ-7 measures CO2 from 400 to 5000 ppm [1].",
+   "cited": [
+    "04_product_spec_aq7.md"
+   ],
+   "answer_s": 2.391
+  },
+  {
+   "id": "Q07",
+   "status": 200,
+   "answer": "±0.2 °C [1]",
+   "cited": [
+    "05_product_spec_tl2.md"
+   ],
+   "answer_s": 3.112
+  },
+  {
+   "id": "Q08",
+   "status": 200,
+   "answer": "The AQ-7 Pro launch was moved from 3 November 2026 to **1 December 2026** [1].",
+   "cited": [
+    "06_meeting_notes_2026-10-14.md"
+   ],
+   "answer_s": 3.346
+  },
+  {
+   "id": "Q09",
+   "status": 200,
+   "answer": "Passwords must be at least 14 characters long [1].",
+   "cited": [
+    "08_it_security_policy.md"
+   ],
+   "answer_s": 2.119
+  },
+  {
+   "id": "Q10",
+   "status": 200,
+   "answer": "Suspected security incidents must be reported to security@norvale.example within 1 hour of discovery [1].",
+   "cited": [
+    "08_it_security_policy.md"
+   ],
+   "answer_s": 2.191
+  },
+  {
+   "id": "Q11",
+   "status": 200,
+   "answer": "The probation period is 90 days, and a probation review meeting is held before day 90 [1].",
+   "cited": [
+    "11_onboarding_checklist.md"
+   ],
+   "answer_s": 2.745
+  },
+  {
+   "id": "Q12",
+   "status": 200,
+   "answer": "Staff may work remotely up to 3 days per week, agreed with their line manager [1].",
+   "cited": [
+    "12_office_facilities.md"
+   ],
+   "answer_s": 2.456
+  },
+  {
+   "id": "Q13",
+   "status": 200,
+   "answer": "The Q4 company sales target is **$3.2 million**, of which EMEA is expected to deliver $1.1 million [1].",
+   "cited": [
+    "07_meeting_notes_2026-11-04.md"
+   ],
+   "answer_s": 3.123
+  },
+  {
+   "id": "Q14",
+   "status": 200,
+   "answer": "The Premium support plan includes a response time of 4 hours, 24/7 [1].",
+   "cited": [
+    "10_pricing_and_support.md"
+   ],
+   "answer_s": 2.432
+  },
+  {
+   "id": "Q15",
+   "status": 200,
+   "answer": "A claim of $3,500 exceeds the $2,000 threshold, so it must be approved by the **Finance Director** [1]. The approver may not be the person who incurred the expense [1].\n\nThe Finance Director's name is not in the documents.",
+   "cited": [
+    "02_expense_policy.md"
+   ],
+   "answer_s": 5.492
+  },
+  {
+   "id": "Q16",
+   "status": 200,
+   "answer": "**$224.10 per unit.**\n\n- 250 units falls in the 200–499 tier, which carries a 10% discount [1].\n- AQ-7 Pro list price is $249 per unit [2].\n- $249 × 0.90 = $224.10.\n\nNote: any additional rep discount above 15% requires VP Sales approval, and discounts do not stack with volume tiers unless the VP Sales approves [4].",
+   "cited": [
+    "10_pricing_and_support.md",
+    "04_product_spec_aq7.md",
+    "07_meeting_notes_2026-11-04.md"
+   ],
+   "answer_s": 8.165
+  },
+  {
+   "id": "Q17",
+   "status": 200,
+   "answer": "The owner named was Mira Tanaka [1], and the organisation chart lists her as VP Engineering [4].",
+   "cited": [
+    "06_meeting_notes_2026-10-14.md",
+    "09_org_chart.md"
+   ],
+   "answer_s": 3.51
+  },
+  {
+   "id": "Q18",
+   "status": 200,
+   "answer": "$170 more — the AQ-7 Pro lists at $249 [1] and the TL-2 at $79 [4].",
+   "cited": [
+    "04_product_spec_aq7.md",
+    "05_product_spec_tl2.md"
+   ],
+   "answer_s": 2.937
+  },
+  {
+   "id": "Q19",
+   "status": 200,
+   "answer": "The 15% tier — orders of **500 or more units** [1] — matches the 15% maximum a sales rep may offer without approval [2].",
+   "cited": [
+    "10_pricing_and_support.md",
+    "07_meeting_notes_2026-11-04.md"
+   ],
+   "answer_s": 3.975
+  },
+  {
+   "id": "Q20",
+   "status": 200,
+   "answer": "Ilse Varga is the EMEA sales lead for Q4 [1], and she heads the Sales department, which has a headcount of 38 [2].",
+   "cited": [
+    "07_meeting_notes_2026-11-04.md",
+    "09_org_chart.md"
+   ],
+   "answer_s": 3.891
+  },
+  {
+   "id": "Q21",
+   "status": 200,
+   "answer": "not in the documents.",
+   "cited": [],
+   "answer_s": 2.214
+  },
+  {
+   "id": "Q22",
+   "status": 200,
+   "answer": "not in the documents.",
+   "cited": [],
+   "answer_s": 1.895
+  },
+  {
+   "id": "Q23",
+   "status": 200,
+   "answer": "not in the documents.",
+   "cited": [],
+   "answer_s": 2.109
+  },
+  {
+   "id": "Q24",
+   "status": 200,
+   "answer": "not in the documents.",
+   "cited": [],
+   "answer_s": 2.271
+  }
+ ]
+}

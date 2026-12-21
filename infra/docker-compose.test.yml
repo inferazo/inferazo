@@ -1,0 +1,92 @@
+# Integration tests: same services on other ports, throwaway volumes (tmpfs).
+#   bash scripts/test-integration.sh   (brings this up, migrates, runs vitest, tears it down)
+name: inferazo-test
+
+services:
+  postgres:
+    image: postgres:18.1
+    environment:
+      POSTGRES_USER: inferazo
+      POSTGRES_PASSWORD: inferazo
+      POSTGRES_DB: inferazo
+    ports: ["127.0.0.1:${IT_PG_PORT:-55433}:5432"]
+    tmpfs: [/var/lib/postgresql]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U inferazo -d inferazo"]
+      interval: 2s
+      retries: 30
+
+  qdrant:
+    image: qdrant/qdrant:v1.20.4
+    environment:
+      QDRANT__TELEMETRY_DISABLED: "true"
+    ports: ["127.0.0.1:${IT_QDRANT_PORT:-56333}:6333"]
+    tmpfs: [/qdrant/storage]
+
+  parser:
+    build: ../services/parser
+    image: inferazo/parser:dev
+    ports: ["127.0.0.1:${IT_PARSER_PORT:-58090}:8090"]
+
+  embedder:
+    build: ../services/embedder
+    image: inferazo/embedder:dev
+    ports: ["127.0.0.1:${IT_EMBEDDER_PORT:-58091}:8091"]
+
+  stt:
+    build: ../services/stt
+    image: inferazo/stt:dev
+    ports: ["127.0.0.1:${IT_STT_PORT:-58092}:8092"]
+
+  # A MariaDB the Data tab's tests connect to (tests/integration/data.test.ts). GPL, used only as this unmodified
+  # test container. The tests create their own tables, a read-only user and a function that tries to write.
+  mariadb:
+    image: mariadb:11.8
+    environment:
+      MARIADB_ROOT_PASSWORD: iz-root
+      MARIADB_DATABASE: shop
+    ports: ["127.0.0.1:${IT_MYSQL_PORT:-53306}:3306"]
+    tmpfs: [/var/lib/mysql]
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 3s
+      retries: 40
+
+  # Test mail server for the IMAP/SMTP connector (GreenMail, Apache-2.0). Plain SMTP 3025 / IMAP 3143,
+  # one mailbox; no TLS, which only the on-prem "office network" setting allows.
+  greenmail:
+    image: greenmail/standalone:2.1.18
+    environment:
+      GREENMAIL_OPTS: >-
+        -Dgreenmail.setup.test.smtp -Dgreenmail.setup.test.imap -Dgreenmail.hostname=0.0.0.0
+        -Dgreenmail.users=office:office-pass@firm-a.example,other:other-pass@firm-b.example
+        -Dgreenmail.users.login=email -Dgreenmail.verbose=false
+    ports: ["127.0.0.1:${IT_SMTP_PORT:-53025}:3025", "127.0.0.1:${IT_IMAP_PORT:-53143}:3143"]
+  # Local OIDC provider for the single sign-on tests (Dex, Apache-2.0). Its config is a gomplate template so the
+  # issuer and redirect URIs follow the IT_* ports (see infra/dex/config-test.yaml.tpl).
+  dex:
+    image: ghcr.io/dexidp/dex:v2.44.0
+    command: ["dex", "serve", "/etc/dex/config.yaml.tpl"]
+    environment:
+      IT_DEX_PORT: ${IT_DEX_PORT:-55556}
+      IT_SAAS_PORT: ${IT_SAAS_PORT:-3101}
+      IT_ONPREM_PORT: ${IT_ONPREM_PORT:-3102}
+      IT_ONPREM_CONN_PORT: ${IT_ONPREM_CONN_PORT:-3103}
+      IT_SAAS_TRIAL_PORT: ${IT_SAAS_TRIAL_PORT:-3104}
+    volumes: ["./dex/config-test.yaml.tpl:/etc/dex/config.yaml.tpl:ro"]
+    ports: ["127.0.0.1:${IT_DEX_PORT:-55556}:5556"]
+
+  # Test mail catcher for bots' outgoing replies (Mailpit, MIT): SMTP 1025, HTTP API 8025 (/api/v1/messages).
+  mailpit:
+    image: axllent/mailpit:v1.29
+    environment:
+      MP_DISABLE_VERSION_CHECK: "true"
+    ports: ["127.0.0.1:${IT_MAILPIT_SMTP_PORT:-51025}:1025", "127.0.0.1:${IT_MAILPIT_HTTP_PORT:-58025}:8025"]
+
+  # OpenBao (MPL-2.0, the open-source fork of Vault with the same Transit API) in dev mode, for the content encryption
+  # tests' Vault Transit and own-key cases (tests/integration/encryption.test.ts). Root token "it-root"; in memory.
+  openbao:
+    image: openbao/openbao:2.4.4
+    command: ["server", "-dev", "-dev-root-token-id=it-root", "-dev-listen-address=0.0.0.0:8200"]
+    cap_add: [IPC_LOCK]
+    ports: ["127.0.0.1:${IT_VAULT_PORT:-58200}:8200"]

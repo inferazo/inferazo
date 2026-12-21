@@ -1,0 +1,53 @@
+#!/bin/bash
+# PID 1 of a desktop microVM (docs/security/desk-isolation.md). The root filesystem (/dev/vda, the desk image
+# exported by infra/desk-host/build-rootfs.sh) is read-only and shared by every VM; everything written goes to tmpfs
+# or to this desktop's own disks, found by label: "home" (the bot computer's home, an ext4 image file on the host
+# whose size is the quota) and "downloads" (this session's, removed with it). The network card was set up by the kernel
+# (ip= on the command line) and reaches only the egress proxy; there is no DNS (Chromium uses the proxy).
+# Then the vsock agent (desk-agent.py) waits for the desk host's "config" and starts the desktop as uid 65534.
+# If the agent ever exits, the VM powers off (Firecracker exits; the desk host sees it and raises an alert).
+set -u
+export PATH=/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin
+mount -t proc -o nosuid,nodev,noexec proc /proc
+mount -t sysfs -o nosuid,nodev,noexec,ro sysfs /sys
+mount -t devtmpfs -o nosuid,noexec devtmpfs /dev 2>/dev/null || true
+mkdir -p /dev/pts /dev/shm
+mount -t devpts -o nosuid,noexec,gid=5,mode=620,ptmxmode=666 devpts /dev/pts
+mount -t tmpfs -o nosuid,nodev,size=256m,mode=1777 tmpfs /dev/shm
+mount -t tmpfs -o nosuid,nodev,size=512m,mode=1777 tmpfs /tmp
+mount -t tmpfs -o nosuid,nodev,size=16m,mode=0755 tmpfs /run
+mount -t tmpfs -o nosuid,nodev,size=16m,mode=0755 tmpfs /var/tmp 2>/dev/null || true
+# The desktop's own disks, by the label the desk host gave them (mkfs.ext4 -L): "home" and "downloads".
+HOME_DEV=""; DL_DEV=""
+for d in /dev/vdb /dev/vdc; do
+  [ -b "$d" ] || continue
+  case "$(blkid -s LABEL -o value "$d" 2>/dev/null)" in
+    home) HOME_DEV=$d ;;
+    downloads) DL_DEV=$d ;;
+  esac
+done
+if [ -n "$HOME_DEV" ]; then
+  mount -t ext4 -o nosuid,nodev,noatime "$HOME_DEV" /home/desk
+else
+  mount -t tmpfs -o nosuid,nodev,size=512m,uid=65534,gid=65534,mode=0700 tmpfs /home/desk
+fi
+if [ -n "$DL_DEV" ]; then
+  mkdir -p /home/desk/Downloads 2>/dev/null || true
+  mount -t ext4 -o nosuid,nodev,noexec,noatime "$DL_DEV" /home/desk/Downloads
+fi
+chown 65534:65534 /home/desk 2>/dev/null || true
+ip link set lo up 2>/dev/null || true
+hostname desk 2>/dev/null || true
+# Nothing in the guest may load kernel modules or read kernel addresses.
+echo 1 > /proc/sys/kernel/modules_disabled 2>/dev/null || true
+echo 2 > /proc/sys/kernel/kptr_restrict 2>/dev/null || true
+echo 1 > /proc/sys/kernel/dmesg_restrict 2>/dev/null || true
+/usr/bin/python3 /usr/local/bin/desk-agent &
+AGENT=$!
+# Reap orphans; power off when the agent is gone.
+while kill -0 "$AGENT" 2>/dev/null; do wait -n 2>/dev/null || sleep 1; done
+sync
+# reboot=k on the kernel command line: the reset ends the Firecracker process. (No systemd in the image, so no
+# reboot command: the reboot system call itself, RB_AUTOBOOT.)
+exec /usr/bin/python3 -c 'import ctypes; ctypes.CDLL(None, use_errno=True).reboot(0x01234567)'
+

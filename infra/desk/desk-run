@@ -1,0 +1,191 @@
+#!/usr/bin/python3 -I
+"""desk-run: the only way a command runs in an agent computer's terminal (the bot's run_command, an admin's
+terminal after Take over). docker-proxy lets exec start exactly two shapes (packages/docker-proxy/src/policy.ts):
+
+    desk-run --timeout N --cwd DIR -- COMMAND     one bash command, N <= 120 seconds, output on stdout
+    desk-run --shell                              an interactive bash (a TTY), for an admin only
+
+always as uid 65534 (the desk user), in a container with no capabilities, no-new-privileges, a read-only root and no
+sudo. Before bash starts, this wrapper confines it with Landlock (Linux 6.7+, unprivileged), so a command cannot do
+what the bot itself is not allowed to do through the browser:
+  - network: TCP connects only to the egress proxy's port (DESK_PROXY), so the same allow-list decides; no listening.
+    Chromium's DevTools port (9222), the VNC server (5900) and noVNC (6080) on localhost are out of reach, so a
+    command cannot drive the browser around deskctl's approval holds;
+  - files: read-only system folders; read-write only the downloads folder and the terminal's own home (/tmp/term);
+    the uploads folder read-only. The browser profile (cookies), deskctl's state and logs are not readable;
+  - processes: Landlock forbids ptrace (and /proc/<pid>/mem, environ) of anything outside the sandbox.
+If the kernel cannot do this (no Landlock, or no TCP rules: ABI < 4), nothing runs.
+"""
+
+import ctypes
+import os
+import re
+import struct
+import sys
+import urllib.parse
+
+DL = "/home/desk/Downloads"
+TERM_HOME = "/tmp/term"
+UPLOADS = "/tmp/uploads"
+MAX_TIMEOUT = 120
+
+# Landlock (include/uapi/linux/landlock.h). Same syscall numbers on x86_64 and arm64.
+SYS_CREATE, SYS_ADD, SYS_RESTRICT = 444, 445, 446
+FS_EXECUTE = 1 << 0
+FS_WRITE_FILE = 1 << 1
+FS_READ_FILE = 1 << 2
+FS_READ_DIR = 1 << 3
+FS_REMOVE_DIR = 1 << 4
+FS_REMOVE_FILE = 1 << 5
+FS_MAKE_CHAR = 1 << 6
+FS_MAKE_DIR = 1 << 7
+FS_MAKE_REG = 1 << 8
+FS_MAKE_SOCK = 1 << 9
+FS_MAKE_FIFO = 1 << 10
+FS_MAKE_BLOCK = 1 << 11
+FS_MAKE_SYM = 1 << 12
+FS_REFER = 1 << 13
+FS_TRUNCATE = 1 << 14
+FS_IOCTL_DEV = 1 << 15
+NET_BIND_TCP = 1 << 0
+NET_CONNECT_TCP = 1 << 1
+RULE_PATH_BENEATH, RULE_NET_PORT = 1, 2
+SCOPE_ABSTRACT_UNIX, SCOPE_SIGNAL = 1 << 0, 1 << 1
+PR_SET_NO_NEW_PRIVS = 38
+
+READ = FS_EXECUTE | FS_READ_FILE | FS_READ_DIR
+WRITE = (
+    FS_WRITE_FILE
+    | FS_REMOVE_DIR
+    | FS_REMOVE_FILE
+    | FS_MAKE_DIR
+    | FS_MAKE_REG
+    | FS_MAKE_SYM
+    | FS_MAKE_FIFO
+    | FS_TRUNCATE
+)
+
+
+def die(msg, code=126):
+    # stdout: the app reads only stdout from an exec (stderr is dropped), and the command's stderr is merged there too
+    sys.stdout.write(f"desk-run: {msg}\n")
+    sys.stdout.flush()
+    sys.exit(code)
+
+
+def proxy_port():
+    u = urllib.parse.urlparse(os.environ.get("DESK_PROXY", ""))
+    return u.port or (443 if u.scheme == "https" else 3128 if u.hostname else 0)
+
+
+def confine(port, tty):
+    libc = ctypes.CDLL(None, use_errno=True)
+    libc.syscall.restype = ctypes.c_long
+    abi = libc.syscall(SYS_CREATE, None, ctypes.c_size_t(0), ctypes.c_uint32(1))
+    if abi < 4:
+        die("this server's kernel cannot confine terminal commands (Landlock with network rules needs Linux 6.7+)")
+    fs_all = (1 << (16 if abi >= 5 else 15)) - 1
+    if abi < 3:
+        fs_all &= ~FS_TRUNCATE
+    scoped = (SCOPE_ABSTRACT_UNIX | SCOPE_SIGNAL) if abi >= 6 else 0
+    attr = struct.pack("QQQ", fs_all, NET_BIND_TCP | NET_CONNECT_TCP, scoped) if abi >= 6 else struct.pack(
+        "QQ", fs_all, NET_BIND_TCP | NET_CONNECT_TCP
+    )
+    buf = ctypes.create_string_buffer(attr, len(attr))
+    rs = libc.syscall(SYS_CREATE, buf, ctypes.c_size_t(len(attr)), ctypes.c_uint32(0))
+    if rs < 0:
+        die(f"landlock ruleset failed (errno {ctypes.get_errno()})")
+
+    def allow(path, access):
+        if not os.path.exists(path):
+            return
+        fd = os.open(path, os.O_PATH | os.O_CLOEXEC)
+        try:
+            if os.path.isfile(path) or not os.path.isdir(path):
+                access &= FS_EXECUTE | FS_READ_FILE | FS_WRITE_FILE | FS_TRUNCATE | (FS_IOCTL_DEV if abi >= 5 else 0)
+            rule = ctypes.create_string_buffer(struct.pack("=Qi", access & fs_all, fd), 12)
+            if libc.syscall(SYS_ADD, ctypes.c_int(rs), ctypes.c_int(RULE_PATH_BENEATH), rule, ctypes.c_uint32(0)) < 0:
+                die(f"landlock rule for {path} failed (errno {ctypes.get_errno()})")
+        finally:
+            os.close(fd)
+
+    for p in ("/usr", "/bin", "/sbin", "/lib", "/lib64", "/etc", "/proc", "/sys", "/opt/desk-tools"):
+        allow(p, READ)
+    allow(DL, READ | WRITE)
+    allow(TERM_HOME, READ | WRITE)
+    allow(UPLOADS, READ)
+    for d in ("/dev/null", "/dev/zero", "/dev/urandom", "/dev/random", "/dev/full"):
+        allow(d, FS_READ_FILE | FS_WRITE_FILE)
+    if tty:
+        allow("/dev/pts", FS_READ_FILE | FS_WRITE_FILE | (FS_IOCTL_DEV if abi >= 5 else 0))
+        allow("/dev/tty", FS_READ_FILE | FS_WRITE_FILE | (FS_IOCTL_DEV if abi >= 5 else 0))
+    if port:
+        rule = ctypes.create_string_buffer(struct.pack("QQ", NET_CONNECT_TCP, port), 16)
+        if libc.syscall(SYS_ADD, ctypes.c_int(rs), ctypes.c_int(RULE_NET_PORT), rule, ctypes.c_uint32(0)) < 0:
+            die(f"landlock network rule failed (errno {ctypes.get_errno()})")
+    if libc.prctl(PR_SET_NO_NEW_PRIVS, 1, 0, 0, 0) != 0:
+        die("no_new_privs failed")
+    if libc.syscall(SYS_RESTRICT, ctypes.c_int(rs), ctypes.c_uint32(0)) < 0:
+        die(f"landlock restrict failed (errno {ctypes.get_errno()})")
+    os.close(rs)
+
+
+def environment():
+    proxy = os.environ.get("DESK_PROXY", "")
+    env = {
+        "HOME": TERM_HOME,
+        "USER": "desk",
+        "LOGNAME": "desk",
+        "SHELL": "/bin/bash",
+        "PATH": f"{TERM_HOME}/.local/bin:/usr/local/bin:/usr/bin:/bin",
+        "LANG": "C.UTF-8",
+        "LC_ALL": "C.UTF-8",
+        "TERM": os.environ.get("TERM", "xterm-256color"),
+        "PIP_DISABLE_PIP_VERSION_CHECK": "1",
+        "PIP_BREAK_SYSTEM_PACKAGES": "1",
+        "PYTHONDONTWRITEBYTECODE": "1",
+        "DOWNLOADS": DL,
+        "PS1": r"desk:\w\$ ",
+        "HISTFILE": f"{TERM_HOME}/.bash_history",
+    }
+    if proxy:
+        for k in ("http_proxy", "https_proxy", "HTTP_PROXY", "HTTPS_PROXY", "ALL_PROXY", "all_proxy"):
+            env[k] = proxy
+        env["no_proxy"] = env["NO_PROXY"] = ""
+    return env
+
+
+def main(argv):
+    if os.getuid() != 65534 or os.geteuid() != 65534:
+        die("runs as the desk user only")
+    os.makedirs(TERM_HOME, mode=0o700, exist_ok=True)
+    if argv == ["--shell"]:
+        confine(proxy_port(), tty=True)
+        os.chdir(DL if os.path.isdir(DL) else TERM_HOME)
+        os.execve("/bin/bash", ["bash", "--noprofile", "--norc", "-i"], environment())
+    if len(argv) == 6 and argv[0] == "--timeout" and argv[2] == "--cwd" and argv[4] == "--":
+        t, cwd, cmd = argv[1], argv[3], argv[5]
+        if not re.fullmatch(r"[1-9][0-9]{0,2}", t) or int(t) > MAX_TIMEOUT:
+            die(f"timeout must be 1 to {MAX_TIMEOUT} seconds", 2)
+        real = os.path.realpath(cwd)
+        if not any(real == r or real.startswith(r + "/") for r in (DL, TERM_HOME)):
+            die(f"the working folder must be inside {DL} or {TERM_HOME}", 2)
+        if not os.path.isdir(real):
+            die(f"no such folder: {cwd}", 2)
+        if "\0" in cmd or len(cmd) > 16384:
+            die("bad command", 2)
+        confine(proxy_port(), tty=False)
+        os.chdir(real)
+        devnull = os.open("/dev/null", os.O_RDONLY)
+        os.dup2(devnull, 0)
+        os.dup2(1, 2)  # one stream, in order
+        os.execve(
+            "/usr/bin/timeout",
+            ["timeout", "--kill-after=3", t, "/bin/bash", "--noprofile", "--norc", "-c", cmd],
+            environment(),
+        )
+    die("usage: desk-run --timeout N --cwd DIR -- COMMAND | desk-run --shell", 2)
+
+
+if __name__ == "__main__":
+    main(sys.argv[1:])

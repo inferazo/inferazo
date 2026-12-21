@@ -1,0 +1,39 @@
+{
+  "name": "@inferazo/integration-tests",
+  "version": "0.1.0",
+  "private": true,
+  "license": "Apache-2.0",
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsc -p ."
+  },
+  "dependencies": {
+    "@inferazo/bots": "workspace:*",
+    "@inferazo/core": "workspace:*",
+    "@inferazo/create": "workspace:*",
+    "@inferazo/data": "workspace:*",
+    "@inferazo/db": "workspace:*",
+    "@inferazo/desk": "workspace:*",
+    "@inferazo/docker-proxy": "workspace:*",
+    "@inferazo/gateway": "workspace:*",
+    "@inferazo/models": "workspace:*",
+    "@inferazo/rag": "workspace:*",
+    "@inferazo/scribe": "workspace:*",
+    "@modelcontextprotocol/sdk": "1.32.2",
+    "drizzle-orm": "^0.45.4",
+    "fflate": "0.8.4",
+    "imapflow": "^2.15.0",
+    "mysql2": "3.27.0",
+    "nodemailer": "^10.6.7",
+    "pg": "^8.23.1",
+    "smtp-server": "3.21.9",
+    "ws": "^8.23.2"
+  },
+  "devDependencies": {
+    "@types/nodemailer": "^7.0.4",
+    "@types/smtp-server": "^3.5.13",
+    "@types/ws": "^8.18.1",
+    "playwright-core": "^1.66.0",
+    "zod": "^4.6.7"
+  }
+}

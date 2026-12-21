@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<!--
+  Hardened Runtime entitlements for Inferazo.app (scripts/release-macos.sh). Deliberately empty: the window is
+  WebKit, which runs its JIT in Apple's own processes, so the app needs no allow-jit; the Inferazo Connect sidecar
+  (Go) needs no JIT or unsigned memory either; the app is not sandboxed, so network, keychain and files need no
+  entitlement. Add a key here only with the reason next to it.
+-->
+<dict/>
+</plist>

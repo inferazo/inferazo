@@ -1,0 +1,9 @@
+#!/bin/sh
+# The preview's dev server: restart | stop | start (iz-supervise starts it again after restart).
+mkdir -p /tmp/iz
+case "$1" in
+  restart) [ -f /tmp/iz/dev.pgid ] && kill -TERM -- "-$(cat /tmp/iz/dev.pgid)" 2>/dev/null; echo restarting ;;
+  stop) touch /tmp/iz/dev.paused; [ -f /tmp/iz/dev.pgid ] && kill -TERM -- "-$(cat /tmp/iz/dev.pgid)" 2>/dev/null; echo stopped ;;
+  start) rm -f /tmp/iz/dev.paused; echo started ;;
+  *) echo "usage: iz-dev restart|stop|start"; exit 2 ;;
+esac

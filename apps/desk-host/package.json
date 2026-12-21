@@ -1,0 +1,23 @@
+{
+  "name": "@inferazo/desk-host",
+  "version": "0.1.0",
+  "private": true,
+  "license": "Apache-2.0",
+  "type": "module",
+  "exports": {
+    ".": "./src/api.ts",
+    "./vms": "./src/vms.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -p .",
+    "start": "node dist/desk-host.mjs",
+    "bundle": "esbuild src/main.ts --bundle --platform=node --format=esm --target=node24 --legal-comments=eof --banner:js=\"import { createRequire } from 'module'; const require = createRequire(import.meta.url);\" --outfile=dist/desk-host.mjs && esbuild ../../packages/desk/src/egress.ts --bundle --platform=node --format=esm --target=node24 --legal-comments=eof --banner:js=\"import { createRequire } from 'module'; const require = createRequire(import.meta.url);\" --outfile=dist/desk-egress.mjs"
+  },
+  "dependencies": {
+    "@inferazo/desk": "workspace:*",
+    "@inferazo/gateway": "workspace:*"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2"
+  }
+}

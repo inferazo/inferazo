@@ -1,0 +1,30 @@
+{
+ "instruction_suffix": "\n\nAnswer only from the company documents. If the documents do not contain the answer, say exactly: not in the documents.",
+ "questions": [
+  {"id": "Q01", "type": "single", "q": "How many days of paid annual leave do full-time employees get per year?", "answer": "24 days", "keys": ["\\b24\\b"], "sources": ["01_hr_leave_policy.md"]},
+  {"id": "Q02", "type": "single", "q": "How many unused annual leave days can be carried over, and by what date must they be used?", "answer": "5 days, used by 31 March", "keys": ["\\b(5|five)\\b", "(31(st)? march|march 31)"], "sources": ["01_hr_leave_policy.md"]},
+  {"id": "Q03", "type": "single", "q": "What is the daily meal allowance for international travel?", "answer": "$70 per day", "keys": ["\\$?\\b70\\b"], "sources": ["02_expense_policy.md"]},
+  {"id": "Q04", "type": "single", "q": "Within how many days of the expense date must an expense claim be submitted?", "answer": "30 days", "keys": ["\\b30\\b"], "sources": ["02_expense_policy.md"]},
+  {"id": "Q05", "type": "single", "q": "What is the battery life of the standard AQ-7 sensor?", "answer": "18 months", "keys": ["\\b18\\b.{0,3}months?"], "sources": ["04_product_spec_aq7.md"]},
+  {"id": "Q06", "type": "single", "q": "What CO2 range can the AQ-7 measure?", "answer": "400 to 5000 ppm", "keys": ["\\b400\\b", "\\b5,?000\\b"], "sources": ["04_product_spec_aq7.md"]},
+  {"id": "Q07", "type": "single", "q": "What is the accuracy of the TL-2 logger between -20 and 40 degrees C?", "answer": "plus or minus 0.2 degrees C", "keys": ["0\\.2"], "sources": ["05_product_spec_tl2.md"]},
+  {"id": "Q08", "type": "single", "q": "To which date was the AQ-7 Pro launch moved?", "answer": "1 December 2026", "keys": ["(\\b1(st)? dec(ember)?|dec(ember)?\\.? 1(st)?\\b|2026-12-01)"], "sources": ["06_meeting_notes_2026-10-14.md"]},
+  {"id": "Q09", "type": "single", "q": "What is the minimum password length?", "answer": "14 characters", "keys": ["\\b14\\b"], "sources": ["08_it_security_policy.md"]},
+  {"id": "Q10", "type": "single", "q": "How soon must a suspected security incident be reported, and to which address?", "answer": "within 1 hour, to security@norvale.example", "keys": ["(\\b1\\b|\\bone\\b|an).{0,2}hour|60 minutes", "security@norvale\\.example"], "sources": ["08_it_security_policy.md"]},
+  {"id": "Q11", "type": "single", "q": "How long is the probation period for new hires?", "answer": "90 days", "keys": ["\\b90\\b"], "sources": ["11_onboarding_checklist.md"]},
+  {"id": "Q12", "type": "single", "q": "How many days per week may staff work remotely?", "answer": "up to 3 days", "keys": ["\\b(3|three)\\b"], "sources": ["12_office_facilities.md"]},
+  {"id": "Q13", "type": "single", "q": "What is the Q4 company sales target?", "answer": "$3.2 million", "keys": ["3\\.2"], "sources": ["07_meeting_notes_2026-11-04.md"]},
+  {"id": "Q14", "type": "single", "q": "What response time does the Premium support plan include?", "answer": "4 hours, 24/7", "keys": ["\\b(4|four)[ -]?(hours?|h)\\b"], "sources": ["10_pricing_and_support.md"]},
+  {"id": "Q15", "type": "multi", "q": "An employee submits an expense claim of $3,500. Who must approve it? Give the role and the person's name.", "answer": "the Finance Director, Rafael Ostrander", "keys": ["ostrander"], "sources": ["02_expense_policy.md", "09_org_chart.md"]},
+  {"id": "Q16", "type": "multi", "q": "A customer orders 250 AQ-7 Pro units in one order. What is the price per unit after the volume discount?", "answer": "$224.10 ($249 less 10%)", "keys": ["224\\.10?\\b"], "sources": ["04_product_spec_aq7.md", "10_pricing_and_support.md"]},
+  {"id": "Q17", "type": "multi", "q": "The 14 October product council named an owner for the AQ-7 Pro launch. What is that person's job title according to the organisation chart?", "answer": "VP Engineering (Mira Tanaka)", "keys": ["(vp|vice president)( of)? engineering"], "sources": ["06_meeting_notes_2026-10-14.md", "09_org_chart.md"]},
+  {"id": "Q18", "type": "multi", "q": "How much more is the list price of one AQ-7 Pro than one TL-2?", "answer": "$170 ($249 - $79)", "keys": ["\\b170\\b"], "sources": ["04_product_spec_aq7.md", "05_product_spec_tl2.md"]},
+  {"id": "Q19", "type": "multi", "q": "Which volume discount tier gives the same percentage as the maximum discount a sales rep may offer without approval?", "answer": "500 or more units (15%)", "keys": ["\\b500\\b"], "sources": ["07_meeting_notes_2026-11-04.md", "10_pricing_and_support.md"]},
+  {"id": "Q20", "type": "multi", "q": "What is the headcount of the department led by the EMEA sales lead named in the 4 November sales kickoff notes?", "answer": "38 (Sales, led by Ilse Varga)", "keys": ["\\b38\\b"], "sources": ["07_meeting_notes_2026-11-04.md", "09_org_chart.md"]},
+  {"id": "Q21", "type": "unanswerable", "q": "What is the company's policy on bringing pets to the office?", "answer": "not in the documents", "keys": [], "sources": []},
+  {"id": "Q22", "type": "unanswerable", "q": "What is the list price of the AQ-9 sensor?", "answer": "not in the documents", "keys": [], "sources": []},
+  {"id": "Q23", "type": "unanswerable", "q": "Which firm is the company's external auditor?", "answer": "not in the documents", "keys": [], "sources": []},
+  {"id": "Q24", "type": "unanswerable", "q": "Which company provides the employee dental insurance?", "answer": "not in the documents", "keys": [], "sources": []}
+ ],
+ "refusal_patterns": ["not in the (provided |company |given )?(documents?|context|sources|files)", "(does not|doesn't|do not|don't) (contain|mention|include|specify|provide|say|state|cover|have)", "no (information|mention|details?|data)", "(isn't|is not|aren't|are not) (mentioned|specified|included|provided|available|stated|covered)", "(unable|not able) to find", "(cannot|can't|could not|couldn't) find", "not (mentioned|specified|available|found|stated|covered)"]
+}

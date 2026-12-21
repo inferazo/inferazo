@@ -1,0 +1,19 @@
+{
+  "name": "@inferazo/desktop",
+  "version": "0.1.1",
+  "private": true,
+  "license": "Apache-2.0",
+  "type": "module",
+  "description": "Inferazo desktop app (Tauri 2): a window onto an Inferazo server, with Inferazo Connect and This computer",
+  "scripts": {
+    "build:ui": "node scripts/build-ui.mjs",
+    "typecheck": "tsc -p .",
+    "tauri": "tauri",
+    "dev": "tauri dev",
+    "build": "tauri build",
+    "icons": "tauri icon ../web/app/icon.svg -o src-tauri/icons"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "2.13.1"
+  }
+}

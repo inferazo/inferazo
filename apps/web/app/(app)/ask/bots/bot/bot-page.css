@@ -1,0 +1,2713 @@
+/* A bot's page (Ask → Bots → a bot): conversation on the left, the bot's panel on the right (a drawer on phones). */
+.botpage {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 18px;
+  align-items: start;
+}
+.botpage.with-panel {
+  grid-template-columns: minmax(0, 1fr) minmax(280px, 320px);
+}
+.bp-main {
+  display: flex;
+  flex-direction: column;
+  min-height: calc(100vh - 170px);
+}
+.bp-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--ln);
+}
+.bp-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 3px 12px 3px 3px;
+  border-radius: 999px;
+  background: var(--p2);
+  border: 1px solid var(--ln);
+  min-width: 0;
+}
+.bp-chip b {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.bp-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: currentColor;
+  flex: none;
+}
+.bp-actions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex: none;
+}
+.bp-ib {
+  width: 36px;
+  height: 36px;
+  text-decoration: none;
+}
+.bp-share {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  /* "Share" and "Bot's computer" never wrap onto two lines; the bot's name gives way instead */
+  white-space: nowrap;
+  flex: none;
+}
+.bot-av {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  border-radius: 50%;
+  color: #0a0e13;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  line-height: 1;
+  user-select: none;
+}
+/* Characters are drawn in the bot's colour on a clear background (Grok Bot); uploaded pictures are rounded. */
+.bot-av.art {
+  border-radius: 0;
+  overflow: visible;
+}
+.bot-av.img {
+  border-radius: 28%;
+  overflow: hidden;
+}
+.bot-av.img img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.bot-av.shape-square {
+  border-radius: 24%;
+}
+.bot-av.shape-hexagon {
+  border-radius: 0;
+  clip-path: polygon(25% 3%, 75% 3%, 100% 50%, 75% 97%, 25% 97%, 0 50%);
+}
+.bot-av.shape-flower {
+  border-radius: 42% 58% 42% 58% / 58% 42% 58% 42%;
+}
+.bp-msgs {
+  flex: 1;
+}
+.bp-msgs .msg .who {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+.bp-empty {
+  margin: 40px auto;
+  text-align: center;
+  max-width: 420px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+.bp-empty p {
+  margin: 0;
+}
+.bp-composer {
+  position: sticky;
+  bottom: 0;
+  background: var(--p);
+  border: 1px solid var(--ln);
+  border-radius: 14px;
+  padding: 8px 10px;
+  margin-top: 8px;
+}
+.bp-composer textarea {
+  width: 100%;
+  border: 0;
+  background: transparent;
+  resize: none;
+  padding: 4px 2px;
+}
+.bp-composer textarea:focus-visible {
+  outline: none;
+}
+.bp-composer:focus-within {
+  border-color: var(--mu);
+}
+.bp-tools {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+}
+.bp-tools-l,
+.bp-tools-r {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  position: relative;
+}
+.bp-send {
+  width: 38px;
+  height: 38px;
+  min-height: 38px;
+  padding: 0;
+  display: inline-grid;
+  place-items: center;
+  border-radius: 50%;
+}
+.bp-attached {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 6px 0 2px;
+}
+.bp-file {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 13px;
+  padding: 2px 8px;
+  border-radius: 8px;
+  border: 1px solid var(--ln);
+  background: var(--p2);
+  color: var(--mu);
+  text-decoration: none;
+  white-space: normal;
+}
+.bp-menu {
+  position: absolute;
+  bottom: 44px;
+  left: 0;
+  z-index: 30;
+  width: min(320px, 80vw);
+  background: var(--p2);
+  border: 1px solid var(--ln);
+  border-radius: 12px;
+  padding: 10px;
+  box-shadow: 0 10px 30px rgb(0 0 0 / 45%);
+}
+.bp-menu input {
+  width: 100%;
+}
+.bp-menu ul {
+  list-style: none;
+  margin: 6px 0;
+  padding: 0;
+  max-height: 220px;
+  overflow: auto;
+}
+
+/* The panel */
+.bp-panel {
+  position: sticky;
+  top: 12px;
+  max-height: calc(100vh - 24px);
+  overflow: auto;
+  background: var(--p);
+  border: 1px solid var(--ln);
+  border-radius: 14px;
+  padding: 14px;
+}
+.bp-panel-top {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+.bp-panel-name {
+  display: block;
+  font-size: 16px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.bp-x {
+  margin-left: auto;
+  width: 32px;
+  height: 32px;
+}
+.bp-tabs {
+  display: flex;
+  gap: 4px;
+  padding: 3px;
+  border-radius: 10px;
+  background: var(--bg);
+  border: 1px solid var(--ln);
+  margin-bottom: 12px;
+}
+.bp-tabs button {
+  flex: 1;
+  border: 0;
+  border-radius: 8px;
+  padding: 6px 8px;
+  background: transparent;
+  color: var(--mu);
+  font: inherit;
+  font-size: 14px;
+  cursor: pointer;
+}
+.bp-tabs button.on {
+  background: var(--p2);
+  color: var(--ink);
+  font-weight: 600;
+}
+.bp-sec {
+  margin-bottom: 16px;
+}
+.bp-sec h4 {
+  margin: 0 0 6px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--dim);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+.bp-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.bp-routine {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 7px 8px;
+  border-radius: 8px;
+}
+.bp-routine:hover {
+  background: var(--p2);
+}
+.bp-routine.paused .bp-row-name {
+  color: var(--dim);
+}
+.bp-routine select {
+  max-width: 60%;
+}
+.bp-row-name {
+  display: block;
+  font-size: 14px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.bp-row-sub {
+  display: block;
+  font-size: 12px;
+  color: var(--dim);
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.bp-switch {
+  flex: none;
+  width: 36px;
+  height: 20px;
+  border-radius: 999px;
+  border: 1px solid var(--ln);
+  background: var(--bg);
+  padding: 2px;
+  cursor: pointer;
+  display: flex;
+}
+.bp-switch span {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--dim);
+  transition: transform 0.15s;
+}
+.bp-switch[aria-checked="true"] {
+  background: color-mix(in srgb, var(--ok) 30%, var(--bg));
+  border-color: var(--ok);
+}
+.bp-switch[aria-checked="true"] span {
+  background: var(--ok);
+  transform: translateX(16px);
+}
+.bp-switch:disabled {
+  cursor: default;
+  opacity: 0.6;
+}
+.bp-more {
+  border: 0;
+  background: none;
+  color: var(--am);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+  padding: 4px 8px;
+}
+.bp-comp {
+  display: flex;
+  gap: 10px;
+  align-items: stretch;
+}
+.bp-thumb {
+  flex: none;
+  width: 112px;
+  height: 72px;
+  border-radius: 8px;
+  border: 1px solid var(--ln);
+  background: var(--bg);
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  padding: 0;
+}
+.bp-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.bp-comp-body {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  align-items: flex-start;
+  min-width: 0;
+}
+.bp-state {
+  font-size: 13px;
+}
+.bp-state[data-state="off"] {
+  color: var(--dim);
+}
+
+/* Modals: the computer view and Share */
+.bp-modal-bg {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  background: rgb(0 0 0 / 60%);
+  display: grid;
+  place-items: center;
+  padding: 16px;
+}
+.bp-scrim {
+  position: absolute;
+  inset: 0;
+  border: 0;
+  background: transparent;
+  cursor: default;
+}
+.bp-modal {
+  position: relative;
+  width: min(1200px, 100%);
+  max-height: calc(100vh - 32px);
+  overflow: auto;
+  background: var(--p);
+  border: 1px solid var(--ln);
+  border-radius: 14px;
+  padding: 16px;
+}
+.bp-modal.small {
+  width: min(520px, 100%);
+}
+.bp-modal.small select {
+  width: 100%;
+}
+.bp-modal-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 10px;
+  margin-bottom: 10px;
+  flex-wrap: wrap;
+}
+.bp-modal-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 300px;
+  gap: 14px;
+}
+.bp-screen .screen {
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  height: auto;
+}
+.bp-start {
+  margin-top: 10px;
+}
+.bp-steplog {
+  max-height: 70vh;
+  overflow: auto;
+  font-size: 13px;
+}
+.bp-steplog ol {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.bp-quote {
+  margin: 8px 0;
+  padding: 6px 10px;
+  border-left: 3px solid var(--ln);
+  color: var(--mu);
+  white-space: pre-wrap;
+  font-size: 13px;
+  max-height: 140px;
+  overflow: auto;
+}
+.bp-others {
+  grid-column: 1;
+}
+.bp-backdrop {
+  display: none;
+  border: 0;
+}
+
+@media (max-width: 900px) {
+  .botpage.with-panel {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .bp-panel {
+    position: fixed;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 70;
+    width: min(360px, 92vw);
+    max-height: none;
+    border-radius: 14px 0 0 14px;
+  }
+  .bp-backdrop {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 60;
+    background: rgb(0 0 0 / 50%);
+  }
+  .bp-modal-body {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .bp-main {
+    min-height: calc(100vh - 200px);
+  }
+}
+@media (max-width: 480px) {
+  .bp-share {
+    padding: 4px 8px;
+  }
+  .bp-ib {
+    width: 32px;
+    height: 32px;
+  }
+  .bp-modal {
+    padding: 12px;
+  }
+}
+
+/* Bots as conversations (bot list, chat room column) */
+.bp-bots {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.bp-li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 8px;
+  border-radius: 10px;
+  color: var(--ink);
+  text-decoration: none;
+}
+.bp-li:hover,
+.bp-li.on {
+  background: var(--p2);
+}
+.bp-li.off {
+  opacity: 0.6;
+}
+.bp-li-text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+.bp-li-name {
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.bp-li-sub {
+  font-size: 12px;
+  color: var(--dim);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.bp-unread {
+  flex: none;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--am);
+}
+
+/* Library tab */
+.bp-lib-search {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 4px 0 10px;
+  border: 1px solid var(--ln);
+  border-radius: 10px;
+  background: var(--bg);
+  color: var(--dim);
+}
+.bp-lib-search input {
+  flex: 1;
+  border: 0;
+  background: transparent;
+  min-height: 36px;
+  padding: 4px 0;
+}
+.bp-lib-search input:focus-visible {
+  outline: none;
+}
+.bp-lib-menu {
+  margin-top: 8px;
+  padding: 10px;
+  border: 1px solid var(--ln);
+  border-radius: 10px;
+  background: var(--p2);
+}
+.bp-lib-menu select {
+  width: 100%;
+}
+.bp-chips {
+  border: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 10px 0 12px;
+}
+.bp-chipbtn {
+  border: 1px solid var(--ln);
+  border-radius: 999px;
+  padding: 3px 10px;
+  background: transparent;
+  color: var(--mu);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+.bp-chipbtn.on {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--bg);
+}
+.bp-lib-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+  padding: 6px 8px;
+  border-radius: 8px;
+  cursor: pointer;
+}
+.bp-lib-row:hover {
+  background: var(--p2);
+}
+.bp-lib-ic {
+  flex: none;
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  display: grid;
+  place-items: center;
+  background: var(--p2);
+  color: var(--mu);
+}
+.bp-lib-ic.k-page {
+  color: var(--am);
+}
+.bp-lib-ic.k-media {
+  color: #6cb6ff;
+}
+.bp-lib-ic.k-link {
+  color: var(--ok);
+}
+.bp-lib-ic.k-file {
+  color: #c58cff;
+}
+
+/* Dictation and voice chat */
+.bp-rec {
+  color: var(--rd);
+  border-color: var(--rd);
+}
+.bp-spin {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 2px solid var(--ln);
+  border-top-color: var(--am);
+  animation: bp-spin 0.8s linear infinite;
+}
+@keyframes bp-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.bp-voicebar {
+  position: absolute;
+  right: 0;
+  bottom: 48px;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: min(420px, 86vw);
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 1px solid var(--ln);
+  background: var(--p2);
+  box-shadow: 0 10px 30px rgb(0 0 0 / 45%);
+}
+.bp-voicebar > span:nth-child(2) {
+  flex: 1;
+  min-width: 0;
+}
+.bp-voice-dot {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--dim);
+}
+.bp-voice-dot.s-listening {
+  background: var(--ok);
+  animation: bp-pulse 1.2s ease-in-out infinite;
+}
+.bp-voice-dot.s-thinking {
+  background: var(--am);
+  animation: bp-pulse 0.8s ease-in-out infinite;
+}
+.bp-voice-dot.s-speaking {
+  background: #6cb6ff;
+  animation: bp-pulse 0.6s ease-in-out infinite;
+}
+@keyframes bp-pulse {
+  50% {
+    transform: scale(0.6);
+    opacity: 0.6;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bp-spin,
+  .bp-voice-dot {
+    animation: none !important;
+  }
+}
+
+/* The bot's computer inside the chat (Grok Bot style): a right-hand panel, or the full window */
+.botpage.with-computer {
+  grid-template-columns: minmax(0, 1fr) minmax(340px, 46%);
+}
+button.bp-chip {
+  cursor: pointer;
+  color: inherit;
+  font: inherit;
+}
+button.bp-chip:hover {
+  border-color: var(--mu);
+}
+.bp-pc-toggle.on {
+  background: var(--p2);
+  border-color: var(--mu);
+}
+.bp-computer {
+  position: sticky;
+  top: 12px;
+  max-height: calc(100vh - 24px);
+  overflow: auto;
+  background: var(--p);
+  border: 1px solid var(--ln);
+  border-radius: 14px;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.bp-computer.full {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  max-height: none;
+  border-radius: 0;
+  padding: 16px;
+}
+.bp-computer-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+.bp-computer-head > div:first-child {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.bp-computer-head button {
+  white-space: nowrap;
+  flex: none;
+}
+.bp-computer .screen {
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  height: auto;
+  display: grid;
+  place-items: center;
+}
+.bp-computer.full .screen {
+  max-height: calc(100vh - 140px);
+}
+.bp-paused {
+  color: var(--mu);
+  background: var(--bg);
+}
+.bp-computer-task {
+  margin: 0;
+}
+.bp-ask {
+  font-size: 13px;
+}
+/* A computer card under a bot's message: recording, files, approve/deny */
+.bp-cc {
+  margin-top: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  align-items: flex-start;
+}
+.bp-cc .btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.bp-cc-video {
+  width: min(560px, 100%);
+  border-radius: 8px;
+  border: 1px solid var(--ln);
+}
+/* Link chips under a computer answer: the pages it visited (a letter badge, no favicon fetched) */
+.bp-chips {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.bp-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 280px;
+  padding: 3px 10px 3px 4px;
+  border: 1px solid var(--ln);
+  border-radius: 999px;
+  background: var(--p);
+  color: var(--ink);
+  font-size: 12.5px;
+  text-decoration: none;
+}
+.bp-chip:hover {
+  border-color: var(--mu);
+}
+.bp-chip-ico {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--ln);
+  font-size: 10px;
+  font-weight: 700;
+}
+.bp-chip-t {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* File cards: what its computer downloaded */
+.bp-files {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: min(420px, 100%);
+}
+.bp-file {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  border: 1px solid var(--ln);
+  border-radius: 10px;
+  background: var(--p);
+}
+.bp-file-ico {
+  flex: none;
+  width: 34px;
+  height: 40px;
+  border-radius: 6px;
+  background: var(--ln);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  font-size: 9px;
+  font-weight: 700;
+}
+.bp-file-body {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  flex: 1;
+}
+.bp-file-name {
+  font-weight: 500;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--ink);
+}
+/* The login wall's card: Sign in to <site> · Vault · Opens a secure form [Open] */
+.bp-signin {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border: 1px solid var(--ln);
+  border-radius: 10px;
+  background: var(--p);
+  width: min(420px, 100%);
+}
+.bp-signin-ico {
+  flex: none;
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  display: grid;
+  place-items: center;
+  background: var(--ln);
+}
+.bp-signin-body {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+}
+.bp-signin-modal input:not([type="checkbox"]) {
+  width: 100%;
+}
+/* A computer task's one live status line under "On it", replaced in place */
+.bp-status {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 2px 0 8px;
+  font-size: 13px;
+  color: var(--mu);
+}
+.bp-status-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--ok, #5bd69a);
+  animation: bp-pulse 1.4s ease-in-out infinite;
+}
+@keyframes bp-pulse {
+  50% {
+    opacity: 0.3;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bp-status-dot {
+    animation: none;
+  }
+}
+.bp-status-open {
+  font-size: 12px;
+  width: auto;
+  padding: 0 6px;
+}
+/* The computer panel's pill: Watching | Take control */
+.bp-pill {
+  display: inline-flex;
+  min-inline-size: 0;
+  margin: 8px auto 0;
+  border: 1px solid var(--ln);
+  border-radius: 999px;
+  padding: 3px;
+  background: var(--p);
+  gap: 2px;
+}
+.bp-screen {
+  text-align: center;
+}
+.bp-screen > .note {
+  text-align: left;
+}
+.bp-pill button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: 0;
+  border-radius: 999px;
+  padding: 5px 12px;
+  background: transparent;
+  color: var(--mu);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.bp-pill button[aria-pressed="true"] {
+  background: var(--ln);
+  color: var(--ink);
+}
+.bp-pill button:disabled {
+  cursor: default;
+}
+.bp-pill button[aria-pressed="false"]:disabled {
+  opacity: 0.55;
+}
+/* Activity: "Suggested — Create a routine" */
+.bp-suggest {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.bp-suggest-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  text-align: left;
+  border: 1px dashed var(--ln);
+  border-radius: 10px;
+  padding: 8px 10px;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  cursor: pointer;
+}
+.bp-suggest-btn:hover {
+  border-color: var(--mu);
+}
+@media (max-width: 900px) {
+  .botpage.with-computer {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .bp-computer {
+    position: fixed;
+    inset: 0;
+    z-index: 70;
+    max-height: none;
+    border-radius: 0;
+  }
+}
+
+/* A bot's chat with the bots rail on its left (one chat per bot, New Bot, Connect apps) */
+.bp-shell {
+  display: grid;
+  grid-template-columns: 220px minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+}
+.bp-rail {
+  position: sticky;
+  top: 12px;
+  max-height: calc(100vh - 24px);
+  overflow: auto;
+  border-right: 1px solid var(--ln);
+  padding-right: 10px;
+}
+.bp-rail-links {
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid var(--ln);
+}
+.bp-rail-ic {
+  width: 32px;
+  height: 32px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  border: 1px dashed var(--ln);
+  color: var(--mu);
+}
+/* The rail needs room: next to the app's own sidebar it shows only on wide screens, and when the details panel or
+   the computer is open it gives its room to the chat (a 1440px window kept a 450px chat with all three). */
+@media (max-width: 1100px) {
+  .bp-shell {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .bp-rail {
+    display: none;
+  }
+}
+@media (max-width: 1800px) {
+  .bp-shell:has(.botpage.with-panel, .botpage.with-computer) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .bp-shell:has(.botpage.with-panel, .botpage.with-computer) > .bp-rail {
+    display: none;
+  }
+}
+
+/* New Bot: name, character shape and colour */
+.bp-li-btn {
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  width: 100%;
+  text-align: left;
+  cursor: pointer;
+}
+.bp-newbot-preview {
+  display: flex;
+  justify-content: center;
+}
+.bp-newbot-pick {
+  border: 0;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+.bp-newbot-pick legend {
+  font-size: 13px;
+  color: var(--mu);
+  margin-bottom: 6px;
+}
+.bp-newbot-pick button {
+  border: 2px solid transparent;
+  border-radius: 12px;
+  background: transparent;
+  padding: 3px;
+  cursor: pointer;
+  display: inline-grid;
+  place-items: center;
+}
+.bp-newbot-pick button[aria-pressed="true"] {
+  border-color: var(--ink);
+}
+.bp-newbot-pick .bp-swatch {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+}
+/* The picture picker (New Bot, bot settings): the shapes in the chosen colour (each in a 54px cell; hover shows a
+   faint ring, the chosen one a thin grey ring), then 12 colour swatches of 22px. */
+.avp {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.avp fieldset {
+  border: 0;
+  padding: 0;
+  margin: 0;
+}
+.avp-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, 54px);
+  justify-content: center;
+  gap: 8px 6px;
+}
+.avp-grid > button {
+  width: 54px;
+  height: 54px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 1.5px solid transparent;
+  border-radius: 50%;
+  background: transparent;
+  cursor: pointer;
+  min-height: 0;
+}
+.avp-grid > button:hover {
+  border-color: var(--ask-line2, #2a2a2a);
+}
+.avp-grid > button[aria-pressed="true"] {
+  border-color: var(--ask-dim, #707070);
+}
+.avp-colors {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+}
+.avp-swatch {
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  cursor: pointer;
+  min-height: 0;
+}
+.avp-swatch[aria-pressed="true"] {
+  box-shadow:
+    0 0 0 2px var(--ask-surface, #1f1f1f),
+    0 0 0 3.5px var(--ask-ink, #f5f5f5);
+}
+.avp-up {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  border: 1px dashed var(--ask-border, #353535);
+  display: grid;
+  place-items: center;
+  color: var(--ask-mu, #8e8e8e);
+}
+.bp-newbot input {
+  width: 100%;
+}
+.bp-checkin {
+  margin-top: 6px;
+}
+.bp-checkin .linkish {
+  background: none;
+  border: 0;
+  padding: 0;
+  color: var(--ac, inherit);
+  text-decoration: underline;
+  cursor: pointer;
+  font: inherit;
+}
+
+/* Grok Bot's layout (18 Dec 2026, matched to the user's Grok Bot window). The chat column fills the width beside the
+   Ask rail on a #1a1a1a background; messages and the composer share one centred column (max 800px). The header is a
+   floating centred pill (avatar + name, opens the details panel) with Share and the computer toggle at the top right.
+   Bot messages are dark grey bubbles on the left, the person's are warm amber bubbles on the right, both rounded 18px
+   and at most ~70% of the column. Tool events are tiny centred lines. The right panel (details, Activity / Library,
+   the live computer) is closed by default and pinned full height to the window's right edge when open; below 1100px
+   it lies over the chat, and on a phone it is full screen with its X. Message actions are small icons on hover. */
+.main:has(.botpage),
+.main:has(.botroom) {
+  max-width: none;
+}
+.main:has(.botpage) {
+  padding: 0;
+}
+.botpage {
+  gap: 0;
+  align-items: stretch;
+  min-height: 100dvh;
+}
+.botpage.with-panel {
+  grid-template-columns: minmax(0, 1fr) clamp(320px, 24vw, 380px);
+}
+.botpage.with-computer {
+  grid-template-columns: minmax(0, 1fr) minmax(380px, 46%);
+}
+.bp-main {
+  padding: 0 clamp(14px, 3vw, 32px);
+  min-height: 100dvh;
+}
+.bp-main > :not(.bp-head) {
+  width: 100%;
+  max-width: 800px;
+  margin-left: auto;
+  margin-right: auto;
+}
+.bp-head {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  padding: 12px 0 8px;
+  border-bottom: 0;
+  background: linear-gradient(var(--ask-bg) 70%, transparent);
+}
+.bp-head .bp-chip {
+  grid-column: 2;
+  justify-self: center;
+  background: var(--ask-bub);
+  border: 1px solid var(--ln);
+  box-shadow: 0 4px 16px rgb(0 0 0 / 25%);
+  padding: 4px 14px 4px 4px;
+  cursor: pointer;
+  color: var(--ink);
+  font: inherit;
+}
+.bp-head .bp-actions {
+  grid-column: 3;
+  justify-self: end;
+}
+.bp-pc-toggle.on {
+  color: var(--ink);
+  background: var(--ask-bub);
+}
+.bp-composer {
+  bottom: 14px;
+  border-radius: 28px;
+  padding: 6px 8px 6px 14px;
+  margin-top: 10px;
+  margin-bottom: 14px;
+  background: var(--ask-bub);
+  box-shadow: 0 6px 24px rgb(0 0 0 / 25%);
+}
+/* one row, like Grok Bot: "+" on the left, the text in the middle, mic / voice / send on the right */
+.bp-composer {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: end;
+  column-gap: 4px;
+}
+.bp-composer > :not(textarea):not(.bp-tools) {
+  grid-column: 1 / -1;
+}
+.bp-composer textarea {
+  grid-column: 2;
+  grid-row: 2;
+  align-self: center;
+  min-height: 24px;
+  max-height: 240px;
+  padding: 8px 4px;
+  font-size: 15px;
+}
+.bp-composer .bp-tools {
+  display: contents;
+}
+.bp-composer .bp-tools-l {
+  grid-column: 1;
+  grid-row: 2;
+}
+.bp-composer .bp-tools-r {
+  grid-column: 3;
+  grid-row: 2;
+}
+.bp-panel,
+.bp-computer:not(.full) {
+  position: sticky;
+  top: 0;
+  height: 100dvh;
+  max-height: 100dvh;
+  border: 0;
+  border-left: 1px solid var(--ln);
+  border-radius: 0;
+  padding: 12px 16px;
+  background: var(--ask-rail);
+}
+.bp-panel-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.bp-panel-top {
+  flex-direction: column;
+  justify-content: center;
+  text-align: center;
+  gap: 8px;
+  margin: 4px 0 16px;
+}
+.bp-panel-top .bp-panel-name {
+  font-size: 18px;
+}
+/* messages */
+.botpage .msgs,
+.botroom .msgs {
+  gap: 14px;
+}
+.botpage .msg,
+.botroom .msg {
+  border: 0;
+  border-radius: 18px;
+  padding: 10px 14px;
+  max-width: min(70%, 620px);
+  font-size: 15px;
+}
+.botpage .msg.bot,
+.botroom .msg.bot {
+  background: var(--ask-bub);
+  align-self: flex-start;
+}
+.botpage .msg.user,
+.botroom .msg.user {
+  background: var(--ask-me);
+  color: #fff;
+  align-self: flex-end;
+}
+.botpage .msg.user a,
+.botroom .msg.user a {
+  color: #fff;
+}
+.botpage .msg.user .who,
+.botroom .msg.user .who {
+  color: rgb(255 255 255 / 70%);
+}
+.botpage .msg code,
+.botroom .msg code {
+  font-size: 13px;
+  background: rgb(255 255 255 / 8%);
+  border-radius: 6px;
+  padding: 1px 6px;
+}
+.botpage .msg .who,
+.botroom .msg .who {
+  font-size: 12px;
+  color: var(--dim);
+  min-height: 22px;
+}
+/* system lines and tool events: tiny, centred, muted */
+.botpage .msg.system,
+.botroom .msg.system {
+  align-self: center;
+  background: none;
+  max-width: 90%;
+  padding: 0;
+  font-size: 12.5px;
+  color: var(--dim);
+  text-align: center;
+}
+.botpage .msg.bot.ask,
+.botroom .msg.bot.ask {
+  box-shadow: inset 2px 0 0 var(--am);
+}
+.botpage .msg .who .msg-del,
+.botroom .msg .who .msg-del,
+.botpage .msg .who .msg-actions,
+.botroom .msg .who .msg-actions {
+  opacity: 0;
+}
+.botpage .msg:hover .who .msg-del,
+.botpage .msg:focus-within .who .msg-del,
+.botroom .msg:hover .who .msg-del,
+.botroom .msg:focus-within .who .msg-del,
+.botpage .msg:hover .who .msg-actions,
+.botpage .msg:focus-within .who .msg-actions,
+.botroom .msg:hover .who .msg-actions,
+.botroom .msg:focus-within .who .msg-actions {
+  opacity: 1;
+}
+.msg-actions .icon-btn,
+.msg .who .msg-del {
+  display: inline-grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  color: inherit;
+  opacity: 0.8;
+}
+/* Phones: a tap on a message shows its actions (a tap sets :hover), so they don't crowd every bubble. */
+/* the chat room: the same centred column */
+.chatwrap.botroom > :last-child {
+  width: 100%;
+  max-width: 800px;
+  margin: 0 auto;
+}
+@media (max-width: 1100px) {
+  .botpage.with-panel,
+  .botpage.with-computer {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .bp-panel {
+    position: fixed;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 70;
+    width: min(380px, 92vw);
+    height: auto;
+    max-height: none;
+    box-shadow: -12px 0 40px rgb(0 0 0 / 35%);
+  }
+  .bp-computer:not(.full) {
+    position: fixed;
+    inset: 0;
+    z-index: 70;
+    height: auto;
+    max-height: none;
+    border-left: 0;
+  }
+  .bp-backdrop {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 60;
+    background: rgb(0 0 0 / 50%);
+  }
+}
+@media (max-width: 600px) {
+  .bp-panel {
+    width: 100vw;
+    border-left: 0;
+  }
+  .botpage .msg,
+  .botroom .msg {
+    max-width: 88%;
+  }
+}
+
+/* ---------------------------------------------------------------------------------------------------------------
+   Round 2 (18 Dec 2026): a bot's conversation measured against the Grok Bot reference (SPEC.md, 01-63).
+   - Canvas #121212; the column is 770px wide, centred; bubbles and the composer share its edges.
+   - No header bar: a 39px name pill centred at the top, a 72x35 Share pill and the computer icon at the right.
+   - Bot bubbles: 15/22px text, 7x12px padding, r18, a #222 to #1b1b1b gradient with a hairline border. A bot's
+     consecutive messages sit 3px apart. Mine: right-aligned, at most 556px, in the accent (the bot's colour).
+   - Day/time separators instead of names and times; hover actions beside the bubble.
+   - Composer: 44px, #1f1f1f, 0.5px #353535 border, 13px above the bottom; a 28px "+", mic and an accent voice button.
+   - Panel 316px (#121212, hairline), hidden at 918px and under (it floats over the chat when opened).
+   - The computer takes the whole chat area. */
+.botpage {
+  --bot-accent: var(--acc-bot-bubble, var(--ask-me));
+  --bot-accent-btn: var(--acc-bot-button, var(--ask-me));
+  --bot-accent-ink: var(--acc-bot-ink, #fff);
+  background: var(--ask-bg);
+  color: var(--ask-ink);
+}
+:root[data-accent="blue"] .botpage {
+  --bot-accent: #346dcb;
+  --bot-accent-btn: #326ccb;
+  --bot-accent-ink: #fff;
+}
+:root[data-accent="amber"] .botpage {
+  --bot-accent: #86613b;
+  --bot-accent-btn: #86613b;
+  --bot-accent-ink: #fff;
+}
+:root[data-accent="grey"] .botpage {
+  --bot-accent: #222222;
+  --bot-accent-btn: #f5f5f5;
+  --bot-accent-ink: #121212;
+}
+.botpage.with-panel {
+  grid-template-columns: minmax(0, 1fr) 316px;
+}
+.botpage .bp-main {
+  position: relative;
+  padding: 0 12px;
+}
+.botpage .bp-main > :not(.bp-head) {
+  max-width: 770px;
+}
+/* header */
+.botpage .bp-head {
+  padding: 10px 0 6px;
+  background: linear-gradient(var(--ask-bg) 45%, transparent);
+  pointer-events: none;
+}
+.botpage .bp-head > * {
+  pointer-events: auto;
+}
+.botpage .bp-head .bp-chip {
+  height: 39px;
+  max-width: 100%;
+  gap: 7px;
+  padding: 0 16px 0 12px;
+  background: var(--ask-surface);
+  border: 0.5px solid var(--ask-line2);
+  box-shadow: none;
+  font-size: 14px;
+  color: var(--ask-ink);
+}
+.botpage .bp-head .bp-chip span:not(.sr-only) {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.botpage .bp-head .bp-chip:hover {
+  background: var(--ask-btn);
+}
+.botpage .bp-head .bp-actions {
+  gap: 10px;
+  padding-right: 4px;
+}
+.bp-sharepill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 35px;
+  min-width: 72px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--ask-surface);
+  color: var(--ask-ink);
+  font: inherit;
+  font-size: 14px;
+  cursor: pointer;
+}
+.bp-sharepill:hover:not(:disabled) {
+  background: var(--ask-btn);
+}
+.bp-sharepill:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+.bp-share-ic {
+  display: none;
+}
+.botpage .bp-pc-toggle {
+  width: 30px;
+  height: 30px;
+  color: var(--ask-mu);
+}
+.botpage .bp-pc-toggle:hover {
+  color: var(--ask-ink);
+}
+/* messages */
+.botpage .msgs {
+  gap: 0;
+  padding: 8px 0 18px;
+}
+.dm-row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 12px;
+}
+.dm-row.cont {
+  margin-top: 3px;
+}
+.dm-row.user {
+  flex-direction: row-reverse;
+}
+.botpage .dm-row > .msg {
+  margin: 0;
+  max-width: min(100%, 770px);
+  padding: 7px 12px;
+  border-radius: 18px;
+  font-size: 15px;
+  line-height: 22px;
+}
+.botpage .dm-row > .msg.bot {
+  background: linear-gradient(#222222, #1b1b1b);
+  border: 0.5px solid var(--ask-line2);
+  max-width: min(100%, 556px);
+}
+.botpage .dm-row > .msg.bot:has(.md-table, .bp-cc, .approval, .form-card) {
+  max-width: 100%;
+}
+.botpage .dm-row > .msg.user {
+  max-width: min(100%, 556px);
+  background: var(--bot-accent);
+  color: #fff;
+}
+.botpage .dm-row > .msg > :first-child:not(.who),
+.botpage .dm-row > .msg > .who + * {
+  margin-top: 0;
+}
+.botpage .dm-row > .msg p {
+  margin: 0;
+}
+.botpage .dm-row > .msg p + p,
+.botpage .dm-row > .msg :is(ul, ol, pre, h3, h4, table) {
+  margin: 8px 0 0;
+}
+.botpage .dm-row > .msg :is(ul, ol) {
+  padding-left: 20px;
+}
+.botpage .dm-row > .msg code {
+  font-size: 13.5px;
+  background: #2a2a2a;
+  border-radius: 6px;
+  padding: 1px 5px;
+}
+.botpage .dm-row > .msg pre {
+  background: #1a1a1a;
+  border-radius: 10px;
+}
+.botpage .dm-row > .msg pre code {
+  background: none;
+  padding: 0;
+}
+.botpage .dm-row > .msg.ask {
+  box-shadow: none;
+}
+.botpage .msg.system {
+  align-self: center;
+  text-align: center;
+  margin: 14px auto 2px;
+  font-size: 12px;
+  color: var(--ask-mu);
+}
+.dm-sep {
+  align-self: stretch;
+  margin: 18px 0 2px;
+  text-align: center;
+  font-size: 12px;
+  color: var(--ask-mu);
+}
+.dm-sep:first-child {
+  margin-top: 8px;
+}
+.dm-typing {
+  display: inline-flex;
+  gap: 4px;
+  padding: 7px 0;
+}
+.dm-typing i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--ask-mu);
+  animation: bp-pulse 1.2s ease-in-out infinite;
+}
+.dm-typing i:nth-child(2) {
+  animation-delay: 0.2s;
+}
+.dm-typing i:nth-child(3) {
+  animation-delay: 0.4s;
+}
+.botpage .msg-working {
+  margin: 0;
+}
+.dm-reacted {
+  position: absolute;
+  bottom: -10px;
+  right: 10px;
+  height: 22px;
+  min-width: 28px;
+  padding: 0 6px;
+  border: 1.5px solid var(--ask-bg);
+  border-radius: 999px;
+  background: var(--ask-btn);
+  font-size: 13px;
+  line-height: 18px;
+  cursor: pointer;
+}
+.botpage .dm-row > .msg:has(.dm-reacted) {
+  position: relative;
+  margin-bottom: 8px;
+}
+/* hover actions */
+.dm-acts {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  flex: none;
+  opacity: 0;
+  transition: opacity 0.1s;
+}
+.dm-row:hover .dm-acts,
+.dm-row:focus-within .dm-acts,
+.dm-acts:has([aria-expanded="true"]) {
+  opacity: 1;
+}
+.dm-act {
+  width: 28px;
+  height: 28px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 7px;
+  background: none;
+  color: var(--ask-mu);
+  cursor: pointer;
+}
+.dm-act:hover,
+.dm-act[aria-expanded="true"] {
+  background: var(--ask-btn);
+  color: var(--ask-ink);
+}
+.dm-pop-wrap {
+  position: relative;
+}
+.dm-menu {
+  position: absolute;
+  top: calc(100% + 4px);
+  z-index: 40;
+  min-width: 190px;
+  padding: 5px;
+  border-radius: 12px;
+  background: var(--ask-surface);
+  border: 0.5px solid var(--ask-border);
+  box-shadow: 0 12px 32px rgb(0 0 0 / 45%);
+  display: flex;
+  flex-direction: column;
+}
+.dm-menu.right {
+  left: 0;
+}
+.dm-menu.left {
+  right: 0;
+}
+.dm-menu button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 32px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--ask-ink);
+  font: inherit;
+  font-size: 14px;
+  text-align: left;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.dm-menu button:hover,
+.dm-menu button:focus-visible {
+  background: var(--ask-menu);
+}
+.dm-menu button.danger {
+  color: #ff6b6b;
+}
+.dm-menu-head {
+  margin: 4px 10px;
+  font-size: 12px;
+  color: var(--ask-mu);
+}
+.dm-react {
+  position: absolute;
+  bottom: calc(100% + 6px);
+  left: -8px;
+  z-index: 40;
+  display: flex;
+  gap: 2px;
+  margin: 0;
+  padding: 4px;
+  border: 0.5px solid var(--ask-border);
+  border-radius: 999px;
+  background: var(--ask-surface);
+  box-shadow: 0 12px 32px rgb(0 0 0 / 45%);
+}
+.dm-react button {
+  width: 34px;
+  height: 34px;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  font-size: 19px;
+  cursor: pointer;
+}
+.dm-react button:hover,
+.dm-react button[aria-pressed="true"] {
+  background: var(--ask-menu);
+}
+.dm-done {
+  margin: 0 6px;
+  font-size: 12px;
+  color: var(--ask-mu);
+  white-space: nowrap;
+}
+/* the computer's one status bubble */
+.botpage .msg.bp-status {
+  margin: 0;
+  padding: 0;
+  color: var(--ask-ink);
+  font-size: 15px;
+}
+.botpage .bp-status-open {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  width: auto;
+  height: auto;
+  padding: 7px 14px 7px 12px;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-size: 15px;
+  text-align: left;
+  cursor: pointer;
+}
+/* composer */
+.botpage .bp-composer {
+  display: block;
+  position: sticky;
+  bottom: 13px;
+  margin: 6px auto 13px;
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  border-radius: 0;
+}
+.bp-bar {
+  display: flex;
+  align-items: flex-end;
+  gap: 4px;
+  min-height: 44px;
+  padding: 7px 8px;
+  border-radius: 22px;
+  background: var(--ask-surface);
+  border: 0.5px solid var(--ask-border);
+}
+.botpage .bp-composer textarea {
+  flex: 1;
+  align-self: center;
+  min-height: 22px;
+  max-height: 240px;
+  padding: 0 6px;
+  border: 0;
+  background: none;
+  color: var(--ask-ink);
+  font: inherit;
+  font-size: 15px;
+  line-height: 22px;
+}
+.botpage .bp-composer textarea::placeholder {
+  color: var(--ask-dim);
+}
+.botpage .bp-composer:focus-within .bp-bar {
+  border-color: #4a4a4a;
+}
+.bp-round {
+  width: 28px;
+  height: 28px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--ask-btn);
+  color: var(--ask-ink);
+  cursor: pointer;
+}
+.bp-round:hover,
+.bp-round[aria-expanded="true"] {
+  background: var(--ask-menu);
+}
+.bp-plus-wrap {
+  position: relative;
+  flex: none;
+}
+.bp-plusmenu {
+  position: absolute;
+  bottom: calc(100% + 9px);
+  left: -6px;
+  z-index: 40;
+  width: 198px;
+  padding: 5px;
+  border-radius: 14px;
+  background: var(--ask-surface);
+  border: 0.5px solid var(--ask-border);
+  box-shadow: 0 12px 32px rgb(0 0 0 / 45%);
+  display: flex;
+  flex-direction: column;
+}
+.bp-plusmenu button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 31px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 9px;
+  background: none;
+  color: var(--ask-ink);
+  font: inherit;
+  font-size: 14px;
+  cursor: pointer;
+}
+.bp-plusmenu button:hover,
+.bp-plusmenu button:focus-visible {
+  background: var(--ask-menu);
+}
+.bp-rec-dot {
+  color: #e5484d;
+}
+.botpage .bp-plus-wrap .bp-menu {
+  bottom: calc(100% + 12px);
+  left: -6px;
+  background: var(--ask-surface);
+  border: 0.5px solid var(--ask-border);
+}
+.botpage .bp-tools-r {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: none;
+}
+.botpage .bp-tools-r .bp-ib {
+  width: 28px;
+  height: 28px;
+  min-height: 0;
+  padding: 0;
+  border-radius: 50%;
+  color: var(--ask-mu);
+}
+.botpage .bp-tools-r .bp-ib:hover {
+  background: var(--ask-btn);
+  color: var(--ask-ink);
+}
+.botpage .bp-tools-r .bp-call {
+  background: var(--bot-accent-btn);
+  color: var(--bot-accent-ink);
+}
+.botpage .bp-tools-r .bp-call:hover {
+  background: var(--bot-accent-btn);
+  color: var(--bot-accent-ink);
+  filter: brightness(1.08);
+}
+.botpage .bp-tools-r.typing .bp-call:not(.bp-rec) {
+  display: none;
+}
+.botpage .bp-send {
+  width: 28px;
+  height: 28px;
+  min-height: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--bot-accent-btn);
+  color: var(--bot-accent-ink);
+  cursor: pointer;
+}
+.botpage .bp-attached {
+  margin: 0 0 6px;
+}
+/* panel */
+.botpage .bp-panel {
+  width: 316px;
+  padding: 10px 20px 20px;
+  background: var(--ask-bg);
+  border-left: 0.5px solid var(--ask-surface);
+}
+.botpage .bp-panel-bar {
+  margin: 0 -10px;
+}
+.botpage .bp-panel-bar .bp-round {
+  width: 36px;
+  height: 36px;
+  background: none;
+  color: var(--ask-mu);
+}
+.botpage .bp-panel-bar .bp-round:hover {
+  background: var(--ask-surface);
+  color: var(--ask-ink);
+}
+.botpage .bp-panel-top {
+  margin: 0 0 14px;
+  gap: 10px;
+}
+.botpage .bp-panel-top .bp-panel-name {
+  font-size: 17px;
+  font-weight: 500;
+}
+.botpage .bp-tabs {
+  justify-content: center;
+  gap: 2px;
+  margin: 0 auto 18px;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+.botpage .bp-tabs button {
+  flex: none;
+  height: 26px;
+  padding: 0 12px;
+  border-radius: 999px;
+  color: var(--ask-mu);
+  font-weight: 400;
+}
+.botpage .bp-tabs button.on {
+  background: #1b1b1b;
+  color: var(--ask-ink);
+  font-weight: 400;
+}
+.botpage .bp-sec h4 {
+  margin: 0 0 8px;
+  font-size: 13px;
+  font-weight: 400;
+  color: var(--ask-mu);
+  text-transform: none;
+  letter-spacing: 0;
+}
+.botpage .bp-list,
+.botpage .bp-sec > .bp-routine {
+  border-radius: 12px;
+  background: var(--ask-surface);
+  border: 0.5px solid var(--ask-line2);
+  padding: 4px;
+}
+.botpage .bp-routine:hover {
+  background: var(--ask-hover);
+}
+.botpage .bp-row-name {
+  font-size: 13.5px;
+}
+.botpage .bp-switch {
+  width: 36px;
+  height: 22px;
+  border: 0;
+  background: var(--ask-menu);
+}
+.botpage .bp-switch span {
+  width: 18px;
+  height: 18px;
+  background: #fff;
+}
+.botpage .bp-switch[aria-checked="true"] {
+  background: var(--ask-blue);
+}
+.botpage .bp-switch[aria-checked="true"] span {
+  background: #fff;
+  transform: translateX(14px);
+}
+.botpage .bp-suggest-btn {
+  border: 0.5px solid var(--ask-line2);
+  border-style: solid;
+  background: var(--ask-surface);
+  border-radius: 12px;
+}
+.botpage .bp-comp {
+  position: relative;
+  flex-direction: column;
+  gap: 6px;
+}
+.bp-comp-open {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+  min-height: 60px;
+  padding: 10px 12px 10px 16px;
+  border: 0.5px solid var(--ask-line2);
+  border-radius: 12px;
+  background: var(--ask-surface);
+  color: var(--ask-ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.bp-comp-open:hover {
+  background: #242424;
+}
+.botpage .bp-comp-body b {
+  font-size: 14px;
+  font-weight: 400;
+}
+.botpage .bp-comp-body .bp-state {
+  font-size: 12.5px;
+  color: var(--ask-mu);
+}
+.botpage .bp-thumb {
+  width: 64px;
+  height: 40px;
+  border: 0;
+  border-radius: 6px;
+  background: #2a2a2a;
+  cursor: inherit;
+}
+.bp-thumb-off {
+  font-size: 12px;
+  color: var(--ask-mu);
+}
+.bp-thumb-off.on {
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(135deg, #3a332d, #26231f);
+}
+.bp-comp-acts {
+  display: flex;
+  gap: 6px;
+  height: 0;
+  overflow: hidden;
+}
+.bp-comp:hover .bp-comp-acts,
+.bp-comp:focus-within .bp-comp-acts {
+  height: auto;
+}
+/* the computer: the whole chat area (04, 05) */
+.botpage.with-computer {
+  grid-template-columns: minmax(0, 1fr);
+}
+.botpage.with-computer > .bp-main,
+.botpage.with-computer > .bp-others {
+  display: none;
+}
+.botpage .bp-computer,
+.botpage .bp-computer.full {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  height: 100dvh;
+  max-height: 100dvh;
+  padding: 14px 72px 18px;
+  border: 0;
+  border-radius: 0;
+  background: var(--ask-bg);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  overflow: auto;
+}
+.botpage .bp-computer-head {
+  min-height: 39px;
+}
+.botpage .bp-computer-head b {
+  font-weight: 500;
+}
+.botpage .bp-exit {
+  position: fixed;
+  top: 12px;
+  right: 14px;
+  width: 36px;
+  height: 36px;
+  background: var(--ask-surface);
+}
+.botpage .bp-computer .bp-screen {
+  flex: 1;
+  min-height: 0;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+.botpage .bp-computer .screen {
+  width: auto;
+  max-width: 100%;
+  height: 100%;
+  max-height: calc(100dvh - 190px);
+  aspect-ratio: 16 / 10;
+  border-radius: 10px;
+  background: #0b0b0b;
+  border: 0.5px solid var(--ask-line2);
+  color: var(--ask-mu);
+}
+.botpage .bp-computer .bp-pill {
+  position: relative;
+  margin: 14px auto 0;
+  padding: 3px;
+  border: 0.5px solid var(--ask-border);
+  background: var(--ask-surface);
+}
+.botpage .bp-computer .bp-pill button {
+  height: 30px;
+  padding: 0 14px;
+  font-size: 14px;
+}
+.botpage .bp-computer .bp-pill button[aria-pressed="true"] {
+  background: var(--ask-menu);
+}
+/* responsive (61, 62): the panel floats over the chat at 918px and under; Share is an icon at 512px */
+.botpage.narrow.with-panel {
+  grid-template-columns: minmax(0, 1fr);
+}
+@media (max-width: 918px) {
+  .botpage .bp-panel {
+    position: fixed;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 70;
+    height: auto;
+    max-height: none;
+    width: min(316px, 92vw);
+    box-shadow: -12px 0 40px rgb(0 0 0 / 35%);
+  }
+  .botpage .bp-computer,
+  .botpage .bp-computer.full {
+    padding: 14px 12px 18px;
+  }
+}
+@media (max-width: 512px) {
+  .bp-share-word {
+    display: none;
+  }
+  .bp-share-ic {
+    display: inline;
+  }
+  .bp-sharepill {
+    min-width: 35px;
+    width: 35px;
+    padding: 0;
+  }
+  .botpage .bp-head .bp-chip {
+    max-width: 50vw;
+  }
+  .dm-acts {
+    display: none;
+  }
+  .dm-row:focus-within .dm-acts {
+    display: flex;
+  }
+}
+.botpage .dm-row .md-code {
+  margin-top: 8px;
+  border: 0;
+  border-radius: 10px;
+  background: #1a1a1a;
+  overflow: hidden;
+}
+.botpage .dm-row .md-code-bar {
+  background: none;
+  border: 0;
+  color: var(--ask-mu);
+}
+.botpage .dm-row .md-code pre {
+  margin: 0;
+  border: 0;
+  background: none;
+}
+.botpage .dm-row .copy-btn {
+  background: var(--ask-btn);
+  border: 0;
+  color: var(--ask-ink);
+}
+/* The computer covers the whole window, rail included (05): the screen inset 72px at the sides and 52px at the top,
+   the Watching | Take control pill under it, a small exit icon at the top right. */
+.botpage .bp-computer,
+.botpage .bp-computer.full {
+  position: fixed;
+  inset: 0;
+  z-index: 95;
+  height: auto;
+  max-height: none;
+  padding: 52px 72px 12px;
+}
+.botpage .bp-computer-head {
+  position: absolute;
+  top: 14px;
+  left: 72px;
+  right: 72px;
+  min-height: 0;
+}
+.botpage .bp-computer-head > div:first-child {
+  flex-direction: row;
+  gap: 8px;
+  align-items: baseline;
+  font-size: 13px;
+  color: var(--ask-mu);
+}
+.botpage .bp-computer-head b {
+  font-weight: 400;
+  color: var(--ask-mu);
+}
+.botpage .bp-exit {
+  top: 8px;
+  right: 10px;
+  width: 32px;
+  height: 32px;
+  background: none;
+  color: var(--ask-mu);
+}
+.botpage .bp-exit:hover {
+  background: var(--ask-surface);
+  color: var(--ask-ink);
+}
+.botpage .bp-computer .screen {
+  max-height: calc(100dvh - 120px);
+  border-radius: 4px;
+}
+.botpage .bp-computer .bp-pill {
+  margin-top: 10px;
+}
+@media (max-width: 918px) {
+  .botpage .bp-computer,
+  .botpage .bp-computer.full {
+    padding: 52px 12px 12px;
+  }
+  .botpage .bp-computer-head {
+    left: 12px;
+  }
+}
+/* Library (01, 51): a 36px #1f1f1f search field, borderless chips (#272727 when on), day groups of rows */
+.botpage .bp-lib-search {
+  height: 36px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--ask-surface);
+  color: var(--ask-mu);
+}
+.botpage .bp-lib-search input {
+  min-height: 0;
+  color: var(--ask-ink);
+  font-size: 14px;
+}
+.botpage .bp-lib-menu {
+  border: 0.5px solid var(--ask-border);
+  background: var(--ask-surface);
+}
+.botpage .bp-chips {
+  gap: 4px;
+}
+.botpage .bp-chipbtn {
+  height: 28px;
+  padding: 0 11px;
+  border: 0;
+  background: none;
+  color: var(--ask-mu);
+}
+.botpage .bp-chipbtn:hover {
+  color: var(--ask-ink);
+}
+.botpage .bp-chipbtn.on {
+  background: var(--ask-btn);
+  color: var(--ask-ink);
+}
+.botpage .bp-lib-row:hover {
+  background: var(--ask-hover);
+}
+.botpage .bp-lib-ic {
+  background: var(--ask-btn);
+}
+.gm-libview {
+  width: min(720px, 100%);
+}
+.gm-libview .bp-modal-head {
+  position: relative;
+  padding: 18px 56px 8px 20px;
+}
+.gm-libview .gm-body {
+  padding: 8px 20px 20px;
+  overflow: auto;
+}
+/* Voice chat (02, 06): a Voice row with a chip; the popover has an accent Speed slider, a two-column grid of voice
+   cards (the chosen one #303030 with the bot's mini avatar) and a Language footer. */
+.bp-voice-row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 50px;
+  padding: 0 8px 0 16px;
+  border: 0.5px solid var(--ask-line2);
+  border-radius: 12px;
+  background: var(--ask-surface);
+}
+.bp-voice-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 30px;
+  padding: 0 8px 0 10px;
+  border: 0.5px solid var(--ask-border);
+  border-radius: 8px;
+  background: var(--ask-field);
+  color: var(--ask-ink);
+  font: inherit;
+  font-size: 14px;
+  cursor: pointer;
+}
+.bp-voice-chip:hover,
+.bp-voice-chip[aria-expanded="true"] {
+  background: var(--ask-btn);
+}
+.bp-voice-pop {
+  position: absolute;
+  top: calc(100% + 2px);
+  right: 6px;
+  z-index: 50;
+  width: 300px;
+  max-height: min(600px, 70dvh);
+  display: flex;
+  flex-direction: column;
+  border: 0.5px solid var(--ask-border);
+  border-radius: 16px;
+  background: var(--ask-surface);
+  box-shadow: 0 16px 40px rgb(0 0 0 / 50%);
+  overflow: hidden;
+}
+.bp-voice-speed {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 16px;
+  border-bottom: 0.5px solid var(--ask-line2);
+  font-size: 14px;
+}
+.bp-voice-speed input {
+  flex: 1;
+  height: 22px;
+  appearance: none;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--bot-accent-btn) 0 var(--fill, 50%), var(--ask-btn) var(--fill, 50%) 100%);
+}
+.bp-voice-speed input::-webkit-slider-thumb {
+  appearance: none;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1px 3px rgb(0 0 0 / 40%);
+  cursor: pointer;
+}
+.bp-voice-speed input::-moz-range-thumb {
+  width: 22px;
+  height: 22px;
+  border: 0;
+  border-radius: 50%;
+  background: #fff;
+}
+.bp-voice-x {
+  min-width: 34px;
+  text-align: right;
+}
+.bp-voice-grid {
+  list-style: none;
+  margin: 0;
+  padding: 10px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  overflow: auto;
+}
+.bp-voice-card {
+  position: relative;
+  border: 0.5px solid var(--ask-line2);
+  border-radius: 12px;
+  background: var(--ask-field);
+}
+.bp-voice-card.on {
+  background: var(--ask-menu);
+  border-color: var(--ask-border);
+}
+.bp-voice-pick {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1px;
+  width: 100%;
+  min-height: 82px;
+  padding: 12px;
+  border: 0;
+  border-radius: 12px;
+  background: none;
+  color: var(--ask-ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.bp-voice-pick:disabled {
+  cursor: default;
+}
+.bp-voice-av {
+  height: 22px;
+  margin-bottom: 6px;
+}
+.bp-voice-name {
+  font-size: 14px;
+}
+.bp-voice-line {
+  max-width: 100%;
+  font-size: 12px;
+  color: var(--ask-mu);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.bp-voice-play {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  width: 26px;
+  height: 26px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 50%;
+  background: var(--ask-btn);
+  color: var(--ask-ink);
+  cursor: pointer;
+}
+.bp-voice-play:hover {
+  background: #3a3a3a;
+}
+.bp-voice-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 0;
+  padding: 10px 16px;
+  border-top: 0.5px solid var(--ask-line2);
+  font-size: 14px;
+}
+.bp-voice-foot select {
+  height: 30px;
+  border: 0.5px solid var(--ask-border);
+  border-radius: 8px;
+  background: var(--ask-field);
+  color: var(--ask-ink);
+  font: inherit;
+  font-size: 14px;
+}
+.bp-voice-pop > .note {
+  margin: 0;
+  padding: 0 16px 10px;
+  font-size: 12px;
+}
+/* A call in the conversation (56): a centred grey line, waveform icon, the bot's one-line summary and the length,
+   then the report bubble; the turns open from the arrow. */
+.botpage .call-card {
+  margin: 14px 0 2px;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  overflow: visible;
+}
+.botpage .call-card-head {
+  justify-content: center;
+  gap: 4px;
+  padding: 0;
+  border: 0;
+  color: var(--ask-mu);
+  font-size: 13px;
+}
+.botpage .call-card-ic {
+  width: 22px;
+  height: 22px;
+  background: none;
+  color: var(--ask-mu);
+}
+.botpage .call-card-title {
+  flex: 0 1 auto;
+  gap: 6px;
+}
+.botpage .call-card-title b {
+  font-weight: 400;
+}
+.botpage .call-card-title .note::before {
+  content: "· ";
+}
+.botpage .call-card-head .call-ib.small {
+  width: 26px;
+  height: 26px;
+  color: var(--ask-dim);
+}
+.botpage .call-card-head .call-ib.small:hover {
+  color: var(--ask-ink);
+}
+.botpage .call-card > .dm-row,
+.botpage .call-card > .dm-sep {
+  margin-top: 10px;
+}
+.botpage .call-card-body {
+  margin-top: 8px;
+  padding: 10px 0;
+  border-top: 0.5px solid var(--ask-line2);
+  border-bottom: 0.5px solid var(--ask-line2);
+}
+.botpage .bp-voice-pop .bp-voice-speed,
+.botpage .bp-voice-pop .bp-voice-foot {
+  display: flex;
+  margin: 0;
+  padding-left: 16px;
+  padding-right: 16px;
+  color: var(--ask-ink);
+  font-size: 14px;
+  white-space: nowrap;
+}
+.botpage .bp-voice-pop .bp-voice-foot select {
+  width: auto;
+  min-width: 0;
+  padding: 0 8px;
+}
+.botpage .bp-voice-pop .bp-voice-speed input {
+  width: auto;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+}
+/* The panel scrolls (overflow), so the popover stays inside its width instead of overhanging the chat as Grok's does. */
+.botpage .bp-voice-pop {
+  left: -8px;
+  right: -8px;
+  width: auto;
+}
+/* Opening a conversation: nothing loud until the history is in (the intro is only for an empty conversation). */
+.botpage .bp-loading {
+  margin: 40px auto;
+  text-align: center;
+  opacity: 0;
+  animation: bp-loading-in 0.2s ease-out 0.4s forwards;
+}
+@keyframes bp-loading-in {
+  to {
+    opacity: 1;
+  }
+}
+/* Jump to the latest message: just above the composer while reading further up. */
+.botpage .bp-jump {
+  position: sticky;
+  bottom: 16px;
+  z-index: 4;
+  height: 0;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  pointer-events: none;
+}
+.botpage .bp-composer > .bp-jump {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: calc(100% + 10px);
+}
+.bp-jump-btn {
+  pointer-events: auto;
+  width: 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border-radius: 50%;
+  border: 0.5px solid var(--ask-border);
+  background: var(--ask-surface);
+  color: var(--ask-ink);
+  box-shadow: 0 4px 14px rgb(0 0 0 / 35%);
+  cursor: pointer;
+}
+.bp-jump-btn:hover {
+  border-color: #4a4a4a;
+}
+/* Bots asking bots (handoff.tsx): "Asked [picture] Name" event line, like Grok Bot's "Created routine ⏱ Name" */
+.bp-handoff-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-left: 2px;
+  color: var(--ask-ink, var(--ink));
+}
+/* Another bot's answer in this conversation: its picture and name above the bubble */
+.bp-otherbot {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 4px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--ask-ink, var(--ink));
+}
+/* Web pages a bot read for its answer */
+.bp-sources {
+  margin-top: 8px;
+}

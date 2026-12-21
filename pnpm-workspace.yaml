@@ -1,0 +1,12 @@
+packages:
+  - apps/*
+  - packages/*
+  - tests/*
+allowBuilds:
+  esbuild: true
+  sharp: true
+  unrs-resolver: true
+  "@biomejs/biome": true
+  # pulled in by pi-ai's optional providers; their install scripts are not needed
+  "@google/genai": false
+  protobufjs: false

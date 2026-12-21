@@ -1,0 +1,497 @@
+# Single-tenant install on the office's own server, with a local model server.
+#   docker compose -f infra/docker-compose.onprem.yml --env-file infra/.env.onprem up -d
+# Images come from GHCR (ghcr.io/mwitiderrick/inferazo-stack-*, tag INFERAZO_TAG, default latest) or are pinned by
+# digest through INFERAZO_IMAGE_*; to build them on this machine instead add -f infra/docker-compose.build.yml.
+# LOCAL_MODEL_URL points at any OpenAI-compatible server on the office network (vLLM, llama-server, Ollama).
+# STT_URL may point at a Cohere Transcribe 2 server on the GPU box (the scribe test winner); the default is
+# the CPU service below.
+name: inferazo
+
+x-telemetry-off: &telemetry-off
+  NEXT_TELEMETRY_DISABLED: "1"
+  BETTER_AUTH_TELEMETRY: "0"
+  DO_NOT_TRACK: "1"
+
+services:
+  web:
+    # Signed updates pin images by digest through INFERAZO_IMAGE_* in infra/.env.images (scripts/apply-update.sh).
+    image: ${INFERAZO_IMAGE_WEB:-ghcr.io/mwitiderrick/inferazo-stack-web:${INFERAZO_TAG:-latest}}
+    depends_on:
+      postgres: { condition: service_healthy }
+      qdrant: { condition: service_started }
+    environment:
+      <<: *telemetry-off
+      INFERAZO_MODE: onprem
+      # Ask's Web switch and Deep research: our own SearXNG on the internal search network.
+      SEARXNG_URL: ${SEARXNG_URL:-http://searxng:8080}
+      # Hosted search services an admin connected (Exa, Brave API, Tavily...): their calls go through provider-egress,
+      # which allows only the API hosts of the services switched on (the web app keeps that list up to date).
+      SEARCH_PROVIDER_PROXY: http://provider-egress:3128
+      SEARCH_PROVIDER_EGRESS_CONTROL: http://provider-egress:3129
+      SEARCH_PROVIDER_EGRESS_TOKEN: ${SEARCH_EGRESS_TOKEN:-${APP_SECRET}}
+      APP_URL: ${APP_URL:-https://ai.office.local}
+      APP_SECRET: ${APP_SECRET:?set APP_SECRET}
+      BETTER_AUTH_SECRET: ${BETTER_AUTH_SECRET:?set BETTER_AUTH_SECRET}
+      DATABASE_URL: postgres://inferazo_app:${APP_DB_PASSWORD:?}@postgres:5432/inferazo
+      DATABASE_OWNER_URL: postgres://inferazo:${POSTGRES_PASSWORD:?}@postgres:5432/inferazo
+      APP_DB_PASSWORD: ${APP_DB_PASSWORD}
+      QDRANT_URL: http://qdrant:6333
+      PARSER_URL: http://parser:8090
+      EMBEDDER_URL: http://embedder:8091
+      # Speech to text in Ask → Voice (the same STT service the scribe uses).
+      STT_URL: ${STT_URL:-http://stt:8092}
+      STORAGE_DIR: /data/files
+      # Content encryption at rest (docs/security/encryption-at-rest.md): the key store holds one key file per
+      # workspace; keep it on its own volume, backed up apart from the database and files. The master key defaults
+      # to one derived from APP_SECRET; CONTENT_KEK=vault keeps the key-encryption keys in Vault/OpenBao Transit.
+      CONTENT_KEY_STORE_DIR: /data/keys
+      CONTENT_MASTER_KEY: ${CONTENT_MASTER_KEY:-}
+      CONTENT_KEK: ${CONTENT_KEK:-local}
+      VAULT_ADDR: ${VAULT_ADDR:-}
+      VAULT_TOKEN: ${VAULT_TOKEN:-}
+      VAULT_TRANSIT_MOUNT: ${VAULT_TRANSIT_MOUNT:-transit}
+      VAULT_KEY_PREFIX: ${VAULT_KEY_PREFIX:-inferazo}
+      CONTENT_ENCRYPTION_ALLOW_DECRYPT: ${CONTENT_ENCRYPTION_ALLOW_DECRYPT:-}
+      LOCAL_MODEL_URL: ${LOCAL_MODEL_URL:?set LOCAL_MODEL_URL, e.g. http://192.168.10.40:8000/v1}
+      LOCAL_MODEL_NAME: ${LOCAL_MODEL_NAME:-qwen4-35b-a3b}
+      LOCAL_MODEL_API_KEY: ${LOCAL_MODEL_API_KEY:-}
+      MAIL_TRANSPORT: ${MAIL_TRANSPORT:-log}
+      SMTP_URL: ${SMTP_URL:-}
+      CONNECTOR_SECRET_KEY: ${CONNECTOR_SECRET_KEY:-}
+      FILES_ALLOWED_ROOTS: /mnt/office
+      # External MCP servers need a container runtime; none is given to the web container by default.
+      # Grant one (a socket proxy limited to labelled iz-mcp-* containers) only if the office uses the catalog.
+      GATEWAY_EXTERNAL_RUNNER: ${GATEWAY_EXTERNAL_RUNNER:-docker}
+      # Backups (encrypted to the admins' key) go to a folder or NAS mount; signed update bundles are read from,
+      # and approvals written to, a folder the host's updater (scripts/apply-update.sh) also sees.
+      BACKUP_DIR: /backups
+      UPDATES_DIR: /updates
+      UPDATE_KEYS_DIR: /app/infra/update-keys
+      INFERAZO_RECIPE_VERSION: ${INFERAZO_RECIPE_VERSION:-2026.12}
+      # Cloud desktops (docs/cloud-desktops.md): the desktop app's choice (local | cloud), and the cloud to link to.
+      DESKTOPS_PROVIDER: ${DESKTOPS_PROVIDER:-local}
+      CLOUD_DESKS_URL: ${CLOUD_DESKS_URL:-https://app.inferazo.com}
+      # Coding agent and agent computers: sandboxes are started through the Docker socket proxy only.
+      DOCKER_HOST: unix:///run/izdocker/docker.sock
+      CODING_SCRATCH_DIR: /scratch
+      CODING_SCRATCH_VOLUME: inferazo_scratch
+      DESK_IMAGE: ghcr.io/mwitiderrick/inferazo-stack-desk:${INFERAZO_TAG:-latest}
+      # Desktops on the internal desk network reach only the egress proxy, which lets through public websites (or
+      # only the sites an admin listed) minus the deny list (office intranet addresses too when an admin allows them:
+      # DESK_EGRESS_ALLOW_PRIVATE below). Each bot has its own computer (home volume kept between tasks); at most
+      # COMPUTERS_MAX_RUNNING desktops up at once (default 4), 30 minutes / 150 steps a task (docs/computers.md).
+      DESK_NETWORK: inferazo-desk
+      COMPUTERS_MAX_RUNNING: ${COMPUTERS_MAX_RUNNING:-4}
+      # Hand-added stdio MCP servers (Settings → Connectors → Add MCP server): this image, network "none".
+      MCP_SANDBOX_IMAGE: ghcr.io/mwitiderrick/inferazo-stack-mcp-sandbox:${INFERAZO_TAG:-latest}
+      # Meeting bot (Ask → Scribe → Meetings): a browser on the internal desk network that reaches only the meeting's
+      # hosts through desk-egress (start with --profile computers). docs: README "Meeting bot".
+      MEETBOT_IMAGE: ghcr.io/mwitiderrick/inferazo-stack-meetbot:${INFERAZO_TAG:-latest}
+      MEETBOT_NETWORK: inferazo-desk
+      MEETBOT_PROXY_URL: http://desk-egress:3128
+      DESK_PROXY_URL: http://desk-egress:3128
+      DESK_EGRESS_URL: http://desk-egress:3129
+      DESK_EGRESS_TOKEN: ${DESK_EGRESS_TOKEN:-${APP_SECRET}}
+      # Ask → Code workspace: one sandbox per active project, started through the Docker socket proxy (no network;
+      # the model, the egress allow-list and the preview are unix sockets this process serves). docs/code-workspace.md.
+      CODE_WS_IMAGE: ghcr.io/mwitiderrick/inferazo-stack-code-workspace:${INFERAZO_TAG:-latest}
+      CODE_WS_DIR: /codespace
+      CODE_WS_VOLUME: inferazo_codespace
+      # Ask → Create (docs/create.md): carousels and videos rendered one container each (no network, 4 GB / 2 CPU,
+      # read-only root, 10 minutes), job folders in this volume. CREATE=0 turns it off. Renders at once per workspace:
+      # an admin sets 1..CREATE_RENDER_MAX in Ask → Create → Brand (default CREATE_RENDER_DEFAULT).
+      CREATE_RENDER_IMAGE: ghcr.io/mwitiderrick/inferazo-stack-media-render:${INFERAZO_TAG:-latest}
+      CREATE_RENDER_DIR: /render
+      CREATE_RENDER_VOLUME: inferazo_render
+      CREATE_RENDER_DEFAULT: ${CREATE_RENDER_DEFAULT:-2}
+      CREATE_RENDER_MAX: ${CREATE_RENDER_MAX:-4}
+      # GitHub App / GitLab OAuth app for "Sign in with GitHub/GitLab" (optional: pasted tokens work without).
+      CODE_GITHUB_CLIENT_ID: ${CODE_GITHUB_CLIENT_ID:-}
+      CODE_GITHUB_CLIENT_SECRET: ${CODE_GITHUB_CLIENT_SECRET:-}
+      CODE_GITLAB_CLIENT_ID: ${CODE_GITLAB_CLIENT_ID:-}
+      CODE_GITLAB_CLIENT_SECRET: ${CODE_GITLAB_CLIENT_SECRET:-}
+      # Optional: serve previews from <project>.<this domain> (wildcard DNS + TLS) instead of under /ask/code/preview/.
+      CODE_PREVIEW_DOMAIN: ${CODE_PREVIEW_DOMAIN:-}
+      # Remote access (Settings → Remote access, docs/remote-access.md): the secret the remote entry adds to every
+      # request from outside, and the folder the web app writes the entry's and the tunnel's settings to.
+      REMOTE_INGRESS_SECRET: ${REMOTE_INGRESS_SECRET:-}
+      REMOTE_CONFIG_DIR: /remote-config
+    volumes:
+      - remote_config:/remote-config
+      - files:/data/files
+      - keys:/data/keys
+      - izdocker:/run/izdocker
+      - scratch:/scratch
+      - codespace:/codespace
+      - render:/render
+      # The office's file share (local folder or mounted SMB/NFS), read-only.
+      - ${OFFICE_FILES_DIR:-./office-files}:/mnt/office:ro
+      - ${BACKUP_TARGET_DIR:-./backups}:/backups
+      - ${UPDATES_HOST_DIR:-./updates}:/updates
+    ports: ["${WEB_BIND:-0.0.0.0}:${WEB_PORT:-3000}:3000"]
+    networks:
+      default: {}
+      search: {}
+    restart: unless-stopped
+
+  # Agent computers (beta, optional): the desk proxy shows each desktop's noVNC screen to signed-in staff, through
+  # short-lived links the web app signs. It and the web app reach desktops only through the Docker socket proxy.
+  # Enable with  docker compose --profile computers ... up -d   and route /desk/ on the web host to this service.
+  desk:
+    profiles: ["computers"]
+    image: ghcr.io/mwitiderrick/inferazo-stack-desk:${INFERAZO_TAG:-latest}
+    entrypoint: ["true"]
+    network_mode: none
+    restart: "no"
+
+  desk-egress:
+    profiles: ["computers"]
+    image: ${INFERAZO_IMAGE_WEB:-ghcr.io/mwitiderrick/inferazo-stack-web:${INFERAZO_TAG:-latest}}
+    entrypoint: ["node", "/app/packages/desk/src/egress.ts"]
+    environment:
+      DESK_EGRESS_TOKEN: ${DESK_EGRESS_TOKEN:-${APP_SECRET}}
+      DESK_EGRESS_ALLOW_PRIVATE: ${DESK_EGRESS_ALLOW_PRIVATE:-1}
+      # Inferazo Connect (off until a person connects a computer; docs/guides/own-connection.md): route
+      # /connect/tunnel on the web host to 127.0.0.1:${CONNECT_PORT:-3130} (WebSocket), like /desk/.
+      CONNECT_MAX_STREAMS: ${CONNECT_MAX_STREAMS:-64}
+      CONNECT_MAX_NEW_PER_MINUTE: ${CONNECT_MAX_NEW_PER_MINUTE:-600}
+      CONNECT_MAX_MBPS: ${CONNECT_MAX_MBPS:-64}
+    networks:
+      default: {}
+      desk: { aliases: [desk-egress] }
+    ports: ["127.0.0.1:${CONNECT_PORT:-3130}:3130"]
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 256m
+    restart: unless-stopped
+
+  desk-proxy:
+    profiles: ["computers"]
+    image: ${INFERAZO_IMAGE_WEB:-ghcr.io/mwitiderrick/inferazo-stack-web:${INFERAZO_TAG:-latest}}
+    entrypoint: ["node", "/app/packages/desk/src/proxy.ts"]
+    environment:
+      APP_SECRET: ${APP_SECRET:?set APP_SECRET}
+      DESK_PROXY_HOST: 0.0.0.0
+      DESK_PROXY_PORT: "3090"
+      DOCKER_HOST: unix:///run/izdocker/docker.sock
+    volumes: [izdocker:/run/izdocker]
+    ports: ["127.0.0.1:${DESK_PROXY_PORT:-3090}:3090"]
+    restart: unless-stopped
+
+  # Remote access (optional, docs/remote-access.md). Everything from outside the office enters through remote-ingress
+  # (Caddy, Apache-2.0): TLS ends here, on the office server, and each request is marked with REMOTE_INGRESS_SECRET so
+  # the web app applies the rules for sign-ins from outside. Its settings are written by the web app (Settings →
+  # Remote access) into the remote_config volume. Start ONE of:
+  #   --profile remote             relay on the office's own VPS (frp, Apache-2.0): this server connects out, no port
+  #                                is opened at the office, the relay only forwards encrypted bytes
+  #   --profile remote-vpn         a VPN the office already runs: the entry listens on REMOTE_VPN_BIND:REMOTE_VPN_PORT
+  #   --profile remote-cloudflare  Cloudflare Tunnel (proprietary service; TLS ends at Cloudflare, which can read the
+  #                                traffic): an explicit opt-in, needs CLOUDFLARE_TUNNEL_TOKEN
+  remote-ingress:
+    profiles: ["remote", "remote-vpn", "remote-cloudflare"]
+    image: caddy:2.11.9-alpine
+    entrypoint: ["sh", "-c"]
+    command:
+      - |
+        [ "$${#REMOTE_INGRESS_SECRET}" -ge 24 ] || { echo "Set REMOTE_INGRESS_SECRET (24+ characters) in the env file"; sleep 30; exit 1; }
+        while [ ! -s /remote-config/Caddyfile ]; do echo "waiting for Settings → Remote access"; sleep 5; done
+        exec caddy run --config /remote-config/Caddyfile --adapter caddyfile --watch
+    environment:
+      REMOTE_INGRESS_SECRET: ${REMOTE_INGRESS_SECRET:-}
+      REMOTE_UPSTREAM: web:3000
+    volumes:
+      - remote_config:/remote-config:ro
+      - remote_caddy:/data
+    # Only the VPN profile uses this port; set REMOTE_VPN_BIND to the server's VPN address (default: this machine only).
+    ports: ["${REMOTE_VPN_BIND:-127.0.0.1}:${REMOTE_VPN_PORT:-8443}:443"]
+    cap_drop: [ALL]
+    cap_add: [NET_BIND_SERVICE]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 256m
+    restart: unless-stopped
+
+  # The tunnel (frp client): connects OUT to the relay on the office's VPS and carries ports 80/443 to remote-ingress.
+  # It restarts itself when the web app rewrites its settings, and stops when remote access is switched off.
+  remote-tunnel:
+    profiles: ["remote"]
+    image: fatedier/frpc:v0.72.1
+    entrypoint: ["sh", "-c"]
+    command:
+      - |
+        CFG=/remote-config/frpc.toml
+        while :; do
+          while [ ! -s "$$CFG" ]; do sleep 5; done
+          sum=$$(md5sum "$$CFG")
+          /usr/bin/frpc -c "$$CFG" & pid=$$!
+          while kill -0 $$pid 2>/dev/null && [ "$$(md5sum "$$CFG" 2>/dev/null)" = "$$sum" ]; do sleep 5; done
+          kill $$pid 2>/dev/null; wait $$pid 2>/dev/null; sleep 2
+        done
+    volumes:
+      - remote_config:/remote-config:ro
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 128m
+    restart: unless-stopped
+
+  # Cloudflare Tunnel (opt-in). In the Cloudflare dashboard point the tunnel's public hostname at
+  # http://remote-ingress:8080. cloudflared is Apache-2.0; the network it connects to is Cloudflare's own service.
+  remote-cloudflared:
+    profiles: ["remote-cloudflare"]
+    image: cloudflare/cloudflared:2026.12.1
+    command: ["tunnel", "--no-autoupdate", "run"]
+    environment:
+      TUNNEL_TOKEN: ${CLOUDFLARE_TUNNEL_TOKEN:-}
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 128m
+    restart: unless-stopped
+
+  postgres:
+    image: postgres:18.1
+    environment:
+      POSTGRES_USER: inferazo
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?}
+      POSTGRES_DB: inferazo
+    volumes: [pg:/var/lib/postgresql]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U inferazo -d inferazo"]
+      interval: 5s
+      retries: 30
+    restart: unless-stopped
+
+  qdrant:
+    image: qdrant/qdrant:v1.20.4
+    environment:
+      QDRANT__TELEMETRY_DISABLED: "true"
+    volumes: [qdrant:/qdrant/storage]
+    restart: unless-stopped
+
+  parser:
+    image: ${INFERAZO_IMAGE_PARSER:-ghcr.io/mwitiderrick/inferazo-stack-parser:${INFERAZO_TAG:-latest}}
+    restart: unless-stopped
+
+  embedder:
+    image: ${INFERAZO_IMAGE_EMBEDDER:-ghcr.io/mwitiderrick/inferazo-stack-embedder:${INFERAZO_TAG:-latest}}
+    restart: unless-stopped
+
+  # The only container that mounts the Docker socket (root-equivalent on the host). The worker and the web app
+  # talk to it through a unix socket in the izdocker volume; it lets through only sandbox containers from
+  # the allow-listed images with the fixed hardening (uid 65534, read-only root, no capabilities, internal or no
+  # network, limits, only the scratch volume) and refuses everything else (packages/docker-proxy;
+  # docs/DECISIONS.md, "Docker socket proxy"). Pin images by id with name@sha256:<id> in DOCKER_PROXY_IMAGES.
+  docker-proxy:
+    image: ${INFERAZO_IMAGE_WEB:-ghcr.io/mwitiderrick/inferazo-stack-web:${INFERAZO_TAG:-latest}}
+    entrypoint: ["node", "/app/packages/docker-proxy/src/main.ts"]
+    user: "0:0"
+    environment:
+      DOCKER_PROXY_LISTEN: /run/izdocker/docker.sock
+      DOCKER_PROXY_IMAGES: ${DOCKER_PROXY_IMAGES:-ghcr.io/mwitiderrick/inferazo-stack-bot-sandbox:${INFERAZO_TAG:-latest},inferazo/code-sandbox:1,ghcr.io/mwitiderrick/inferazo-stack-desk:${INFERAZO_TAG:-latest},ghcr.io/mwitiderrick/inferazo-stack-mcp-sandbox:${INFERAZO_TAG:-latest},ghcr.io/mwitiderrick/inferazo-stack-meetbot:${INFERAZO_TAG:-latest}}
+      DOCKER_PROXY_NETWORKS: none,inferazo-bots,inferazo-desk${CODING_MIRROR_NETWORK:+,${CODING_MIRROR_NETWORK}}
+      DOCKER_PROXY_DESK_IMAGES: ghcr.io/mwitiderrick/inferazo-stack-desk:${INFERAZO_TAG:-latest}
+      DOCKER_PROXY_DESK_NETWORKS: none,inferazo-desk
+      # one desktop per bot computer at a time; the web app's COMPUTERS_MAX_RUNNING is the real cap
+      DOCKER_PROXY_DESK_PER_TENANT: ${DOCKER_PROXY_DESK_PER_TENANT:-8}
+      DOCKER_PROXY_ROLES: bot-sandbox,code-sandbox,desk,mcp-server,meetbot
+      DOCKER_PROXY_SCRATCH_VOLUMES: inferazo_scratch,inferazo_codespace,inferazo_render
+      # Ask → Code sandboxes: this image only, 1 GB / 1 CPU / 512 processes each, no network, 4 at once.
+      DOCKER_PROXY_CODE_IMAGES: ${DOCKER_PROXY_CODE_IMAGES:-ghcr.io/mwitiderrick/inferazo-stack-code-workspace:${INFERAZO_TAG:-latest}}
+      DOCKER_PROXY_CODE_PER_TENANT: ${CODE_WS_PER_TENANT:-4}
+      # Ask → Create renders: this image only, 4 GB / 2 CPU / 512 processes, no network, read-only root; the proxy's
+      # own per-workspace ceiling (the web app queues below the admin's setting).
+      DOCKER_PROXY_RENDER_IMAGES: ${DOCKER_PROXY_RENDER_IMAGES:-ghcr.io/mwitiderrick/inferazo-stack-media-render:${INFERAZO_TAG:-latest}}
+      DOCKER_PROXY_RENDER_PER_TENANT: ${CREATE_RENDER_MAX:-4}
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - izdocker:/run/izdocker
+    network_mode: none
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 128m
+    restart: unless-stopped
+
+  # Bot runs, routines, approvals and scribe jobs. Starts one locked container per bot run through the
+  # Docker socket proxy (it never mounts the Docker socket itself) (see docs/DECISIONS.md, "Bot sandbox"); the sandboxes themselves get no
+  # socket, no home, a read-only root and only the internal "bots" network, where the one thing they
+  # can reach is this worker's broker (alias bot-broker), which forwards to the model and the tool gateway.
+  worker:
+    image: ${INFERAZO_IMAGE_WORKER:-ghcr.io/mwitiderrick/inferazo-stack-worker:${INFERAZO_TAG:-latest}}
+    depends_on:
+      postgres: { condition: service_healthy }
+      web: { condition: service_started }
+      bot-sandbox: { condition: service_completed_successfully }
+      docker-proxy: { condition: service_started }
+    environment:
+      <<: *telemetry-off
+      INFERAZO_MODE: onprem
+      APP_URL: ${APP_URL:-http://localhost}
+      APP_SECRET: ${APP_SECRET:?set APP_SECRET}
+      BETTER_AUTH_SECRET: ${BETTER_AUTH_SECRET:?set BETTER_AUTH_SECRET}
+      DATABASE_URL: postgres://inferazo_app:${APP_DB_PASSWORD:?}@postgres:5432/inferazo
+      # Bot email (docs/bot-inbox.md): replies go out through the office relay (BOTMAIL_SMTP_URL, else SMTP_URL) or a
+      # provider's API (BOTMAIL_SEND_API=resend + BOTMAIL_SEND_API_KEY);
+      # received mail is handed to the web app. BOTMAIL_SMTP_PORT=2525 starts our own SMTP listener (option b; map
+      # port 25 to it with BOTMAIL_SMTP_BIND below and point the domain's MX here); 0 = off (option a, IMAP, needs none).
+      # Also used for scheduled report emails (pages).
+      MAIL_TRANSPORT: ${MAIL_TRANSPORT:-log}
+      SMTP_URL: ${SMTP_URL:-}
+      BOTMAIL_SMTP_URL: ${BOTMAIL_SMTP_URL:-}
+      BOTMAIL_SEND_API: ${BOTMAIL_SEND_API:-}
+      BOTMAIL_SEND_API_KEY: ${BOTMAIL_SEND_API_KEY:-}
+      BOTMAIL_SMTP_PORT: ${BOTMAIL_SMTP_PORT:-0}
+      BOTMAIL_SMTP_HOSTNAME: ${BOTMAIL_SMTP_HOSTNAME:-}
+      BOTMAIL_SMTP_TLS_KEY: ${BOTMAIL_SMTP_TLS_KEY:-}
+      BOTMAIL_SMTP_TLS_CERT: ${BOTMAIL_SMTP_TLS_CERT:-}
+      WEB_INTERNAL_URL: http://web:3000
+      # Bots' read-only "Workspace documents" tool searches the same index as Ask.
+      QDRANT_URL: http://qdrant:6333
+      EMBEDDER_URL: http://embedder:8091
+      STORAGE_DIR: /data/files
+      # Content encryption at rest (docs/security/encryption-at-rest.md): the key store holds one key file per
+      # workspace; keep it on its own volume, backed up apart from the database and files. The master key defaults
+      # to one derived from APP_SECRET; CONTENT_KEK=vault keeps the key-encryption keys in Vault/OpenBao Transit.
+      CONTENT_KEY_STORE_DIR: /data/keys
+      CONTENT_MASTER_KEY: ${CONTENT_MASTER_KEY:-}
+      CONTENT_KEK: ${CONTENT_KEK:-local}
+      VAULT_ADDR: ${VAULT_ADDR:-}
+      VAULT_TOKEN: ${VAULT_TOKEN:-}
+      VAULT_TRANSIT_MOUNT: ${VAULT_TRANSIT_MOUNT:-transit}
+      VAULT_KEY_PREFIX: ${VAULT_KEY_PREFIX:-inferazo}
+      CONTENT_ENCRYPTION_ALLOW_DECRYPT: ${CONTENT_ENCRYPTION_ALLOW_DECRYPT:-}
+      LOCAL_MODEL_URL: ${LOCAL_MODEL_URL:?set LOCAL_MODEL_URL}
+      LOCAL_MODEL_NAME: ${LOCAL_MODEL_NAME:-qwen4-35b-a3b}
+      LOCAL_MODEL_API_KEY: ${LOCAL_MODEL_API_KEY:-}
+      STT_URL: ${STT_URL:-http://stt:8092}
+      # Bot tools go through the M3 gateway over the tenant's connectors; the worker opens the same sealed keys as web.
+      CONNECTOR_SECRET_KEY: ${CONNECTOR_SECRET_KEY:-}
+      BOT_SANDBOX: docker
+      # Must equal the proxy's allow-list entry above, string for string.
+      BOT_SANDBOX_IMAGE: ghcr.io/mwitiderrick/inferazo-stack-bot-sandbox:${INFERAZO_TAG:-latest}
+      BOT_SANDBOX_NETWORK: inferazo-bots
+      BROKER_URL_FOR_SANDBOX: http://bot-broker:8095
+      # Ask → Create for bots: the worker only queues renders (the web app runs them), but it offers the Create
+      # tools only when this matches the web app's.
+      CREATE_RENDER_IMAGE: ghcr.io/mwitiderrick/inferazo-stack-media-render:${INFERAZO_TAG:-latest}
+      # The Docker socket proxy, never the real socket.
+      DOCKER_HOST: unix:///run/izdocker/docker.sock
+    volumes:
+      - files:/data/files
+      - keys:/data/keys
+      - izdocker:/run/izdocker
+      # Bot email SMTP listener's certificate (BOTMAIL_SMTP_TLS_KEY=/run/botmail-tls/key.pem, _CERT=.../cert.pem).
+      - ${BOTMAIL_TLS_DIR:-./botmail-tls}:/run/botmail-tls:ro
+    # Bot email option (b): public port 25 → the worker's listener (only when BOTMAIL_SMTP_PORT=2525).
+    ports: ["${BOTMAIL_SMTP_BIND:-127.0.0.1}:${BOTMAIL_SMTP_PUBLIC_PORT:-2525}:2525"]
+    networks:
+      default: {}
+      bots: { aliases: [bot-broker] }
+    restart: unless-stopped
+
+  # Pulled here (so the image is on the host), started only by the worker (one container per bot run). Exits at
+  # once under compose.
+  bot-sandbox:
+    image: ghcr.io/mwitiderrick/inferazo-stack-bot-sandbox:${INFERAZO_TAG:-latest}
+    command: ["node", "-e", "0"]
+    network_mode: none
+    restart: "no"
+
+  # Ask → Code sandbox image: pulled here, started only by the web app through the proxy (one per active project).
+  code-workspace:
+    image: ghcr.io/mwitiderrick/inferazo-stack-code-workspace:${INFERAZO_TAG:-latest}
+    entrypoint: ["node", "-e", "0"]
+    network_mode: none
+    restart: "no"
+
+  # Ask → Create render image: pulled here, started only by the web app through the proxy (one per render).
+  media-render:
+    image: ghcr.io/mwitiderrick/inferazo-stack-media-render:${INFERAZO_TAG:-latest}
+    entrypoint: ["node", "-e", "0"]
+    network_mode: none
+    restart: "no"
+
+  # Speech-to-text on CPU (faster-whisper small.en); consultation audio never leaves this server.
+  stt:
+    image: ${INFERAZO_IMAGE_STT:-ghcr.io/mwitiderrick/inferazo-stack-stt:${INFERAZO_TAG:-latest}}
+    restart: unless-stopped
+
+  # Private web search (Ask → Web, Deep research). SearXNG is the unmodified upstream image (AGPL-3.0-or-later), run
+  # as a separate program with our settings file. It sits on the internal "search" network with no route out; its
+  # only way out is search-egress, which lets through only the search engines' hosts (SEARCH_EGRESS_ALLOW).
+  searxng:
+    image: searxng/searxng:2026.12.16-8394d4f5b
+    environment:
+      SEARXNG_SECRET: ${SEARXNG_SECRET:-${APP_SECRET}}
+      SEARXNG_BASE_URL: http://searxng:8080/
+    volumes:
+      - ./searxng/settings.yml:/etc/searxng/settings.yml:ro
+    networks: [search]
+    cap_drop: [ALL]
+    cap_add: [CHOWN, SETGID, SETUID]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 512m
+    restart: unless-stopped
+
+  search-egress:
+    image: ${INFERAZO_IMAGE_WEB:-ghcr.io/mwitiderrick/inferazo-stack-web:${INFERAZO_TAG:-latest}}
+    entrypoint: ["node", "/app/packages/desk/src/egress.ts"]
+    environment:
+      DESK_EGRESS_TOKEN: ${SEARCH_EGRESS_TOKEN:-${APP_SECRET}}
+      DESK_EGRESS_ALLOW_PRIVATE: "0"
+      DESK_EGRESS_DEFAULT_ALLOW: ${SEARCH_EGRESS_ALLOW:-duckduckgo.com,*.duckduckgo.com,www.bing.com,bing.com,search.brave.com,www.mojeek.com,www.startpage.com}
+    networks:
+      default: {}
+      search: { aliases: [search-egress] }
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 256m
+    restart: unless-stopped
+
+  # The web app's only way to hosted search APIs: allows exactly the API hosts it registers (PUT /__desk, ip "caller"),
+  # nothing by default.
+  provider-egress:
+    image: ${INFERAZO_IMAGE_WEB:-ghcr.io/mwitiderrick/inferazo-stack-web:${INFERAZO_TAG:-latest}}
+    entrypoint: ["node", "/app/packages/desk/src/egress.ts"]
+    environment:
+      DESK_EGRESS_TOKEN: ${SEARCH_EGRESS_TOKEN:-${APP_SECRET}}
+      DESK_EGRESS_ALLOW_PRIVATE: "0"
+      DESK_EGRESS_DEFAULT_ALLOW: ""
+    networks:
+      default: {}
+      search: { aliases: [provider-egress] }
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 256m
+    restart: unless-stopped
+
+networks:
+  # Internal: no route out. Bot sandboxes join only this network.
+  bots:
+    name: inferazo-bots
+    internal: true
+  # Internal: agent computers' network; the one thing on it besides them is the egress proxy.
+  desk:
+    name: inferazo-desk
+    internal: true
+  # Internal: SearXNG's network; its one way out is search-egress.
+  search:
+    name: inferazo-search
+    internal: true
+
+volumes:
+  izdocker: {}
+  # Coding-agent work trees and turn folders; each sandbox mounts only its own sub-folders.
+  scratch: { name: inferazo_scratch }
+  # Ask → Code project folders (files, git history, sockets); each sandbox mounts only its own three sub-folders.
+  codespace: { name: inferazo_codespace }
+  render: { name: inferazo_render }
+  pg: {}
+  qdrant: {}
+  files: {}
+  # Content encryption key store (one key file per workspace). Back it up apart from pg and files.
+  keys: {}
+  # Remote access: the entry's and the tunnel's settings (written by the web app), and the entry's certificates.
+  remote_config: {}
+  remote_caddy: {}

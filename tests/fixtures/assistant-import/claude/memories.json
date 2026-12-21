@@ -1,0 +1,7 @@
+[
+  {
+    "conversations_memory": "**Work**\n- Works as a tax manager at a small accounting practice.\n- Prefers answers in bullet points.\n- API key sk-abcdefghijklmnopqrstuvwxyz123456",
+    "project_memories": { "proj-fixture-1": "The practice files VAT quarterly.\nClients are mostly small retailers." },
+    "account_uuid": "acct-fixture"
+  }
+]

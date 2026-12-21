@@ -1,0 +1,43 @@
+# Development: data services only. Run the web app on the host with `pnpm dev`.
+#   docker compose -f infra/docker-compose.dev.yml up -d
+name: inferazo-dev
+
+services:
+  postgres:
+    image: postgres:18.1
+    environment:
+      POSTGRES_USER: inferazo
+      POSTGRES_PASSWORD: inferazo
+      POSTGRES_DB: inferazo
+    ports: ["127.0.0.1:5433:5432"]
+    volumes: [pg:/var/lib/postgresql]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U inferazo -d inferazo"]
+      interval: 3s
+      retries: 30
+
+  qdrant:
+    image: qdrant/qdrant:v1.20.4
+    environment:
+      QDRANT__TELEMETRY_DISABLED: "true"
+    ports: ["127.0.0.1:6333:6333"]
+    volumes: [qdrant:/qdrant/storage]
+
+  parser:
+    build: ../services/parser
+    image: inferazo/parser:dev
+    ports: ["127.0.0.1:8090:8090"]
+
+  embedder:
+    build: ../services/embedder
+    image: inferazo/embedder:dev
+    ports: ["127.0.0.1:8091:8091"]
+
+  stt:
+    build: ../services/stt
+    image: inferazo/stt:dev
+    ports: ["127.0.0.1:8092:8092"]
+
+volumes:
+  pg: {}
+  qdrant: {}

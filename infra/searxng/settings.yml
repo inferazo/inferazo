@@ -1,0 +1,45 @@
+# SearXNG for Ask's Web switch and Deep research (apps/web/lib/server/web-search.ts). The image is the unmodified
+# upstream container (AGPL-3.0-or-later), run as a separate program; this file is its configuration only.
+# - Only a few engines are kept, and every outgoing request goes through the search egress proxy, which lets
+#   through only those engines' hosts (SEARCH_EGRESS_ALLOW in the compose files).
+# - No metrics, no image proxy, no public-instance features; the JSON API is on for the web app.
+# - The secret comes from SEARXNG_SECRET in the environment.
+use_default_settings:
+  engines:
+    keep_only:
+      - duckduckgo
+      - bing
+      - brave
+      - mojeek
+      - startpage
+general:
+  instance_name: "Inferazo search"
+  enable_metrics: false
+search:
+  safe_search: 1
+  autocomplete: ""
+  formats:
+    - html
+    - json
+server:
+  limiter: false
+  public_instance: false
+  image_proxy: false
+  method: "GET"
+ui:
+  static_use_hash: true
+outgoing:
+  request_timeout: 6.0
+  max_request_timeout: 10.0
+  proxies:
+    all://:
+      - http://search-egress:3128
+engines:
+  - name: bing
+    disabled: false
+  - name: brave
+    disabled: false
+  - name: mojeek
+    disabled: false
+  - name: startpage
+    disabled: false

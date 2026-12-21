@@ -1,0 +1,100 @@
+#!/usr/sbin/nft -f
+# The desktop microVMs' network (docs/security/desk-isolation.md), loaded by inferazo-desk-net.service.
+#
+# This file touches ONLY its own two tables. It never flushes the ruleset: Docker's own rules (Cliptude and every
+# other container on this server) live in other tables and are left alone. Do NOT load it with
+# `systemctl restart nftables` or put it in /etc/nftables.conf, whose `flush ruleset` would wipe Docker's rules.
+#
+# Each VM has the tap izd<slot> on the bridge izdesk0 (10.213.0.1/24), address 10.213.0.<10+slot>, MAC
+# 02:fc:00:00:00:<slot>. What a VM may do: open TCP connections to the egress proxy at 10.213.0.1:3128, and nothing
+# else. Not the host's other ports or addresses, not Docker's bridges, not the internet directly, not another VM,
+# not IPv6, not with a forged address. The host opens no connection into a VM (the desk host talks to it over vsock).
+
+table inet inferazo_desk
+delete table inet inferazo_desk
+table inet inferazo_desk {
+  chain input {
+    type filter hook input priority -10; policy accept;
+    iifname != "izdesk0" accept
+    ct state established,related accept
+    ip saddr 10.213.0.10-10.213.0.25 ip daddr 10.213.0.1 tcp dport 3128 ct state new limit rate 200/second burst 400 packets accept
+    counter drop
+  }
+  chain forward {
+    type filter hook forward priority -10; policy accept;
+    iifname "izdesk0" counter drop
+    oifname "izdesk0" counter drop
+    iifname "izd*" counter drop
+    oifname "izd*" counter drop
+  }
+  chain output {
+    type filter hook output priority -10; policy accept;
+    oifname != "izdesk0" accept
+    ct state established,related accept
+    counter drop
+  }
+}
+
+table bridge inferazo_desk
+delete table bridge inferazo_desk
+table bridge inferazo_desk {
+  chain prerouting {
+    type filter hook prerouting priority -10; policy accept;
+    iifname != "izd*" accept
+    # IPv4 and ARP only, from the slot's own MAC and address.
+    ether type != { ip, arp } counter drop
+    iifname "izd0" ether saddr != 02:fc:00:00:00:00 drop
+    iifname "izd0" ether type ip ip saddr != 10.213.0.10 drop
+    iifname "izd0" ether type arp arp saddr ip != 10.213.0.10 drop
+    iifname "izd1" ether saddr != 02:fc:00:00:00:01 drop
+    iifname "izd1" ether type ip ip saddr != 10.213.0.11 drop
+    iifname "izd1" ether type arp arp saddr ip != 10.213.0.11 drop
+    iifname "izd2" ether saddr != 02:fc:00:00:00:02 drop
+    iifname "izd2" ether type ip ip saddr != 10.213.0.12 drop
+    iifname "izd2" ether type arp arp saddr ip != 10.213.0.12 drop
+    iifname "izd3" ether saddr != 02:fc:00:00:00:03 drop
+    iifname "izd3" ether type ip ip saddr != 10.213.0.13 drop
+    iifname "izd3" ether type arp arp saddr ip != 10.213.0.13 drop
+    iifname "izd4" ether saddr != 02:fc:00:00:00:04 drop
+    iifname "izd4" ether type ip ip saddr != 10.213.0.14 drop
+    iifname "izd4" ether type arp arp saddr ip != 10.213.0.14 drop
+    iifname "izd5" ether saddr != 02:fc:00:00:00:05 drop
+    iifname "izd5" ether type ip ip saddr != 10.213.0.15 drop
+    iifname "izd5" ether type arp arp saddr ip != 10.213.0.15 drop
+    iifname "izd6" ether saddr != 02:fc:00:00:00:06 drop
+    iifname "izd6" ether type ip ip saddr != 10.213.0.16 drop
+    iifname "izd6" ether type arp arp saddr ip != 10.213.0.16 drop
+    iifname "izd7" ether saddr != 02:fc:00:00:00:07 drop
+    iifname "izd7" ether type ip ip saddr != 10.213.0.17 drop
+    iifname "izd7" ether type arp arp saddr ip != 10.213.0.17 drop
+    iifname "izd8" ether saddr != 02:fc:00:00:00:08 drop
+    iifname "izd8" ether type ip ip saddr != 10.213.0.18 drop
+    iifname "izd8" ether type arp arp saddr ip != 10.213.0.18 drop
+    iifname "izd9" ether saddr != 02:fc:00:00:00:09 drop
+    iifname "izd9" ether type ip ip saddr != 10.213.0.19 drop
+    iifname "izd9" ether type arp arp saddr ip != 10.213.0.19 drop
+    iifname "izd10" ether saddr != 02:fc:00:00:00:0a drop
+    iifname "izd10" ether type ip ip saddr != 10.213.0.20 drop
+    iifname "izd10" ether type arp arp saddr ip != 10.213.0.20 drop
+    iifname "izd11" ether saddr != 02:fc:00:00:00:0b drop
+    iifname "izd11" ether type ip ip saddr != 10.213.0.21 drop
+    iifname "izd11" ether type arp arp saddr ip != 10.213.0.21 drop
+    iifname "izd12" ether saddr != 02:fc:00:00:00:0c drop
+    iifname "izd12" ether type ip ip saddr != 10.213.0.22 drop
+    iifname "izd12" ether type arp arp saddr ip != 10.213.0.22 drop
+    iifname "izd13" ether saddr != 02:fc:00:00:00:0d drop
+    iifname "izd13" ether type ip ip saddr != 10.213.0.23 drop
+    iifname "izd13" ether type arp arp saddr ip != 10.213.0.23 drop
+    iifname "izd14" ether saddr != 02:fc:00:00:00:0e drop
+    iifname "izd14" ether type ip ip saddr != 10.213.0.24 drop
+    iifname "izd14" ether type arp arp saddr ip != 10.213.0.24 drop
+    iifname "izd15" ether saddr != 02:fc:00:00:00:0f drop
+    iifname "izd15" ether type ip ip saddr != 10.213.0.25 drop
+    iifname "izd15" ether type arp arp saddr ip != 10.213.0.25 drop
+  }
+  chain forward {
+    type filter hook forward priority -10; policy accept;
+    # VM to VM, even if port isolation were off.
+    iifname "izd*" oifname "izd*" counter drop
+  }
+}

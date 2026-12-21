@@ -1,0 +1,45 @@
+{
+  "name": "@inferazo/bots",
+  "version": "0.1.0",
+  "private": true,
+  "license": "Apache-2.0",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./web": "./src/web.ts",
+    "./schedule": "./src/schedule.ts",
+    "./cron": "./src/cron.ts",
+    "./drafts": "./src/drafts.ts",
+    "./tasks": "./src/task-rules.ts",
+    "./contacts": "./src/contact-rules.ts",
+    "./runner": "./src/runner.ts",
+    "./connectors": "./src/connector-gateway.ts",
+    "./docker": "./src/docker-api.ts",
+    "./computer-tool": "./src/computer-tool.ts",
+    "./this-computer-tool": "./src/this-computer-tool.ts",
+    "./computer-chat": "./src/computer-chat.ts",
+    "./checkins": "./src/checkins.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -p .",
+    "build:runner": "esbuild src/runner-main.ts --bundle --platform=node --format=esm --target=node24 --splitting --outdir=sandbox/dist --entry-names=runner --chunk-names=chunks/[name]-[hash] --out-extension:.js=.mjs --external:@aws-sdk/* --external:@smithy/* --external:@google/genai --external:@mistralai/mistralai --external:@anthropic-ai/sdk --external:@opentelemetry/api --legal-comments=eof --banner:js=\"import { createRequire } from 'module'; const require = createRequire(import.meta.url);\""
+  },
+  "dependencies": {
+    "@inferazo/core": "workspace:*",
+    "@inferazo/create": "workspace:*",
+    "@inferazo/db": "workspace:*",
+    "@inferazo/gateway": "workspace:*",
+    "@inferazo/models": "workspace:*",
+    "@inferazo/rag": "workspace:*",
+    "@mariozechner/pi-agent-core": "0.73.1",
+    "@mariozechner/pi-ai": "0.73.1",
+    "drizzle-orm": "^0.45.4",
+    "fflate": "0.8.4",
+    "pg": "^8.23.1",
+    "typebox": "^1.1.24"
+  },
+  "devDependencies": {
+    "@types/pg": "^8.23.1",
+    "esbuild": "^0.28.2"
+  }
+}

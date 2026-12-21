@@ -1,0 +1,24 @@
+[project]
+name = "inferazo-stt"
+version = "0.1.0"
+description = "Local speech-to-text for Inferazo Stack's scribe (faster-whisper on CPU), OpenAI-shaped /v1/audio/transcriptions"
+license = "Apache-2.0"
+requires-python = ">=3.11,<3.14"
+dependencies = [
+  "fastapi>=0.168,<0.169",
+  "uvicorn>=0.58,<0.59",
+  "python-multipart>=0.0.20",
+  "faster-whisper==1.2.1",
+  # faster-whisper 1.2.1 passes av.open(metadata_errors=...), which PyAV 16+ removed.
+  "av>=15,<16",
+]
+
+[dependency-groups]
+dev = ["pytest>=8", "httpx>=0.28", "pip-licenses>=5"]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
+
+[tool.uv]
+package = false

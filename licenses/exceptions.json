@@ -1,0 +1,39 @@
+{
+  "comment": "Packages allowed despite a licence outside policy.json. Match is by exact name, or by prefix when the key ends with '*'. Each needs a reason. Revisit whenever a version changes.",
+  "npm": {
+    "@img/sharp-libvips-*": {
+      "license": "LGPL-3.0-or-later",
+      "reason": "libvips, the native library behind Next.js image optimisation (sharp). Weak copyleft, dynamically loaded, shipped unmodified from npm; LGPL obligations (source availability, ability to relink) are met by the unmodified upstream package. Not used by our code directly."
+    },
+    "lightningcss*": {
+      "license": "MPL-2.0",
+      "reason": "CSS compiler used by Next.js at build time. File-level weak copyleft; used unmodified."
+    },
+    "caniuse-lite": {
+      "license": "CC-BY-4.0",
+      "reason": "Browser-support data table used at build time, not program code. Attribution is in the package."
+    }
+  },
+  "python": {
+    "certifi": {
+      "license": "MPL-2.0",
+      "reason": "Mozilla CA bundle. File-level weak copyleft; used unmodified."
+    },
+    "tqdm": {
+      "license": "MPL-2.0 AND MIT",
+      "reason": "Progress bars, pulled in by huggingface_hub (used only at image build to download weights). Used unmodified."
+    },
+    "numpy": {
+      "license": "BSD-3-Clause AND 0BSD AND MIT AND Zlib AND CC0-1.0",
+      "reason": "BSD-3-Clause; bundled parts are permissive or public-domain (CC0-1.0)."
+    },
+    "pypdfium2": {
+      "license": "BSD-3-Clause, Apache-2.0, dependency licenses",
+      "reason": "Bindings Apache-2.0/BSD-3-Clause; bundles PDFium (BSD-3-Clause) and its permissive third-party libraries."
+    },
+    "py_rust_stemmers": {
+      "license": "UNKNOWN in wheel metadata",
+      "reason": "MIT: the wheel's own LICENSE file reads 'MIT License, Copyright (c) 2024 qdrant'. Metadata omits the field."
+    }
+  }
+}

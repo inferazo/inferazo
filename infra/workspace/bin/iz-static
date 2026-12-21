@@ -1,0 +1,52 @@
+#!/usr/bin/env node
+// The static template's preview: serves /work (or argv[2]) under $IZ_BASE with live reload (a server-sent event on
+// any file change). No dependencies, nothing to install.
+import { watch } from "node:fs";
+import { readFile, stat } from "node:fs/promises";
+import http from "node:http";
+import path from "node:path";
+
+const root = path.resolve(process.argv[2] ?? "/work");
+const port = Number(process.env.IZ_PORT ?? 5173);
+const base = (process.env.IZ_BASE ?? "/").replace(/\/?$/, "/");
+const types = {
+  ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".mjs": "text/javascript", ".css": "text/css",
+  ".json": "application/json", ".svg": "image/svg+xml", ".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg",
+  ".gif": "image/gif", ".webp": "image/webp", ".ico": "image/x-icon", ".txt": "text/plain; charset=utf-8",
+  ".woff2": "font/woff2", ".woff": "font/woff",
+};
+const clients = new Set();
+let timer;
+watch(root, { recursive: true }, (_e, f) => {
+  if (f && /(^|\/)(node_modules|\.git|\.venv)(\/|$)/.test(f)) return;
+  clearTimeout(timer);
+  timer = setTimeout(() => { for (const c of clients) c.write("data: reload\n\n"); }, 120);
+});
+const reload = `<script>(function(){var s=new EventSource(${JSON.stringify(`${base}__iz_reload`)});s.onmessage=function(){location.reload()}})();</script>`;
+http.createServer(async (req, res) => {
+  let p = decodeURIComponent((req.url ?? "/").split("?")[0]);
+  if (p.startsWith(base)) p = `/${p.slice(base.length)}`;
+  if (p === "/__iz_reload") {
+    res.writeHead(200, { "content-type": "text/event-stream", "cache-control": "no-store" });
+    res.write(": ok\n\n");
+    clients.add(res);
+    req.on("close", () => clients.delete(res));
+    return;
+  }
+  let file = path.join(root, path.normalize(p));
+  if (!file.startsWith(root)) { res.writeHead(403); return res.end(); }
+  try {
+    if ((await stat(file)).isDirectory()) file = path.join(file, "index.html");
+    let body = await readFile(file);
+    const type = types[path.extname(file).toLowerCase()] ?? "application/octet-stream";
+    if (type.startsWith("text/html")) {
+      const s = body.toString("utf8");
+      body = Buffer.from(s.includes("</body>") ? s.replace("</body>", `${reload}</body>`) : s + reload);
+    }
+    res.writeHead(200, { "content-type": type, "cache-control": "no-store" });
+    res.end(body);
+  } catch {
+    res.writeHead(404, { "content-type": "text/plain" });
+    res.end("Not found");
+  }
+}).listen(port, "127.0.0.1", () => console.log(`static preview on ${port}, base ${base}`));

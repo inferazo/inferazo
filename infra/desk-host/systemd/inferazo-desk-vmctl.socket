@@ -1,0 +1,14 @@
+# The root helper's socket: only root and the group izdesk (the desk host) may connect.
+[Unit]
+Description=Inferazo desk VM helper socket
+
+[Socket]
+ListenStream=/run/inferazo-desk-vmctl.sock
+SocketUser=root
+SocketGroup=izdesk
+SocketMode=0660
+Accept=yes
+MaxConnections=32
+
+[Install]
+WantedBy=sockets.target

@@ -1,0 +1,46 @@
+# Build the Inferazo images on THIS machine (a dev machine or the GPU box), on top of the saas or onprem file:
+#   docker compose -f infra/docker-compose.saas.yml -f infra/docker-compose.build.yml --env-file infra/.env.saas build
+#   GIT_SHA=$(git rev-parse --short=7 HEAD) docker compose -f infra/docker-compose.onprem.yml -f infra/docker-compose.build.yml ... up -d --build
+# Never on the production server: dockerd there crashed in BuildKit during a build on 17 Dec 2026 and
+# took every site on the box down. Production only pulls (infra/scripts/deploy-pull.sh); release images are built and
+# pushed from the GPU box by infra/scripts/build-push.sh, which builds the same images listed here.
+# Paths are relative to infra/ (the first compose file's folder).
+
+services:
+  web:
+    build:
+      context: ..
+      dockerfile: apps/web/Dockerfile
+      args: { GIT_SHA: "${GIT_SHA:-dev}" }
+
+  worker:
+    build: { context: .., dockerfile: apps/worker/Dockerfile }
+
+  bot-sandbox:
+    build: { context: .., dockerfile: packages/bots/sandbox/Dockerfile }
+
+  parser:
+    build: ../services/parser
+
+  embedder:
+    build: ../services/embedder
+
+  stt:
+    build: ../services/stt
+
+  desk:
+    build: ./desk
+
+  mcp-sandbox:
+    build: ./mcp-sandbox
+
+  meetbot:
+    build: ./meetbot
+
+  # Ask → Code: one sandbox per active project (Node 24 + Python 3.12 + git + the pi coding agent).
+  code-workspace:
+    build: ../infra/workspace
+
+  # Ask → Create: renders carousels and videos (headless Chromium + LGPL ffmpeg), one container per render.
+  media-render:
+    build: { context: .., dockerfile: infra/media-render/Dockerfile }

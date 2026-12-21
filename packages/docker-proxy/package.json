@@ -1,0 +1,20 @@
+{
+  "name": "@inferazo/docker-proxy",
+  "version": "0.1.0",
+  "private": true,
+  "license": "Apache-2.0",
+  "type": "module",
+  "exports": {
+    ".": "./src/policy.ts",
+    "./proxy": "./src/proxy.ts",
+    "./client": "./src/client.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -p .",
+    "start": "node src/main.ts"
+  },
+  "devDependencies": {
+    "@inferazo/bots": "workspace:*",
+    "@inferazo/create": "workspace:*"
+  }
+}

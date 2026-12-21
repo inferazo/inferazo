@@ -1,0 +1,10 @@
+**/node_modules
+**/.next
+**/.venv
+**/__pycache__
+.git
+.data
+services
+# The web image carries the product docs for /help (docs/README.md and the section folders), not the internal notes.
+docs/*.md
+!docs/README.md

@@ -1,0 +1,28 @@
+{
+  "name": "@inferazo/data",
+  "version": "0.1.0",
+  "private": true,
+  "license": "Apache-2.0",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./chart": "./src/chart.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -p ."
+  },
+  "dependencies": {
+    "@inferazo/bots": "workspace:*",
+    "@inferazo/core": "workspace:*",
+    "@inferazo/db": "workspace:*",
+    "@inferazo/gateway": "workspace:*",
+    "drizzle-orm": "^0.45.4",
+    "fflate": "0.8.4",
+    "mysql2": "3.27.0",
+    "node-sql-parser": "5.4.0",
+    "pg": "^8.23.1"
+  },
+  "devDependencies": {
+    "@types/pg": "^8.23.1"
+  }
+}

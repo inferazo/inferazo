@@ -1,0 +1,163 @@
+/* Teach a task and the skills list (apps/web/app/(app)/ask/teach). Same look as the bot page's computer modal. */
+.tm-bg {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  background: rgb(0 0 0 / 60%);
+  display: grid;
+  place-items: center;
+  padding: 16px;
+}
+.tm-scrim {
+  position: absolute;
+  inset: 0;
+  border: 0;
+  background: transparent;
+  cursor: default;
+}
+.tm {
+  position: relative;
+  width: min(1280px, 100%);
+  max-height: calc(100vh - 32px);
+  overflow: auto;
+  background: var(--p);
+  border: 1px solid var(--ln);
+  border-radius: 14px;
+  padding: 16px;
+}
+.tm.small {
+  width: min(560px, 100%);
+}
+.tm-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 10px;
+  margin-bottom: 10px;
+  flex-wrap: wrap;
+}
+.tm-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 330px;
+  gap: 14px;
+}
+.tm-screen {
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  height: auto;
+  border: 2px solid var(--am);
+  border-radius: 8px;
+  background: #111;
+}
+.tm-side {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+.tm-steps {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-height: 42vh;
+  overflow: auto;
+  font-size: 13px;
+}
+.tm-steps li {
+  display: grid;
+  grid-template-columns: 22px minmax(0, 1fr);
+  gap: 6px;
+}
+.tm-steps img {
+  width: 100%;
+  border-radius: 4px;
+  margin-top: 3px;
+}
+.tm-sub {
+  display: block;
+  color: var(--mu);
+  font-size: 12px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.tm textarea {
+  width: 100%;
+  font: inherit;
+  font-size: 13px;
+}
+.tm-md {
+  width: 100%;
+  min-height: 420px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace !important;
+  font-size: 12.5px !important;
+}
+.tm-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-bottom: 8px;
+}
+.tm-field input {
+  width: 100%;
+}
+.tm-badge {
+  display: inline-block;
+  font-size: 11.5px;
+  padding: 1px 7px;
+  border-radius: 999px;
+  border: 1px solid var(--ln);
+  white-space: nowrap;
+}
+.tm-badge.draft {
+  color: var(--am);
+  border-color: var(--am);
+}
+.tm-badge.verified {
+  color: var(--gr, #3a9a5b);
+  border-color: var(--gr, #3a9a5b);
+}
+.tm-badge.broken {
+  color: var(--rd, #d0453a);
+  border-color: var(--rd, #d0453a);
+}
+.sk-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.sk-item {
+  border: 1px solid var(--ln);
+  border-radius: 10px;
+  padding: 10px 12px;
+}
+.sk-item h4 {
+  margin: 0;
+  font-size: 14px;
+}
+.sk-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.sk-run {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-top: 8px;
+}
+.sk-run input {
+  min-width: 160px;
+}
+@media (max-width: 900px) {
+  .tm-body {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

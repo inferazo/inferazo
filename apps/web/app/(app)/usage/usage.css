@@ -1,0 +1,119 @@
+/* Usage page. The range bar reuses the Routines page's bar and segmented control (copied: each page loads its own). */
+.rt-bar {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+  margin: 10px 0 6px;
+}
+.rt-bar .grow {
+  flex: 1;
+}
+.rt-seg {
+  margin: 0;
+  padding: 0;
+  min-inline-size: 0;
+  display: inline-flex;
+  border: 1px solid var(--ln);
+  border-radius: 8px;
+  overflow: hidden;
+}
+.rt-seg button {
+  background: none;
+  border: 0;
+  padding: 6px 12px;
+  color: inherit;
+  cursor: pointer;
+  font: inherit;
+}
+.rt-seg button[aria-pressed="true"] {
+  background: var(--ln);
+  font-weight: 600;
+}
+.us-tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 10px;
+  margin: 12px 0;
+}
+.us-tiles .card {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+}
+.us-tiles .card b {
+  font-size: 22px;
+  font-variant-numeric: tabular-nums;
+}
+.us-chart {
+  margin: 8px 0 16px;
+}
+.us-chart svg {
+  width: 100%;
+  max-height: 220px;
+}
+.us-chart rect {
+  fill: var(--accent, #2563eb);
+}
+.us-chart text {
+  font-size: 10px;
+  fill: var(--dim);
+}
+.us-two {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 16px;
+}
+.us-split {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.us-split li {
+  display: grid;
+  grid-template-columns: minmax(90px, 160px) 1fr auto;
+  gap: 8px;
+  align-items: center;
+  font-size: 13px;
+  margin: 4px 0;
+}
+.us-split .name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.us-split .bar {
+  height: 10px;
+  background: var(--ln);
+  border-radius: 5px;
+  overflow: hidden;
+}
+.us-split .bar span {
+  display: block;
+  height: 100%;
+  background: var(--accent, #2563eb);
+}
+.us-split .val {
+  font-variant-numeric: tabular-nums;
+  color: var(--dim);
+}
+.us-meter {
+  display: block;
+  width: 100%;
+  height: 10px;
+  background: var(--ln);
+  border-radius: 5px;
+  overflow: hidden;
+  margin: 8px 0;
+}
+.us-meter span {
+  display: block;
+  height: 100%;
+  background: var(--am);
+}
+.us-alert.stopped {
+  color: var(--rd);
+}
+.us-limits {
+  margin-top: 26px;
+}

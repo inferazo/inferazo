@@ -1,0 +1,6 @@
+#!/bin/sh
+# One command a person typed in the Terminal tab (on-prem installs only), in /work, at most IZ_RUN_SECONDS.
+umask 000
+mkdir -p /tmp/iz
+cd /work || exit 1
+exec setsid --wait sh -c 'echo $$ > /tmp/iz/run.pgid; exec timeout -k 5 600 sh -c "$0" 2>&1' "$1" < /dev/null

@@ -1,0 +1,25 @@
+#!/bin/sh
+# Installs the project's own dependencies (the template's, or the repository's lock file), through the egress proxy.
+# The web app opens the package registries for this run only.
+umask 000
+mkdir -p /tmp/iz
+cd /work || exit 1
+status=0
+if [ -f package.json ]; then
+  if [ -f pnpm-lock.yaml ]; then echo "$ npx pnpm install"; npx --yes pnpm@10 install --frozen-lockfile=false 2>&1 || status=1
+  elif [ -f yarn.lock ]; then echo "$ npx yarn install"; npx --yes yarn@1 install --non-interactive 2>&1 || status=1
+  elif [ -f package-lock.json ]; then echo "$ npm ci"; npm ci --no-audit --no-fund 2>&1 || status=1
+  else echo "$ npm install"; npm install --no-audit --no-fund 2>&1 || status=1
+  fi
+fi
+if [ -f requirements.txt ] || [ -f pyproject.toml ]; then
+  [ -x .venv/bin/python ] || { echo "$ python -m venv .venv"; python -m venv .venv 2>&1 || status=1; }
+  if [ -f requirements.txt ]; then echo "$ pip install -r requirements.txt"; .venv/bin/pip install -q -r requirements.txt 2>&1 || status=1
+  elif [ -f pyproject.toml ]; then echo "$ pip install -e ."; .venv/bin/pip install -q -e . 2>&1 || status=1
+  fi
+  for f in requirements-dev.txt dev-requirements.txt; do
+    [ -f "$f" ] && { echo "$ pip install -r $f"; .venv/bin/pip install -q -r "$f" 2>&1 || status=1; }
+  done
+fi
+echo "[inferazo] setup finished (exit $status)"
+exit $status

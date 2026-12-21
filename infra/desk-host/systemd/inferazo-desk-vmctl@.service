@@ -1,0 +1,21 @@
+# One root process per request (vmctl.py): boots or stops one desktop microVM, or reports escape indicators.
+# Not PrivateTmp: its check looks at the real /tmp for files of the VMs' uids.
+[Unit]
+Description=Inferazo desk VM helper (one request)
+Requires=inferazo-desk-net.service
+After=inferazo-desk-net.service
+
+[Service]
+ExecStart=/usr/bin/python3 -I /opt/inferazo-desk/vmctl.py
+StandardInput=socket
+StandardOutput=socket
+StandardError=journal
+User=root
+TimeoutStartSec=120
+KillMode=process
+NoNewPrivileges=yes
+ProtectHome=read-only
+ProtectClock=yes
+# ProtectClock= adds DeviceAllow=char-rtc, which closes the device list to a few pseudo devices: the tap every VM needs
+# then fails ("ip tuntap add" EPERM even as root, seen on the server 20 Dec). Allow the tun device, nothing else.
+DeviceAllow=/dev/net/tun rw

@@ -1,0 +1,97 @@
+# The Inferazo desktop app (apps/desktop, Tauri 2; docs/desktop.md).
+#   test     Rust unit tests on Linux, on every push to main that touches apps/desktop (the app's TypeScript tests run
+#            in ci.yml with the rest).
+#   bundle   unsigned installers for macOS arm64 and x64, Windows x64 and Linux x64, uploaded as artifacts with their
+#            sizes in the run summary. Only when started by hand or by a desktop-v* tag (macOS minutes cost more on
+#            this private repo). Signing and notarizing are the owner's step on their own Mac
+#            (apps/desktop/scripts/release-macos.sh), so no Apple or Windows credentials live in CI.
+
+name: desktop
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    tags: ["desktop-v*"]
+    paths: ["apps/desktop/**", ".github/workflows/desktop.yml"]
+
+env:
+  CARGO_TERM_COLOR: never
+
+jobs:
+  test:
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Linux libraries (WebKitGTK, tray, Secret Service)
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev libdbus-1-dev libssl-dev
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with: { workspaces: apps/desktop/src-tauri }
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24, cache: pnpm }
+      - run: pnpm install --frozen-lockfile
+      - run: node apps/desktop/scripts/build-ui.mjs
+      - run: cargo test --locked
+        working-directory: apps/desktop/src-tauri
+
+  bundle:
+    if: github.event_name == 'workflow_dispatch' || startsWith(github.ref, 'refs/tags/desktop-v')
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: macos-15, target: aarch64-apple-darwin, bundles: "app,dmg", name: macos-arm64 }
+          - { os: macos-15-intel, target: x86_64-apple-darwin, bundles: "app,dmg", name: macos-x64 }
+          - { os: windows-latest, target: x86_64-pc-windows-msvc, bundles: nsis, name: windows-x64 }
+          - { os: ubuntu-22.04, target: x86_64-unknown-linux-gnu, bundles: "deb,appimage", name: linux-x64 }
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev libdbus-1-dev libssl-dev
+      - uses: dtolnay/rust-toolchain@stable
+        with: { targets: "${{ matrix.target }}" }
+      - uses: Swatinem/rust-cache@v2
+        with: { workspaces: apps/desktop/src-tauri }
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24, cache: pnpm }
+      - run: pnpm install --frozen-lockfile
+      # Inferazo Connect (apps/connect, Go) as the sidecar (Tauri externalBin; src-tauri/src/sidecar.rs).
+      - uses: actions/setup-go@v5
+        with: { go-version-file: apps/connect/go.mod, cache-dependency-path: apps/connect/go.sum }
+      - shell: bash
+        run: bash apps/desktop/scripts/build-sidecar.sh "${{ matrix.target }}"
+      - name: Build
+        shell: bash
+        working-directory: apps/desktop
+        run: >-
+          pnpm tauri build --target "${{ matrix.target }}" --bundles "${{ matrix.bundles }}"
+          --config '{"bundle":{"externalBin":["binaries/inferazo-connect"]}}'
+      - name: Sizes
+        shell: bash
+        run: |
+          dir="apps/desktop/src-tauri/target/${{ matrix.target }}/release/bundle"
+          {
+            echo "### ${{ matrix.name }}"
+            echo '| file | size |'
+            echo '|---|---|'
+            find "$dir" -maxdepth 2 -type f \( -name '*.dmg' -o -name '*.exe' -o -name '*.deb' -o -name '*.AppImage' \) | while read -r f; do
+              echo "| $(basename "$f") | $(du -h "$f" | cut -f1) |"
+            done
+            if [[ -d "$dir/macos/Inferazo.app" ]]; then echo "| Inferazo.app (unpacked) | $(du -sh "$dir/macos/Inferazo.app" | cut -f1) |"; fi
+          } >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: inferazo-desktop-${{ matrix.name }}
+          path: |
+            apps/desktop/src-tauri/target/${{ matrix.target }}/release/bundle/dmg/*.dmg
+            apps/desktop/src-tauri/target/${{ matrix.target }}/release/bundle/nsis/*.exe
+            apps/desktop/src-tauri/target/${{ matrix.target }}/release/bundle/deb/*.deb
+            apps/desktop/src-tauri/target/${{ matrix.target }}/release/bundle/appimage/*.AppImage
+          if-no-files-found: error
