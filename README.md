@@ -11,7 +11,7 @@ It runs two ways from one codebase:
 
 - **On your own server** (`onprem`): one workspace, invite-only, answering with a model you run (vLLM, llama.cpp,
   Ollama, or any OpenAI-compatible address). Chats, files and the bots' work stay in your building. Free.
-- **Inferazo Cloud** (`saas`): hosted by us at [app.inferazo.com](https://app.inferazo.com), with chat models
+- **Hosted** (`saas`): run by us at [app.inferazo.com](https://app.inferazo.com), with chat models
   through zero-data-retention providers. [Pricing](https://app.inferazo.com/pricing).
 
 Leaving is one click either way: the whole workspace exports as one zip.
@@ -111,7 +111,7 @@ pull request. It never pushes images or deploys.
 ## Security
 
 Tenant isolation (row-level security in Postgres, per-tenant Qdrant filters and storage keys), encryption at rest
-with workspace keys, approvals before any outside action, and microVM desktops on Inferazo Cloud are described in
+with workspace keys, approvals before any outside action, and microVM desktops on app.inferazo.com are described in
 [docs/security](docs/security). Please report vulnerabilities privately through this repository's **Security → Report a vulnerability**, not in a
 public issue.
 
