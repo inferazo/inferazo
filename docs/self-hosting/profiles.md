@@ -57,6 +57,6 @@ again after each update:
 
 | Image                                                   | Used by                                                        | How                                                                                                 |
 | ------------------------------------------------------- | -------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- |
-| `ghcr.io/mwitiderrick/inferazo-stack-meetbot:<tag>`     | The meeting bot                                                | `docker pull` it at your `INFERAZO_TAG`.                                                            |
-| `ghcr.io/mwitiderrick/inferazo-stack-mcp-sandbox:<tag>` | Command-line MCP servers added by hand (Apps → Add MCP server) | `docker pull` it at your `INFERAZO_TAG`.                                                            |
+| `ghcr.io/inferazo/inferazo-stack-meetbot:<tag>`     | The meeting bot                                                | `docker pull` it at your `INFERAZO_TAG`.                                                            |
+| `ghcr.io/inferazo/inferazo-stack-mcp-sandbox:<tag>` | Command-line MCP servers added by hand (Apps → Add MCP server) | `docker pull` it at your `INFERAZO_TAG`.                                                            |
 | `inferazo/code-sandbox:1`                               | The Coding area's agent                                        | Build it: `docker build -f infra/sandbox/code.Dockerfile -t inferazo/code-sandbox:1 infra/sandbox`. |

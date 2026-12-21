@@ -70,12 +70,10 @@ Every other setting is in [Configuration reference](configuration.md).
 
 ## 4. Get the images
 
-The compose file pulls `ghcr.io/mwitiderrick/inferazo-stack-*` images at the tag in `INFERAZO_TAG` (default
-`latest`). Log in to the registry with the read-only token you were given:
-
-```bash
-docker login ghcr.io
-```
+The compose file pulls the public `ghcr.io/inferazo/inferazo-stack-*` images at the tag in `INFERAZO_TAG` (default
+`latest`; a commit's short SHA pins a version). No login is needed. Each image is built for both amd64 (Intel/AMD)
+and arm64 (ARM servers, Apple-silicon Macs) by `.github/workflows/images.yml` in this repository, so Docker picks the
+right one. To build them yourself instead, add `-f infra/docker-compose.build.yml`.
 
 `docker compose pull` fetches the images of the services in the compose file. Three more images are started on
 demand and are not pulled by it; see [Optional services](profiles.md#images-the-compose-file-does-not-pull).

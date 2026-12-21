@@ -1,0 +1,133 @@
+# Public Inferazo images for self-hosting (infra/docker-compose.onprem.yml, docs/self-hosting/install.md).
+# Runs only in the public repository, github.com/inferazo/inferazo: each image is built natively on an amd64 and an
+# arm64 runner, pushed by digest, then joined into one multi-arch tag, so `docker compose pull` gets the right one on
+# an Intel/AMD server, an ARM server or an Apple-silicon Mac. Tags: the commit's short SHA and latest.
+#   ghcr.io/inferazo/inferazo-stack-<service>:<sha> and :latest
+# GITHUB_TOKEN publishes them (packages: write); no personal token or other secret is used. The hosted service's own
+# images are built elsewhere and are not these.
+
+name: images
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    tags: ["v*"]
+
+permissions:
+  contents: read
+  packages: write
+
+concurrency:
+  group: images-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  REGISTRY: ghcr.io/inferazo
+  SOURCE_URL: https://github.com/inferazo/inferazo
+
+jobs:
+  build:
+    if: github.repository == 'inferazo/inferazo'
+    strategy:
+      fail-fast: false
+      matrix:
+        # service | build context | Dockerfile (the same list as infra/scripts/build-push.sh)
+        image:
+          - "web|.|apps/web/Dockerfile"
+          - "worker|.|apps/worker/Dockerfile"
+          - "bot-sandbox|.|packages/bots/sandbox/Dockerfile"
+          - "parser|services/parser|services/parser/Dockerfile"
+          - "embedder|services/embedder|services/embedder/Dockerfile"
+          - "stt|services/stt|services/stt/Dockerfile"
+          - "desk|infra/desk|infra/desk/Dockerfile"
+          - "mcp-sandbox|infra/mcp-sandbox|infra/mcp-sandbox/Dockerfile"
+          - "meetbot|infra/meetbot|infra/meetbot/Dockerfile"
+          - "code-workspace|infra/workspace|infra/workspace/Dockerfile"
+          - "media-render|.|infra/media-render/Dockerfile"
+        arch:
+          - { platform: linux/amd64, runner: ubuntu-24.04 }
+          - { platform: linux/arm64, runner: ubuntu-24.04-arm }
+    runs-on: ${{ matrix.arch.runner }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Image
+        id: spec
+        run: |
+          IFS='|' read -r svc ctx dockerfile <<<"${{ matrix.image }}"
+          {
+            echo "svc=$svc"
+            echo "ctx=$ctx"
+            echo "dockerfile=$dockerfile"
+            echo "ref=$REGISTRY/inferazo-stack-$svc"
+            echo "tag=$(git rev-parse --short=7 HEAD)"
+            echo "arch=${{ matrix.arch.platform }}" | tr / -
+          } >>"$GITHUB_OUTPUT"
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Build and push by digest
+        id: build
+        uses: docker/build-push-action@v6
+        with:
+          context: ${{ steps.spec.outputs.ctx }}
+          file: ${{ steps.spec.outputs.dockerfile }}
+          platforms: ${{ matrix.arch.platform }}
+          build-args: GIT_SHA=${{ steps.spec.outputs.tag }}
+          labels: |
+            org.opencontainers.image.source=${{ env.SOURCE_URL }}
+            org.opencontainers.image.revision=${{ github.sha }}
+            org.opencontainers.image.title=inferazo-stack-${{ steps.spec.outputs.svc }}
+            org.opencontainers.image.licenses=Apache-2.0
+          provenance: false
+          sbom: false
+          outputs: type=image,name=${{ steps.spec.outputs.ref }},push-by-digest=true,name-canonical=true,push=true
+          cache-from: type=gha,scope=${{ steps.spec.outputs.svc }}-${{ steps.spec.outputs.arch }}
+          cache-to: type=gha,mode=max,scope=${{ steps.spec.outputs.svc }}-${{ steps.spec.outputs.arch }}
+      - name: Keep the digest
+        run: |
+          mkdir -p /tmp/digests
+          d="${{ steps.build.outputs.digest }}"
+          touch "/tmp/digests/${d#sha256:}"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: digest-${{ steps.spec.outputs.svc }}-${{ steps.spec.outputs.arch }}
+          path: /tmp/digests/*
+          retention-days: 1
+
+  # One multi-arch tag per service from whichever architectures built; a service with no build fails here.
+  merge:
+    if: github.repository == 'inferazo/inferazo' && !cancelled()
+    needs: build
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        svc: [web, worker, bot-sandbox, parser, embedder, stt, desk, mcp-sandbox, meetbot, code-workspace, media-render]
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: digest-${{ matrix.svc }}-*
+          path: /tmp/digests
+          merge-multiple: true
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Tag sha and latest
+        run: |
+          ref="$REGISTRY/inferazo-stack-${{ matrix.svc }}"
+          tag="${GITHUB_SHA::7}"
+          digests=$(ls /tmp/digests 2>/dev/null || true)
+          if [ -z "$digests" ]; then echo "::error::no architecture of ${{ matrix.svc }} built"; exit 1; fi
+          docker buildx imagetools create \
+            --annotation "index:org.opencontainers.image.source=$SOURCE_URL" \
+            --annotation "index:org.opencontainers.image.description=Inferazo ${{ matrix.svc }} ($tag)" \
+            --annotation "index:org.opencontainers.image.licenses=Apache-2.0" \
+            -t "$ref:$tag" -t "$ref:latest" \
+            $(for d in $digests; do printf '%s@sha256:%s ' "$ref" "$d"; done)
+          docker buildx imagetools inspect "$ref:$tag" | tee -a "$GITHUB_STEP_SUMMARY"

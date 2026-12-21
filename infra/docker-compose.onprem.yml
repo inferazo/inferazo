@@ -1,6 +1,6 @@
 # Single-tenant install on the office's own server, with a local model server.
 #   docker compose -f infra/docker-compose.onprem.yml --env-file infra/.env.onprem up -d
-# Images come from GHCR (ghcr.io/mwitiderrick/inferazo-stack-*, tag INFERAZO_TAG, default latest) or are pinned by
+# Images come from GHCR (ghcr.io/inferazo/inferazo-stack-*, tag INFERAZO_TAG, default latest) or are pinned by
 # digest through INFERAZO_IMAGE_*; to build them on this machine instead add -f infra/docker-compose.build.yml.
 # LOCAL_MODEL_URL points at any OpenAI-compatible server on the office network (vLLM, llama-server, Ollama).
 # STT_URL may point at a Cohere Transcribe 2 server on the GPU box (the scribe test winner); the default is
@@ -15,7 +15,7 @@ x-telemetry-off: &telemetry-off
 services:
   web:
     # Signed updates pin images by digest through INFERAZO_IMAGE_* in infra/.env.images (scripts/apply-update.sh).
-    image: ${INFERAZO_IMAGE_WEB:-ghcr.io/mwitiderrick/inferazo-stack-web:${INFERAZO_TAG:-latest}}
+    image: ${INFERAZO_IMAGE_WEB:-ghcr.io/inferazo/inferazo-stack-web:${INFERAZO_TAG:-latest}}
     depends_on:
       postgres: { condition: service_healthy }
       qdrant: { condition: service_started }
@@ -75,7 +75,7 @@ services:
       DOCKER_HOST: unix:///run/izdocker/docker.sock
       CODING_SCRATCH_DIR: /scratch
       CODING_SCRATCH_VOLUME: inferazo_scratch
-      DESK_IMAGE: ghcr.io/mwitiderrick/inferazo-stack-desk:${INFERAZO_TAG:-latest}
+      DESK_IMAGE: ghcr.io/inferazo/inferazo-stack-desk:${INFERAZO_TAG:-latest}
       # Desktops on the internal desk network reach only the egress proxy, which lets through public websites (or
       # only the sites an admin listed) minus the deny list (office intranet addresses too when an admin allows them:
       # DESK_EGRESS_ALLOW_PRIVATE below). Each bot has its own computer (home volume kept between tasks); at most
@@ -83,10 +83,10 @@ services:
       DESK_NETWORK: inferazo-desk
       COMPUTERS_MAX_RUNNING: ${COMPUTERS_MAX_RUNNING:-4}
       # Hand-added stdio MCP servers (Settings → Connectors → Add MCP server): this image, network "none".
-      MCP_SANDBOX_IMAGE: ghcr.io/mwitiderrick/inferazo-stack-mcp-sandbox:${INFERAZO_TAG:-latest}
+      MCP_SANDBOX_IMAGE: ghcr.io/inferazo/inferazo-stack-mcp-sandbox:${INFERAZO_TAG:-latest}
       # Meeting bot (Ask → Scribe → Meetings): a browser on the internal desk network that reaches only the meeting's
       # hosts through desk-egress (start with --profile computers). docs: README "Meeting bot".
-      MEETBOT_IMAGE: ghcr.io/mwitiderrick/inferazo-stack-meetbot:${INFERAZO_TAG:-latest}
+      MEETBOT_IMAGE: ghcr.io/inferazo/inferazo-stack-meetbot:${INFERAZO_TAG:-latest}
       MEETBOT_NETWORK: inferazo-desk
       MEETBOT_PROXY_URL: http://desk-egress:3128
       DESK_PROXY_URL: http://desk-egress:3128
@@ -94,13 +94,13 @@ services:
       DESK_EGRESS_TOKEN: ${DESK_EGRESS_TOKEN:-${APP_SECRET}}
       # Ask → Code workspace: one sandbox per active project, started through the Docker socket proxy (no network;
       # the model, the egress allow-list and the preview are unix sockets this process serves). docs/code-workspace.md.
-      CODE_WS_IMAGE: ghcr.io/mwitiderrick/inferazo-stack-code-workspace:${INFERAZO_TAG:-latest}
+      CODE_WS_IMAGE: ghcr.io/inferazo/inferazo-stack-code-workspace:${INFERAZO_TAG:-latest}
       CODE_WS_DIR: /codespace
       CODE_WS_VOLUME: inferazo_codespace
       # Ask → Create (docs/create.md): carousels and videos rendered one container each (no network, 4 GB / 2 CPU,
       # read-only root, 10 minutes), job folders in this volume. CREATE=0 turns it off. Renders at once per workspace:
       # an admin sets 1..CREATE_RENDER_MAX in Ask → Create → Brand (default CREATE_RENDER_DEFAULT).
-      CREATE_RENDER_IMAGE: ghcr.io/mwitiderrick/inferazo-stack-media-render:${INFERAZO_TAG:-latest}
+      CREATE_RENDER_IMAGE: ghcr.io/inferazo/inferazo-stack-media-render:${INFERAZO_TAG:-latest}
       CREATE_RENDER_DIR: /render
       CREATE_RENDER_VOLUME: inferazo_render
       CREATE_RENDER_DEFAULT: ${CREATE_RENDER_DEFAULT:-2}
@@ -139,14 +139,14 @@ services:
   # Enable with  docker compose --profile computers ... up -d   and route /desk/ on the web host to this service.
   desk:
     profiles: ["computers"]
-    image: ghcr.io/mwitiderrick/inferazo-stack-desk:${INFERAZO_TAG:-latest}
+    image: ghcr.io/inferazo/inferazo-stack-desk:${INFERAZO_TAG:-latest}
     entrypoint: ["true"]
     network_mode: none
     restart: "no"
 
   desk-egress:
     profiles: ["computers"]
-    image: ${INFERAZO_IMAGE_WEB:-ghcr.io/mwitiderrick/inferazo-stack-web:${INFERAZO_TAG:-latest}}
+    image: ${INFERAZO_IMAGE_WEB:-ghcr.io/inferazo/inferazo-stack-web:${INFERAZO_TAG:-latest}}
     entrypoint: ["node", "/app/packages/desk/src/egress.ts"]
     environment:
       DESK_EGRESS_TOKEN: ${DESK_EGRESS_TOKEN:-${APP_SECRET}}
@@ -168,7 +168,7 @@ services:
 
   desk-proxy:
     profiles: ["computers"]
-    image: ${INFERAZO_IMAGE_WEB:-ghcr.io/mwitiderrick/inferazo-stack-web:${INFERAZO_TAG:-latest}}
+    image: ${INFERAZO_IMAGE_WEB:-ghcr.io/inferazo/inferazo-stack-web:${INFERAZO_TAG:-latest}}
     entrypoint: ["node", "/app/packages/desk/src/proxy.ts"]
     environment:
       APP_SECRET: ${APP_SECRET:?set APP_SECRET}
@@ -268,11 +268,11 @@ services:
     restart: unless-stopped
 
   parser:
-    image: ${INFERAZO_IMAGE_PARSER:-ghcr.io/mwitiderrick/inferazo-stack-parser:${INFERAZO_TAG:-latest}}
+    image: ${INFERAZO_IMAGE_PARSER:-ghcr.io/inferazo/inferazo-stack-parser:${INFERAZO_TAG:-latest}}
     restart: unless-stopped
 
   embedder:
-    image: ${INFERAZO_IMAGE_EMBEDDER:-ghcr.io/mwitiderrick/inferazo-stack-embedder:${INFERAZO_TAG:-latest}}
+    image: ${INFERAZO_IMAGE_EMBEDDER:-ghcr.io/inferazo/inferazo-stack-embedder:${INFERAZO_TAG:-latest}}
     restart: unless-stopped
 
   # The only container that mounts the Docker socket (root-equivalent on the host). The worker and the web app
@@ -281,25 +281,25 @@ services:
   # network, limits, only the scratch volume) and refuses everything else (packages/docker-proxy;
   # docs/DECISIONS.md, "Docker socket proxy"). Pin images by id with name@sha256:<id> in DOCKER_PROXY_IMAGES.
   docker-proxy:
-    image: ${INFERAZO_IMAGE_WEB:-ghcr.io/mwitiderrick/inferazo-stack-web:${INFERAZO_TAG:-latest}}
+    image: ${INFERAZO_IMAGE_WEB:-ghcr.io/inferazo/inferazo-stack-web:${INFERAZO_TAG:-latest}}
     entrypoint: ["node", "/app/packages/docker-proxy/src/main.ts"]
     user: "0:0"
     environment:
       DOCKER_PROXY_LISTEN: /run/izdocker/docker.sock
-      DOCKER_PROXY_IMAGES: ${DOCKER_PROXY_IMAGES:-ghcr.io/mwitiderrick/inferazo-stack-bot-sandbox:${INFERAZO_TAG:-latest},inferazo/code-sandbox:1,ghcr.io/mwitiderrick/inferazo-stack-desk:${INFERAZO_TAG:-latest},ghcr.io/mwitiderrick/inferazo-stack-mcp-sandbox:${INFERAZO_TAG:-latest},ghcr.io/mwitiderrick/inferazo-stack-meetbot:${INFERAZO_TAG:-latest}}
+      DOCKER_PROXY_IMAGES: ${DOCKER_PROXY_IMAGES:-ghcr.io/inferazo/inferazo-stack-bot-sandbox:${INFERAZO_TAG:-latest},inferazo/code-sandbox:1,ghcr.io/inferazo/inferazo-stack-desk:${INFERAZO_TAG:-latest},ghcr.io/inferazo/inferazo-stack-mcp-sandbox:${INFERAZO_TAG:-latest},ghcr.io/inferazo/inferazo-stack-meetbot:${INFERAZO_TAG:-latest}}
       DOCKER_PROXY_NETWORKS: none,inferazo-bots,inferazo-desk${CODING_MIRROR_NETWORK:+,${CODING_MIRROR_NETWORK}}
-      DOCKER_PROXY_DESK_IMAGES: ghcr.io/mwitiderrick/inferazo-stack-desk:${INFERAZO_TAG:-latest}
+      DOCKER_PROXY_DESK_IMAGES: ghcr.io/inferazo/inferazo-stack-desk:${INFERAZO_TAG:-latest}
       DOCKER_PROXY_DESK_NETWORKS: none,inferazo-desk
       # one desktop per bot computer at a time; the web app's COMPUTERS_MAX_RUNNING is the real cap
       DOCKER_PROXY_DESK_PER_TENANT: ${DOCKER_PROXY_DESK_PER_TENANT:-8}
       DOCKER_PROXY_ROLES: bot-sandbox,code-sandbox,desk,mcp-server,meetbot
       DOCKER_PROXY_SCRATCH_VOLUMES: inferazo_scratch,inferazo_codespace,inferazo_render
       # Ask → Code sandboxes: this image only, 1 GB / 1 CPU / 512 processes each, no network, 4 at once.
-      DOCKER_PROXY_CODE_IMAGES: ${DOCKER_PROXY_CODE_IMAGES:-ghcr.io/mwitiderrick/inferazo-stack-code-workspace:${INFERAZO_TAG:-latest}}
+      DOCKER_PROXY_CODE_IMAGES: ${DOCKER_PROXY_CODE_IMAGES:-ghcr.io/inferazo/inferazo-stack-code-workspace:${INFERAZO_TAG:-latest}}
       DOCKER_PROXY_CODE_PER_TENANT: ${CODE_WS_PER_TENANT:-4}
       # Ask → Create renders: this image only, 4 GB / 2 CPU / 512 processes, no network, read-only root; the proxy's
       # own per-workspace ceiling (the web app queues below the admin's setting).
-      DOCKER_PROXY_RENDER_IMAGES: ${DOCKER_PROXY_RENDER_IMAGES:-ghcr.io/mwitiderrick/inferazo-stack-media-render:${INFERAZO_TAG:-latest}}
+      DOCKER_PROXY_RENDER_IMAGES: ${DOCKER_PROXY_RENDER_IMAGES:-ghcr.io/inferazo/inferazo-stack-media-render:${INFERAZO_TAG:-latest}}
       DOCKER_PROXY_RENDER_PER_TENANT: ${CREATE_RENDER_MAX:-4}
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock
@@ -316,7 +316,7 @@ services:
   # socket, no home, a read-only root and only the internal "bots" network, where the one thing they
   # can reach is this worker's broker (alias bot-broker), which forwards to the model and the tool gateway.
   worker:
-    image: ${INFERAZO_IMAGE_WORKER:-ghcr.io/mwitiderrick/inferazo-stack-worker:${INFERAZO_TAG:-latest}}
+    image: ${INFERAZO_IMAGE_WORKER:-ghcr.io/inferazo/inferazo-stack-worker:${INFERAZO_TAG:-latest}}
     depends_on:
       postgres: { condition: service_healthy }
       web: { condition: service_started }
@@ -367,12 +367,12 @@ services:
       CONNECTOR_SECRET_KEY: ${CONNECTOR_SECRET_KEY:-}
       BOT_SANDBOX: docker
       # Must equal the proxy's allow-list entry above, string for string.
-      BOT_SANDBOX_IMAGE: ghcr.io/mwitiderrick/inferazo-stack-bot-sandbox:${INFERAZO_TAG:-latest}
+      BOT_SANDBOX_IMAGE: ghcr.io/inferazo/inferazo-stack-bot-sandbox:${INFERAZO_TAG:-latest}
       BOT_SANDBOX_NETWORK: inferazo-bots
       BROKER_URL_FOR_SANDBOX: http://bot-broker:8095
       # Ask → Create for bots: the worker only queues renders (the web app runs them), but it offers the Create
       # tools only when this matches the web app's.
-      CREATE_RENDER_IMAGE: ghcr.io/mwitiderrick/inferazo-stack-media-render:${INFERAZO_TAG:-latest}
+      CREATE_RENDER_IMAGE: ghcr.io/inferazo/inferazo-stack-media-render:${INFERAZO_TAG:-latest}
       # The Docker socket proxy, never the real socket.
       DOCKER_HOST: unix:///run/izdocker/docker.sock
     volumes:
@@ -391,28 +391,28 @@ services:
   # Pulled here (so the image is on the host), started only by the worker (one container per bot run). Exits at
   # once under compose.
   bot-sandbox:
-    image: ghcr.io/mwitiderrick/inferazo-stack-bot-sandbox:${INFERAZO_TAG:-latest}
+    image: ghcr.io/inferazo/inferazo-stack-bot-sandbox:${INFERAZO_TAG:-latest}
     command: ["node", "-e", "0"]
     network_mode: none
     restart: "no"
 
   # Ask → Code sandbox image: pulled here, started only by the web app through the proxy (one per active project).
   code-workspace:
-    image: ghcr.io/mwitiderrick/inferazo-stack-code-workspace:${INFERAZO_TAG:-latest}
+    image: ghcr.io/inferazo/inferazo-stack-code-workspace:${INFERAZO_TAG:-latest}
     entrypoint: ["node", "-e", "0"]
     network_mode: none
     restart: "no"
 
   # Ask → Create render image: pulled here, started only by the web app through the proxy (one per render).
   media-render:
-    image: ghcr.io/mwitiderrick/inferazo-stack-media-render:${INFERAZO_TAG:-latest}
+    image: ghcr.io/inferazo/inferazo-stack-media-render:${INFERAZO_TAG:-latest}
     entrypoint: ["node", "-e", "0"]
     network_mode: none
     restart: "no"
 
   # Speech-to-text on CPU (faster-whisper small.en); consultation audio never leaves this server.
   stt:
-    image: ${INFERAZO_IMAGE_STT:-ghcr.io/mwitiderrick/inferazo-stack-stt:${INFERAZO_TAG:-latest}}
+    image: ${INFERAZO_IMAGE_STT:-ghcr.io/inferazo/inferazo-stack-stt:${INFERAZO_TAG:-latest}}
     restart: unless-stopped
 
   # Private web search (Ask → Web, Deep research). SearXNG is the unmodified upstream image (AGPL-3.0-or-later), run
@@ -433,7 +433,7 @@ services:
     restart: unless-stopped
 
   search-egress:
-    image: ${INFERAZO_IMAGE_WEB:-ghcr.io/mwitiderrick/inferazo-stack-web:${INFERAZO_TAG:-latest}}
+    image: ${INFERAZO_IMAGE_WEB:-ghcr.io/inferazo/inferazo-stack-web:${INFERAZO_TAG:-latest}}
     entrypoint: ["node", "/app/packages/desk/src/egress.ts"]
     environment:
       DESK_EGRESS_TOKEN: ${SEARCH_EGRESS_TOKEN:-${APP_SECRET}}
@@ -451,7 +451,7 @@ services:
   # The web app's only way to hosted search APIs: allows exactly the API hosts it registers (PUT /__desk, ip "caller"),
   # nothing by default.
   provider-egress:
-    image: ${INFERAZO_IMAGE_WEB:-ghcr.io/mwitiderrick/inferazo-stack-web:${INFERAZO_TAG:-latest}}
+    image: ${INFERAZO_IMAGE_WEB:-ghcr.io/inferazo/inferazo-stack-web:${INFERAZO_TAG:-latest}}
     entrypoint: ["node", "/app/packages/desk/src/egress.ts"]
     environment:
       DESK_EGRESS_TOKEN: ${SEARCH_EGRESS_TOKEN:-${APP_SECRET}}

@@ -721,7 +721,8 @@ approval decisions.
 
 ## Setting it up
 
-`ghcr.io/mwitiderrick/inferazo-stack-desk` is built and pushed with the other images by
+`ghcr.io/inferazo/inferazo-stack-desk` is built and published with the other public images by
+`.github/workflows/images.yml` (amd64 and arm64); the hosted service builds its own copy with
 `infra/scripts/build-push.sh` (on the GPU box, never on the production server). The compose files start
 `desk-egress` and `desk-proxy` from the web image; route `/desk/` (HTTP and WebSocket) on the web host to
 `desk-proxy`. The hosted service instead runs desktops as microVMs under the desk host
