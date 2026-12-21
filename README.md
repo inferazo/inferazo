@@ -16,6 +16,14 @@ It runs two ways from one codebase:
 
 Leaving is one click either way: the whole workspace exports as one zip.
 
+## See it work
+
+[![Inferazo demo: three bots split a research question, ask before they add a task, and one uses its own browser](docs/media/inferazo-demo.jpg)](docs/media/inferazo-demo.mp4)
+
+Two minutes, no sound ([MP4](docs/media/inferazo-demo.mp4)): one message to a room of three bots, Lead hands parts to
+Scout and Writer, Writer asks before it adds a task to the board, a bot works a card and writes its answer on it, and
+Scout opens Hacker News on its own computer, with the recording of that run.
+
 ## Download
 
 | App              | Get it                                                                                                                                                                                                           |
