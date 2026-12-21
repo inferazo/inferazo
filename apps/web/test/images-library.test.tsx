@@ -23,8 +23,7 @@ vi.mock("@/lib/mode-context", () => ({
 }));
 vi.mock("next/link", () => ({ default: (p: any) => <a href={p.href}>{p.children}</a> }));
 
-const KIE =
-  "Trial preview: made by Z-Image-Turbo (open weights, Apache-2.0) through kie.ai, which keeps results for 14 days.";
+const KIE = "Made by Z-Image-Turbo (open weights, Apache-2.0) through kie.ai, which keeps results for 14 days.";
 const now = new Date();
 const at = (minAgo: number) => new Date(now.getTime() - minAgo * 60_000).toISOString();
 
@@ -54,7 +53,6 @@ function trialOverview(items = [item(1)]) {
     catalog: { offered: [], notOffered: [] },
     items,
     trial: {
-      warning: "Trial only: don't use real client data here.",
       limits: { imagesPerDay: 20, videosPerDay: 2, videoSeconds: 5 },
       image: { ...model, estimateUsd: 0.01 },
       video: { ...model, name: "LTX 2.5", label: KIE.replace("Z-Image-Turbo", "LTX 2.5"), estimateUsd: 0.2 },
@@ -151,13 +149,13 @@ describe("result cards", () => {
     expect(el.querySelector('[aria-label="Download"]')).toBeNull();
   });
 
-  it("the trial tab says what kie.ai keeps once, in the About trial pictures toggle, and shows only the latest 6", async () => {
+  it("the trial tab says what kie.ai keeps once, in the About these pictures toggle, and shows only the latest 6", async () => {
     const items = Array.from({ length: 9 }, (_, n) => item(n + 1));
     answer = () => trialOverview(items);
     const { el } = await render(<ImagesTab />);
     await flush();
     const about = el.querySelector("details.about-trial")!;
-    expect(about.querySelector("summary")!.textContent).toBe("About trial pictures");
+    expect(about.querySelector("summary")!.textContent).toBe("About these pictures");
     expect(about.textContent).toContain(KIE);
     // Once in the whole tab (image and stored item labels are the same text), and in no card.
     expect(el.textContent!.split(KIE).length - 1).toBe(1);

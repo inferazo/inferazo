@@ -29,7 +29,7 @@ describe("privacy wording", () => {
   });
   it("labels trial media previews", () => {
     expect(trialPreviewLabel("images", "google/gemini-3.1-flash-image")).toMatch(
-      /^Trial preview: made by Gemini 3.1 Flash Image through OpenRouter\. On your own server/,
+      /^Preview: made by Gemini 3.1 Flash Image through OpenRouter\. On your own server/,
     );
     expect(trialPreviewLabel("tts", "openai/gpt-audio-mini", false)).toMatch(/does not offer zero data retention/);
   });
@@ -38,10 +38,10 @@ describe("privacy wording", () => {
 describe("trial media labels", () => {
   it("says the install runs the same open model when the trial model is open", () => {
     expect(trialPreviewLabel("images", "FLUX.2 klein 4B", true, true)).toBe(
-      "Trial preview: made by FLUX.2 klein 4B through OpenRouter. On your own server this runs on the same open model (FLUX.2 klein 4B) and nothing leaves your office.",
+      "Preview: made by FLUX.2 klein 4B through OpenRouter. On your own server this runs on the same open model (FLUX.2 klein 4B) and nothing leaves your office.",
     );
     expect(trialPreviewLabel("video", "Gemini Omni 1.2 Flash", false)).toBe(
-      "Trial preview: made by Gemini Omni 1.2 Flash through OpenRouter. On your own server this runs on an open model (Wan 2.2) and nothing leaves your office. This provider does not offer zero data retention.",
+      "Preview: made by Gemini Omni 1.2 Flash through OpenRouter. On your own server this runs on an open model (Wan 2.2) and nothing leaves your office. This provider does not offer zero data retention.",
     );
   });
 });
@@ -50,7 +50,7 @@ describe("kie.ai trial labels", () => {
   it("name the model, its open-weight licence, kie's retention and the install alternative", () => {
     const l = kieTrialLabel("images", "Z-Image Turbo", "Apache-2.0");
     expect(l).toBe(
-      `Trial preview: made by Z-Image Turbo (open weights, Apache-2.0) ${KIE_DATA_PHRASE}. On your own server this runs on the same open model (Z-Image Turbo) and nothing leaves your office.`,
+      `Made by Z-Image Turbo (open weights, Apache-2.0) ${KIE_DATA_PHRASE}. On your own server this runs on the same open model (Z-Image Turbo) and nothing leaves your office.`,
     );
     expect(KIE_DATA_PHRASE).toMatch(/third-party API.*14 days.*2 months.*training/);
     expect(kieTrialLabel("video", "LTX 2.5 Fast", "x")).toMatch(

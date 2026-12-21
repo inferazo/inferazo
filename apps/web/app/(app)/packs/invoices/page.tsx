@@ -4,7 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import { api, fmtDate, plural } from "@/lib/client";
 import { askConfirm } from "@/lib/in-page-dialog";
 import { DATE_FORMAT_LABEL, type DateFormat, exportDateFormat, type Region } from "@/lib/invoice-export";
-import { TrialDataWarning, WhereItRuns } from "@/lib/mode-context";
+import { WhereItRuns } from "@/lib/mode-context";
 import { checkLine, type InvoiceRow, money, needPersonLine, statusLabel } from "./shared";
 
 interface ListResponse {
@@ -135,7 +135,6 @@ export default function Invoices() {
         here. {canManage && <Link href="/packs/invoices/settings">Accounts, tax and dates for the import files</Link>}
       </p>
       <WhereItRuns work="invoices" />
-      <TrialDataWarning />
       <div className="kpis">
         <div className="kpi">
           <small>Waiting for a person to check</small>

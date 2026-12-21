@@ -159,7 +159,7 @@ export function dataPrivacy(mode: Mode, o: WhereOpts = {}): string {
         ? `The query is written by a model at ${ZDR_PHRASE}, as your admin allowed for Ask.`
         : "The model runs on your office's server."
     } Database passwords are encrypted on your server and never shown again.`;
-  return `${rows} ${guard} On Inferazo Cloud the query is written by an open model at ${ZDR_PHRASE}. The trial takes uploaded files and databases on the public internet, over an encrypted connection; database passwords are stored encrypted. ${TRIAL_DATA_WARNING}`;
+  return `${rows} ${guard} On Inferazo Cloud the query is written by an open model at ${ZDR_PHRASE}. Inferazo Cloud takes uploaded files and databases on the public internet, over an encrypted connection; database passwords are stored encrypted.`;
 }
 
 /** Bitwarden / 1Password as password sources (on-prem only). */
@@ -200,7 +200,7 @@ export function trialPreviewLabel(
       ? `the same open model (${modelLabel(providerModel)})`
       : (OPEN_LOCAL[work] ?? "an open model");
   const zdrNote = zdr ? "" : " This provider does not offer zero data retention.";
-  return `Trial preview: ${made} through OpenRouter. On your own server this runs on ${local} and nothing leaves your office.${zdrNote}`;
+  return `Preview: ${made} through OpenRouter. On your own server this runs on ${local} and nothing leaves your office.${zdrNote}`;
 }
 
 /**
@@ -218,14 +218,7 @@ export const KIE_DATA_PHRASE =
  */
 export function kieTrialLabel(work: Work, modelName: string, licence: string): string {
   const local = work === "video" ? (OPEN_LOCAL.video ?? "an open model") : `the same open model (${modelName})`;
-  return `Trial preview: made by ${modelName} (open weights, ${licence}) ${KIE_DATA_PHRASE}. On your own server this runs on ${local} and nothing leaves your office.`;
-}
-
-export const TRIAL_DATA_WARNING = "Trial only: don't use real client data here.";
-
-/** Short line for the trial banner on pages that send text to a model. */
-export function trialNote(mode: Mode): string | null {
-  return mode === "saas" ? `Inferazo Cloud. ${TRIAL_DATA_WARNING}` : null;
+  return `Made by ${modelName} (open weights, ${licence}) ${KIE_DATA_PHRASE}. On your own server this runs on ${local} and nothing leaves your office.`;
 }
 
 /**
@@ -244,7 +237,7 @@ export function codeWorkspaceNotice(mode: Mode, o: WhereOpts = {}): { warning: s
     };
   }
   return {
-    warning: `This is a Inferazo Cloud. Code you connect is processed by ${m} through OpenRouter's zero-data-retention providers and stored in your workspace until you delete it. Don't connect code you can't share with a trial.`,
+    warning: `On Inferazo Cloud, code you connect is processed by ${m} through OpenRouter's zero-data-retention providers and stored in your workspace until you delete it.`,
     where: `The agent runs in a locked sandbox on our server; its requests go to an open model (${m}) through ${ZDR_PHRASE}. Your code stays in your workspace until you delete the project.`,
   };
 }
@@ -267,7 +260,6 @@ export function createPrivacy(mode: Mode, o: WhereOpts & { narration?: boolean; 
   if (o.narration) parts.push(`Narration is spoken by Kokoro 82M (open weights) through ${ZDR_PHRASE}.`);
   if (o.pictures) parts.push(`Pictures it makes for you are made by Z-Image Turbo (open weights) ${KIE_DATA_PHRASE}.`);
   parts.push("Captions come from our own speech-to-text; your audio does not go to an outside AI company.");
-  parts.push(TRIAL_DATA_WARNING);
   return parts.join(" ");
 }
 
@@ -278,8 +270,8 @@ export function createPrivacy(mode: Mode, o: WhereOpts & { narration?: boolean; 
 export function appDataLabel(mode: Mode, app: string, external: boolean): string {
   if (mode === "saas")
     return external
-      ? `Trial: what bots read or send with ${app} passes through Inferazo Cloud and ${app}'s own servers. ${TRIAL_DATA_WARNING}`
-      : `Trial: what bots read with ${app} passes through Inferazo Cloud. ${TRIAL_DATA_WARNING}`;
+      ? `What bots read or send with ${app} passes through Inferazo Cloud and ${app}'s own servers.`
+      : `What bots read with ${app} passes through Inferazo Cloud.`;
   return external
     ? `Your server talks to ${app} directly with your office's own keys; nothing goes through Inferazo.`
     : "Stays on your network.";

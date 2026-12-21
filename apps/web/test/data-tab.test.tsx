@@ -172,10 +172,10 @@ describe("Ask → Data wording", () => {
     expect(dataPrivacy("onprem")).not.toMatch(/OpenRouter/);
     expect(dataPrivacy("onprem", { cloud: true })).toMatch(/OpenRouter's zero-data-retention/);
   });
-  it("the trial says what it connects to and warns about real data", () => {
+  it("Inferazo Cloud says what it connects to", () => {
     const s = dataPrivacy("saas");
     expect(s).toMatch(/uploaded files and databases on the public internet/);
-    expect(s).toMatch(/don't use real client data/);
+    expect(s).not.toMatch(/[Tt]rial/);
   });
   it("every data event has a label", () => {
     for (const a of ["source_add", "ask", "query_refused", "question_save", "report_run", "report_failed"])

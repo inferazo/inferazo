@@ -6,7 +6,7 @@ import { AnswerMarkdown, sourceLocation } from "@/lib/answer-markdown";
 import { CheckNote, type CheckView } from "@/lib/check-note";
 import { api, plural, postSse } from "@/lib/client";
 import { askConfirm, askText } from "@/lib/in-page-dialog";
-import { TrialDataWarning, WhereItRuns } from "@/lib/mode-context";
+import { WhereItRuns } from "@/lib/mode-context";
 import { modelLabel } from "@/lib/privacy";
 import { announceChats } from "../ask-rail";
 import { ChatList } from "./chat-list";
@@ -670,7 +670,6 @@ export function ChatPanel(p: {
         )}
       </form>
       <div className="ac-foot">
-        <TrialDataWarning />
         {models.length <= 1 && (
           <WhereItRuns
             work={code ? "code" : webAvail && (web || research) ? "web" : mode === "general" ? "general" : "ask"}

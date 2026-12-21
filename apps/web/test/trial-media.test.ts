@@ -72,8 +72,7 @@ describe("labels", () => {
   it("labels every trial result and the tab with the model that made it", () => {
     mode("saas", { OPENROUTER_API_KEY: "k", KIE_API_KEY: "kk" });
     const t = trialInfo();
-    expect(t.warning).toBe("Trial only: don't use real client data here.");
-    expect(t.image.label).toMatch(/^Trial preview: made by Z-Image Turbo \(open weights, Apache-2\.0\) via kie\.ai/);
+    expect(t.image.label).toMatch(/^Made by Z-Image Turbo \(open weights, Apache-2\.0\) via kie\.ai/);
     expect(t.image.label).toMatch(/14 days.*2 months.*training/);
     expect(t.speech.label).toMatch(/through OpenRouter.*same open model \(Kokoro 82M\)/);
     expect(t.video.label).toMatch(/LTX 2\.5 Fast \(open weights, Lightricks' LTX-2\.x community licence/);

@@ -135,7 +135,7 @@ export function AboutTrialPictures(p: { labels: (string | null | undefined)[]; w
   if (!labels.length && !p.warning) return null;
   return (
     <details className="about-trial">
-      <summary>About trial pictures</summary>
+      <summary>About these pictures</summary>
       {p.warning && <p className="note am">{p.warning}</p>}
       {labels.map((l) => (
         <p key={l} className="note">

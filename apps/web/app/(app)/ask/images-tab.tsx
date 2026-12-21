@@ -96,7 +96,7 @@ function TrialImages({ d }: { d: any }) {
   const left = Math.max(0, max - (kind === "video" ? used.videos : used.images));
   return (
     <>
-      <AboutTrialPictures warning={t.warning} labels={[t.image.label, t.video.label, ...items.map((i) => i.label)]} />
+      <AboutTrialPictures labels={[t.image.label, t.video.label, ...items.map((i) => i.label)]} />
       <div className="steps" role="tablist" aria-label="Picture or clip">
         {(
           [

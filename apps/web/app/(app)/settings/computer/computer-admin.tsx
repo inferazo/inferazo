@@ -3,7 +3,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { api, fmtDate, usd } from "@/lib/client";
 import { FormCard, type FormCardData } from "@/lib/form-card";
-import { TrialDataWarning, useMode, WhereItRuns } from "@/lib/mode-context";
+import { useMode, WhereItRuns } from "@/lib/mode-context";
 import { computerLoginsPrivacy, passwordManagersPrivacy } from "@/lib/privacy";
 import { SkillsList } from "../../ask/teach/skills-list";
 import { OnYourServer } from "../../on-your-server";
@@ -245,7 +245,6 @@ export function ComputerAdmin() {
   return (
     <div className="computers">
       <WhereItRuns work="computers" />
-      <TrialDataWarning />
 
       {d.desktops && <DesktopsAtOnce {...d.desktops} />}
 

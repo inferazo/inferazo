@@ -18,7 +18,7 @@ import {
 } from "@inferazo/media";
 import { type Reservation, SpendCapReachedError } from "@inferazo/models";
 import { and, count, eq, gte, ne } from "drizzle-orm";
-import { kieTrialLabel, TRIAL_DATA_WARNING, trialPreviewLabel, type Work } from "../privacy";
+import { kieTrialLabel, trialPreviewLabel, type Work } from "../privacy";
 import type { TenantContext } from "./context";
 import { type Feature, getFeature, runsHere } from "./features";
 import { HttpError } from "./http";
@@ -191,7 +191,6 @@ export function trialInfo() {
     return { id: m.id, name: m.name, open: m.open, licence: m.licence, zdr: m.zdr, label: trialLabel(k, m) };
   };
   return {
-    warning: TRIAL_DATA_WARNING,
     limits: l,
     image: { ...view("image"), estimateUsd: trialModel("image").estimateUsd(1) },
     video: { ...view("video"), estimateUsd: trialModel("video").estimateUsd(l.videoSeconds) },

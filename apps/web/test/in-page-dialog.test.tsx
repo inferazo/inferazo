@@ -13,7 +13,6 @@ vi.mock("@/lib/client", async (orig) => ({
 vi.mock("@/lib/mode-context", () => ({
   useMode: () => ({ mode: "saas" }),
   WhereItRuns: () => null,
-  TrialDataWarning: () => null,
 }));
 vi.mock("next/link", () => ({ default: (p: any) => <a href={p.href}>{p.children}</a> }));
 

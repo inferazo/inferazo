@@ -45,7 +45,7 @@ describe("the Apps catalog", () => {
   });
 
   it("labels where data goes", () => {
-    expect(appDataLabel("saas", "Xero", true)).toMatch(/^Trial: .*Xero's own servers.*real client data/);
+    expect(appDataLabel("saas", "Xero", true)).toMatch(/^What bots read or send with Xero .*Xero's own servers/);
     expect(appDataLabel("onprem", "Xero", true)).toMatch(/directly with your office's own keys/);
     expect(appDataLabel("onprem", "Folder", false)).toBe("Stays on your network.");
   });
