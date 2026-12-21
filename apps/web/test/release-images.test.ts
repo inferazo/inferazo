@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 
@@ -10,7 +10,10 @@ const read = (p: string) => readFileSync(path.join(root, p), "utf8");
 const saas = read("infra/docker-compose.saas.yml");
 const onprem = read("infra/docker-compose.onprem.yml");
 const buildFile = read("infra/docker-compose.build.yml");
-const buildPush = read("infra/scripts/build-push.sh");
+// The hosted service's build script is not in the public repository (scripts/export-public.sh).
+const buildPush = existsSync(path.join(root, "infra/scripts/build-push.sh"))
+  ? read("infra/scripts/build-push.sh")
+  : null;
 const IMAGE = /ghcr\.io\/(?:mwitiderrick|inferazo)\/inferazo-stack-([a-z-]+):\$\{INFERAZO_TAG:-latest\}/g;
 // The hosted service pulls its own private images; self-hosters pull the public ones that
 // .github/workflows/images.yml publishes from github.com/inferazo/inferazo.
@@ -42,8 +45,10 @@ describe("release images", () => {
     expect([...ghcrServices(onprem)].sort()).toEqual(all);
     const overridden = [...buildFile.matchAll(/^ {2}([a-z-]+):\n {4}build:/gm)].map((m) => m[1]).sort();
     expect(overridden).toEqual(all);
-    const scripted = [...buildPush.matchAll(/^ {2}"([a-z-]+)\|/gm)].map((m) => m[1]).sort();
-    expect(scripted).toEqual(all);
+    if (buildPush) {
+      const scripted = [...buildPush.matchAll(/^ {2}"([a-z-]+)\|/gm)].map((m) => m[1]).sort();
+      expect(scripted).toEqual(all);
+    }
     const published = [...workflow.matchAll(/^ {10}- "([a-z-]+)\|/gm)].map((m) => m[1]).sort();
     expect(published).toEqual(all);
   });
