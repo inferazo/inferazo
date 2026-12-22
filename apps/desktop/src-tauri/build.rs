@@ -23,6 +23,7 @@ fn main() {
             "desktop_pair",
             "desktop_status",
             "open_desktop_settings",
+            "open_in_browser",
         ])),
     )
     .expect("tauri build");

@@ -47,8 +47,7 @@ export default function Meetings() {
       <>
         <h1>Meeting notes</h1>
         <p className="note">
-          Runs on your own server: the meeting bot runs a browser on the server, so it is not part of the shared hosted
-          trial.
+          Runs on your own server: the meeting bot runs a browser on the server, so it is not part of app.inferazo.com.
         </p>
       </>
     );

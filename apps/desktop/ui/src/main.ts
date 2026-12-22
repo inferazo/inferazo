@@ -140,7 +140,7 @@ function choose() {
         status(msg, "Connecting…");
         try {
           await invoke("add_server", {
-            name: kind === "cloud" ? "Inferazo Cloud" : "",
+            name: kind === "cloud" ? "app.inferazo.com" : "",
             url: kind === "cloud" ? state!.cloud_url : url.value,
             kind,
             headers: kind === "cloud" ? "" : headers.value,
@@ -282,11 +282,7 @@ async function local() {
           "Run desktops on this computer",
           "Each bot's desktop is a container here (about 1.5 GB of memory each while it works).",
         ],
-        [
-          "cloud",
-          "Use Inferazo Cloud desktops",
-          "Rent the bots' desktops from Inferazo Cloud; nothing heavy runs here.",
-        ],
+        ["cloud", "Use hosted desktops", "Rent the bots' desktops from app.inferazo.com; nothing heavy runs here."],
       ] as const
     ).map(([v, t, s]) =>
       h(
@@ -544,6 +540,13 @@ async function show(view?: string) {
   if (r.view === "settings") settings();
   else if (r.view === "link") link(r.code);
   else if (r.view === "local") void local();
+  else if (r.view === "opening")
+    shell(
+      `Opening ${r.code || "your server"}…`,
+      "Its window appears as soon as the first page has loaded. A busy server can take a minute.",
+      h("p", { class: "status", role: "status", "aria-live": "polite" }, "Loading…"),
+      h("div", { class: "row" }, h("a", { class: "btn g", href: "#choose" }, "Choose another server")),
+    );
   else choose();
 }
 

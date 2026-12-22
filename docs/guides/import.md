@@ -63,7 +63,7 @@ Everything in an export is treated as untrusted text:
 
 | What                      | Limit                                                  |
 | ------------------------- | ------------------------------------------------------ |
-| Upload                    | 100 MB (Inferazo Cloud accepts up to 50 MB: see below) |
+| Upload                    | 100 MB (app.inferazo.com accepts up to 50 MB: see below) |
 | Conversations read        | 2,000 per export; up to 500 imported at a time         |
 | Messages per conversation | 1,000 (longer ones are cut, and the preview says so)   |
 | Characters per message    | 20,000                                                 |

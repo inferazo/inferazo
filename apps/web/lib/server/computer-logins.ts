@@ -75,7 +75,7 @@ export async function assertLoginsHere(tenantId: string) {
   if (!e.limits?.vault)
     throw new HttpError(
       403,
-      "Saved logins are part of the paid plans and your own server, not the free trial. Upgrade at Settings → Plan & billing.",
+      "Saved logins come with the Personal, Pro and Team plans and with your own server. Upgrade at Settings → Plan & billing.",
       "logins_onprem_only",
     );
   assertFeature(e, "savedLogins", "Saved logins");

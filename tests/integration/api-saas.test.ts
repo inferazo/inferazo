@@ -118,6 +118,11 @@ describe("RAG smoke test with citations", () => {
       "qwen/qwen4-35b-a3b",
       "google/gemma-4-26b-a4b-it",
       "mistralai/mistral-5-nano",
+      "deepseek/deepseek-v4.1-flash-1214",
+      "google/gemma-4-31b-it",
+      "mistralai/mistral-5-flash",
+      "moonshotai/kimi-k3.1-pro",
+      "moonshotai/kimi-k3",
     ]);
     expect(pick.current).toBe("builtin::qwen/qwen4-35b-a3b");
     await fetch(`${fake}/__reset`);

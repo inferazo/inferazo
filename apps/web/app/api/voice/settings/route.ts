@@ -17,7 +17,7 @@ export const PUT = handle(async (req) => {
   if (loadConfig().mode === "saas") {
     throw new HttpError(
       400,
-      "Inferazo Cloud uses its own speech service; workspaces don't set addresses",
+      "app.inferazo.com uses its own speech service; workspaces don't set addresses",
       "saas_fixed",
     );
   }

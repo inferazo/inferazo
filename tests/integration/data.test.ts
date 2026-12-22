@@ -103,10 +103,10 @@ describe("Data on an office server: Postgres and MariaDB", () => {
       password: "reader-pass-9",
     };
     const bad = await admin.post("/api/data/sources", { ...conn, password: "wrong" });
-    expect(bad.status).toBe(502);
+    expect(bad.status).toBe(424);
     expect((await bad.json()).error).toMatch(/did not accept that user name and password/);
     const closed = await admin.post("/api/data/sources", { ...conn, port: 1 });
-    expect(closed.status).toBe(502);
+    expect(closed.status).toBe(424);
     expect((await admin.post("/api/data/sources", { ...conn, kind: "oracle" })).status).toBe(400);
 
     const r = await admin.json("POST", "/api/data/sources", { ...conn, workspace: true }, 201);
@@ -268,7 +268,7 @@ describe("Data on an office server: Postgres and MariaDB", () => {
       user: "reader",
       password: "reader-pass-9",
     };
-    expect((await admin.post("/api/data/sources", { ...conn, password: "nope" })).status).toBe(502);
+    expect((await admin.post("/api/data/sources", { ...conn, password: "nope" })).status).toBe(424);
     const r = await admin.json("POST", "/api/data/sources", conn, 201);
     mySource = r.source.id;
     expect(r.source.tables.map((t: any) => t.name).sort()).toEqual(["audit_notes", "orders"]);

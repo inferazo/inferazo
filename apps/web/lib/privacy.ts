@@ -36,10 +36,15 @@ export function modelLabel(modelId?: string | null): string {
   const name = modelId.split("/").pop() ?? modelId;
   const known: [RegExp, string][] = [
     [/^qwen(\d+(?:\.\d+)?)/i, "Qwen$1"],
+    [/^gemma-?(\d+)-31b/i, "Gemma $1 31B"],
     [/^gemma-?(\d+)/i, "Gemma $1"],
     [/^llama-?(\d+(?:\.\d+)?)/i, "Llama $1"],
     [/^mistral-(\d+)-nano/i, "Mistral $1 Nano"],
+    [/^mistral-(\d+)-flash/i, "Mistral $1 Flash"],
+    [/^kimi-k([\d.]+)-pro/i, "Kimi K$1 Pro"],
+    [/^kimi-k([\d.]+)/i, "Kimi K$1"],
     [/^mistral/i, "Mistral"],
+    [/^deepseek-v([\d.]+)-flash/i, "DeepSeek V$1 Flash"],
     [/^deepseek/i, "DeepSeek"],
     [/^gpt-audio-mini/i, "GPT Audio Mini"],
     [/^gpt-audio/i, "GPT Audio"],
@@ -142,7 +147,7 @@ export function whereItRuns(mode: Mode, work: Work, o: WhereOpts = {}): string {
 export function computerLoginsPrivacy(mode: Mode): string {
   if (mode === "onprem")
     return "Saved sign-ins and passwords stay on your office's server, encrypted with a key that is never stored beside them. The bot types a saved password itself: the model never sees it, and it is kept out of the step log, the activity log and the recording.";
-  return "Signing in to sites is available on your own server. Inferazo Cloud never keeps sign-ins or passwords: its computers start every task with an empty browser and keep only files.";
+  return "Signing in to sites is available on your own server. app.inferazo.com never keeps sign-ins or passwords: its computers start every task with an empty browser and keep only files.";
 }
 
 /**
@@ -159,7 +164,7 @@ export function dataPrivacy(mode: Mode, o: WhereOpts = {}): string {
         ? `The query is written by a model at ${ZDR_PHRASE}, as your admin allowed for Ask.`
         : "The model runs on your office's server."
     } Database passwords are encrypted on your server and never shown again.`;
-  return `${rows} ${guard} On Inferazo Cloud the query is written by an open model at ${ZDR_PHRASE}. Inferazo Cloud takes uploaded files and databases on the public internet, over an encrypted connection; database passwords are stored encrypted.`;
+  return `${rows} ${guard} On app.inferazo.com the query is written by an open model at ${ZDR_PHRASE}. It takes uploaded files and databases on the public internet, over an encrypted connection; database passwords are stored encrypted.`;
 }
 
 /** Bitwarden / 1Password as password sources (on-prem only). */
@@ -173,8 +178,12 @@ export function passwordManagersPrivacy(): string {
 export function vaultPrivacy(mode: Mode): string {
   if (mode === "onprem")
     return "Vault items stay on your office's server, encrypted with a key that is never stored beside them. A bot names an item and the server fills the value in when a tool runs, or signs in with a login on the bot's computer: the model never sees it, and it is kept out of the step log and the activity log. Payment cards are used only in a step a person approves. Imported files are read on this server and are not kept or sent anywhere.";
-  return "The vault (logins, payment cards, contact info, API keys and secrets) runs on your own server, not on Inferazo Cloud: the trial does not keep logins, cards, API keys, secrets, vault contact cards or backup codes, and its bots' computers do not sign in to sites. Your contact list (Contacts) is kept in the trial as usual.";
+  return "Vault items are kept on app.inferazo.com, encrypted with your workspace's own key. A bot names an item and the server fills the value in when a tool runs, or signs in with a login on the bot's computer: the model never sees it, and it is kept out of the step log and the activity log. Payment cards are used only in a step a person approves.";
 }
+
+/** The vault on Inferazo Cloud's free trial, which does not include it. */
+export const VAULT_TRIAL_PRIVACY =
+  "The vault (logins, payment cards, contact info, API keys and secrets) comes with the Personal, Pro and Team plans and with your own server. This plan does not keep logins, cards, API keys, secrets, vault contact cards or backup codes, and its bots' computers do not sign in to sites. Your contact list (Contacts) is kept as usual. Choose a plan at Settings → Plan & billing.";
 
 /** The trial's media label. `providerModel` is the OpenRouter model id that made (or will make) the result. */
 /**
@@ -237,7 +246,7 @@ export function codeWorkspaceNotice(mode: Mode, o: WhereOpts = {}): { warning: s
     };
   }
   return {
-    warning: `On Inferazo Cloud, code you connect is processed by ${m} through OpenRouter's zero-data-retention providers and stored in your workspace until you delete it.`,
+    warning: `On app.inferazo.com, code you connect is processed by ${m} through OpenRouter's zero-data-retention providers and stored in your workspace until you delete it.`,
     where: `The agent runs in a locked sandbox on our server; its requests go to an open model (${m}) through ${ZDR_PHRASE}. Your code stays in your workspace until you delete the project.`,
   };
 }
@@ -270,8 +279,8 @@ export function createPrivacy(mode: Mode, o: WhereOpts & { narration?: boolean; 
 export function appDataLabel(mode: Mode, app: string, external: boolean): string {
   if (mode === "saas")
     return external
-      ? `What bots read or send with ${app} passes through Inferazo Cloud and ${app}'s own servers.`
-      : `What bots read with ${app} passes through Inferazo Cloud.`;
+      ? `What bots read or send with ${app} passes through app.inferazo.com and ${app}'s own servers.`
+      : `What bots read with ${app} passes through app.inferazo.com.`;
   return external
     ? `Your server talks to ${app} directly with your office's own keys; nothing goes through Inferazo.`
     : "Stays on your network.";

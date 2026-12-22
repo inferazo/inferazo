@@ -113,7 +113,7 @@ export const PATCH = handle(async (req) => {
   if (b.model !== undefined) {
     if (typeof b.model !== "string") throw new HttpError(400, "model must be a string");
     if (mode === "saas") {
-      if (!saasModels().includes(b.model)) throw new HttpError(400, "That model is not offered in the trial");
+      if (!saasModels().includes(b.model)) throw new HttpError(400, "That model is not offered on app.inferazo.com");
       await withTenant(db(), ctx.tenantId, (tx) =>
         tx
           .update(tenantSettings)

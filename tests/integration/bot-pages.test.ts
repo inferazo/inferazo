@@ -198,7 +198,7 @@ describe("a bot's page: direct conversations", () => {
     const r = await sam.json("POST", `/api/bots/${botId}/share`, { messageId: answer.id, room: "general" }, 201);
     expect(r.room).toBe("general");
     const general = (await kim.json("GET", "/api/bots/rooms/general/messages")).messages;
-    expect(general.at(-1)).toMatchObject({ authorType: "user", authorName: "sam@pages-a.example" });
+    expect(general.at(-1)).toMatchObject({ authorType: "user", authorName: "sam" }); // personName: the email's local part when no name is set
     expect(general.at(-1).body).toContain("Shared from my conversation with Rates Bot");
     expect(general.at(-1).body).toContain("> Our day rate is 120");
     // A share can't go into another conversation.

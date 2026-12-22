@@ -72,7 +72,7 @@ export function CloudDesktops() {
   const choose = (useCloud: boolean) =>
     run(
       () => api("/api/computers/cloud", { method: "PATCH", json: { useCloud } }),
-      useCloud ? "Bots now use Inferazo Cloud desktops" : "Bots now use this server's desktops",
+      useCloud ? "Bots now use hosted desktops" : "Bots now use this server's desktops",
     );
 
   return (
@@ -97,7 +97,7 @@ export function CloudDesktops() {
           disabled={busy}
           onChange={() => (linked ? choose(true) : setSetup(true))}
         />{" "}
-        <b>Inferazo Cloud desktops</b>: rent desktops on our cloud, so this server needs no Docker desktops.
+        <b>Hosted desktops</b>: rent desktops from app.inferazo.com, so this server needs no Docker desktops.
       </label>
       <div className="note warn" style={{ marginTop: 10 }}>
         <b>What passes through our cloud:</b> the pages your bots open and their screens (screenshots, the live view,
@@ -139,7 +139,7 @@ export function CloudDesktops() {
               </a>
             </p>
           ) : (
-            <p className="err">{linked.error ?? "Inferazo Cloud did not answer."}</p>
+            <p className="err">{linked.error ?? "app.inferazo.com did not answer."}</p>
           )}
           <button
             type="button"
@@ -148,7 +148,7 @@ export function CloudDesktops() {
             onClick={async () => {
               if (
                 await askConfirm({
-                  title: "Unlink from Inferazo Cloud?",
+                  title: "Unlink from app.inferazo.com?",
                   message:
                     "Bots go back to this server's desktops. The cloud desktops' files and sign-ins are deleted there.",
                   confirmLabel: "Unlink",
@@ -168,12 +168,12 @@ export function CloudDesktops() {
             e.preventDefault();
             run(
               () => api("/api/computers/cloud", { method: "POST", json: { code, cloudUrl: url || undefined } }),
-              "Linked to Inferazo Cloud",
+              "Linked to app.inferazo.com",
             );
           }}
         >
           <p className="note">
-            1. Sign in to Inferazo Cloud (
+            1. Sign in to app.inferazo.com (
             <a href={`${s.defaultCloudUrl}/cloud/start`} target="_blank" rel="noreferrer">
               sign up or sign in
             </a>
@@ -198,7 +198,7 @@ export function CloudDesktops() {
       ) : (
         <p style={{ marginTop: 12 }}>
           <button type="button" className="btn g" onClick={() => setSetup(true)}>
-            Set up Inferazo Cloud desktops
+            Set up hosted desktops
           </button>
         </p>
       )}

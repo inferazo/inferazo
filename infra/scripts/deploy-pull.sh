@@ -6,7 +6,7 @@
 #   bash infra/scripts/deploy-pull.sh <tag>        # deploy ghcr.io/mwitiderrick/inferazo-stack-*:<tag> (git short sha)
 #   bash infra/scripts/deploy-pull.sh --rollback   # one line back to the images that ran before the last deploy
 #
-# Steps: pg_dump into backups/<timestamp>/pg.dump; tag the images running now as :rollback; pull <tag>; up -d;
+# Steps: pg_dump into backups/<timestamp>/pg.dump and /data (files, key store) into data.tgz; tag the images running now as :rollback; pull <tag>; up -d;
 # health checks (web /api/health, parser/embedder/stt healthy, worker and proxy running, the web image's GIT_SHA,
 # only docker-proxy mounts the Docker socket). A failed check exits 1 and prints the rollback line.
 # Migrations run forward on web start; a rollback does not undo them. If one damaged data, restore the dump the
@@ -52,6 +52,18 @@ mkdir -p "$backup"
 "${COMPOSE[@]}" exec -T postgres pg_dump -U inferazo -Fc inferazo >"$backup/pg.dump"
 [ -s "$backup/pg.dump" ] || { echo "pg_dump produced nothing; not deploying" >&2; exit 1; }
 echo "backup: $backup/pg.dump ($(du -h "$backup/pg.dump" | cut -f1))"
+# Files and the content key store too: once content is encrypted, a database dump without the key store can't be
+# read, and the files are encrypted with the same keys. The web container mounts both (/data/files, /data/keys);
+# keys is absent before the first encrypted release, so tar whatever is there.
+if [ -n "$("${COMPOSE[@]}" ps -q web 2>/dev/null)" ]; then
+  "${COMPOSE[@]}" exec -T web sh -c 'cd /data && tar -czf - $(ls -d files keys 2>/dev/null)' >"$backup/data.tgz" ||
+    { echo "backing up /data (files, keys) failed; not deploying" >&2; exit 1; }
+  echo "backup: $backup/data.tgz ($(du -h "$backup/data.tgz" | cut -f1); files and key store)"
+fi
+if ! grep -q 'keys:/data/keys' "$FILE"; then
+  echo "$FILE does not mount the key store (keys:/data/keys); sync infra/ from this release first" >&2
+  exit 1
+fi
 
 # 2. Keep what runs now as :rollback (also covers the first move from the old locally built inferazo/* images).
 #    Skipped when re-running the tag already deployed, so a retry does not overwrite the good rollback images.

@@ -2,7 +2,7 @@
 
 For owners, admins and anyone who has to answer "where does our data go?".
 
-Inferazo runs in one of two modes. The answer is different in each, so read the section that matches yours. The sidebar footer says which one you are in: **This server** or **Hosted trial**.
+Inferazo runs in one of two modes. The answer is different in each, so read the section that matches yours. The sidebar footer says which one you are in: **This server** or **app.inferazo.com**.
 
 This page describes what the software does. It is not a certification, and it makes no legal or compliance claim. See [What stays your job](#what-stays-your-job).
 
@@ -31,7 +31,7 @@ Outbound connections exist only for features you turn on:
 
 The full list of hosts, feature by feature, is in [Restricted networks](../self-hosting/restricted-network.md).
 
-## On Inferazo Cloud
+## On app.inferazo.com
 
 | Work                                                                      | Where it runs                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
 | ------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -41,10 +41,10 @@ The full list of hosts, feature by feature, is in [Restricted networks](../self-
 | Bot tools                                                                 | On our server                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
 | Web search                                                                | Our own search service (SearXNG) asks public search engines without your name, account or cookies. The pages are read on our server. If an admin of your workspace connected a hosted search service with their own API key, the search query goes to that company first. Documents are never sent                                                                                                                                                                                |
 | Agent computers                                                           | The desktop runs on our server and opens only our demo sites and a few public pages. Each screenshot goes to the model, which picks the next step                                                                                                                                                                                                                                                                                                                                 |
-| Speech, images and video                                                  | A hosted model through OpenRouter or another third-party API. Each result carries a "Trial preview" label naming the model and the provider, and saying when that provider does not offer zero data retention                                                                                                                                                                                                                                                                     |
+| Speech, images and video                                                  | A hosted model through OpenRouter or another third-party API. Each result carries a label naming the model and the provider, and saying when that provider does not offer zero data retention                                                                                                                                                                                                                                                                     |
 | Create (carousels and videos)                                             | When the operator has switched it on: the draft is written by an open model through OpenRouter's zero-data-retention providers and rendered on our server in a sealed container with no network. Narration is spoken by Kokoro 82M through the same providers. Pictures it makes are made by Z-Image Turbo via kie.ai, a third-party API that keeps the files for 14 days and its logs for 2 months. Captions come from our own speech to text. See [Create](../guides/create.md) |
 
-The trial never keeps sign-ins or passwords for sites: its computers clear cookies and are wiped after every task.
+app.inferazo.com never keeps sign-ins or passwords for sites: its computers clear cookies and are wiped after every task.
 
 Each workspace's documents, chats and logs are kept apart from every other workspace's. The database enforces this on every row, not only the app.
 

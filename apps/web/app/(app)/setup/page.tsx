@@ -185,7 +185,7 @@ export default function Setup() {
         (saas ? (
           <div className="card">
             <p>
-              Inferazo Cloud: there is no hardware to check. Answers come from open models through OpenRouter's
+              On app.inferazo.com there is no hardware to check. Answers come from open models through OpenRouter's
               zero-data-retention providers, which agree not to store or train on what you send.
             </p>
             <p className="note">On your own server this step finds the GPU, memory and disk, and checks the drivers.</p>

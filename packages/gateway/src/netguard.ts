@@ -41,6 +41,6 @@ export async function assertAllowedHost(
   if (mode !== "saas" || env.GATEWAY_ALLOW_PRIVATE_HOSTS === "1") return;
   const addrs = isIP(host) ? [{ address: host }] : await lookup(host, { all: true });
   if (addrs.length === 0 || addrs.some((a) => isPrivateAddress(a.address))) {
-    throw new Error(`${host} is a private or local address, which Inferazo Cloud does not connect to`);
+    throw new Error(`${host} is a private or local address, which app.inferazo.com does not connect to`);
   }
 }

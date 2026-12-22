@@ -507,7 +507,7 @@ export async function trialReminderTick(now = new Date()): Promise<number> {
         tenantId,
         subject: `Your Inferazo trial ends ${days}`,
         text: [
-          `Your Inferazo Cloud trial ends ${days} (${due.ends.toUTCString()}).`,
+          `Your Inferazo trial ends ${days} (${due.ends.toUTCString()}).`,
           "",
           "After that your workspace is read-only: you can still open and export everything, but bots stop.",
           `Choose a plan to keep your bots working: ${appUrl()}/settings/billing`,

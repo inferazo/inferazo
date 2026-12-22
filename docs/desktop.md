@@ -21,7 +21,7 @@ First run: **Welcome to Inferazo — Choose where Inferazo runs** (copied from R
 
 | Choice          | What happens                                                                                                                                                                                                                                                                                                                                                                                                                           |
 | --------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Inferazo Cloud  | `https://app.inferazo.com`; the first time it opens `/cloud/start` (sign up or sign in, workspace, plan). Nothing to install.                                                                                                                                                                                                                                                                                                          |
+| app.inferazo.com | `https://app.inferazo.com`; the first time it opens `/cloud/start` (sign up or sign in, workspace, plan). Nothing to install.                                                                                                                                                                                                                                                                                                          |
 | This computer   | v1 finds an Inferazo install (a folder with `infra/docker-compose.onprem.yml`, looked for in `~/inferazo`, `~/inferazo-stack`, `~/Documents/...`, or typed) and starts it with Docker, showing **Starting Inferazo… → Waiting for Inferazo to answer… → Inferazo is ready.** and a **>\_ Technical details** log. It also asks where the bots' desktops run (below). Without Docker it says so and links Docker and the install guide. |
 | Existing server | **Server address** (`https://inferazo.example.com`; plain http only for localhost), optional **Headers** (`Name: value` per line, e.g. Cloudflare Access service-token headers), **Check connection** (reads `GET /api/health`, which now answers `{ok, service: "inferazo", version, mode}`), **Continue**.                                                                                                                           |
 
@@ -206,13 +206,13 @@ once, and the first start pulls about 1.8 GB for the desk image. Docker Desktop'
 for larger companies (more than 250 people or USD 10 million revenue); OrbStack or Colima are alternatives to test.
 
 **Where the bots' desktops run** (asked when starting a local install): **Run desktops on this computer** (the
-default; recorded as `DESKTOPS_PROVIDER=local` in `infra/.env.onprem`) or **Use Inferazo Cloud desktops**
+default; recorded as `DESKTOPS_PROVIDER=local` in `infra/.env.onprem`) or **Use hosted desktops**
 (`DESKTOPS_PROVIDER=cloud`). The cloud side is built (docs/cloud-desktops.md): with `DESKTOPS_PROVIDER=cloud` the
-server's Settings → Bot's computer → Desktops opens the Inferazo Cloud set-up by itself, and linking takes a pair code
+server's Settings → Bot's computer → Desktops opens the app.inferazo.com set-up by itself, and linking takes a pair code
 from the cloud account.
 
-**Inferazo Cloud sign-up:** the stable entry is `https://app.inferazo.com/cloud/start` (sign up or sign in, create
-the workspace, then the plan page). The "Inferazo Cloud" choice opens it when the server is added; later starts open the root.
+**app.inferazo.com sign-up:** the stable entry is `https://app.inferazo.com/cloud/start` (sign up or sign in, create
+the workspace, then the plan page). The "app.inferazo.com" choice opens it when the server is added; later starts open the root.
 
 ## Mobile
 

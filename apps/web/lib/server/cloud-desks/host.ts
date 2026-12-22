@@ -64,7 +64,7 @@ export const cloudDesksOn = () => loadConfig().mode === "saas" && process.env.CL
 function assertOn() {
   if (loadConfig().mode !== "saas") throw new HttpError(404, "Not found");
   if (process.env.CLOUD_DESKS === "0")
-    throw new HttpError(503, "Cloud desktops are switched off on Inferazo Cloud right now", "cloud_desks_off");
+    throw new HttpError(503, "Hosted desktops are switched off on app.inferazo.com right now", "cloud_desks_off");
 }
 
 async function log(tenantId: string, action: string, targetId: string, detail: Record<string, unknown>, by?: string) {
@@ -157,7 +157,7 @@ export async function pair(body: { code?: unknown; name?: unknown }) {
       .insert(cloudDeskLinks)
       .values({ id: linkId, tenantId, name, tokenHash: sha256(token), createdBy: used[0].by });
     const [org] = await tx.select({ name: organization.name }).from(organization).where(eq(organization.id, tenantId));
-    return { accountName: org?.name ?? "Inferazo Cloud" };
+    return { accountName: org?.name ?? "app.inferazo.com" };
   });
   if (!out) throw new HttpError(400, "That pair code is not valid or has expired", "bad_code");
   await log(tenantId, "cloud_desk.link", linkId, { name });
@@ -174,7 +174,7 @@ export async function authLink(req: Request): Promise<Link> {
       sql`select tenant_id, id, name from cloud_desk_link_by_token(${sha256(m[1])})`,
     )
   ).rows[0];
-  if (!row) throw new HttpError(401, "This server is no longer linked to Inferazo Cloud", "not_linked");
+  if (!row) throw new HttpError(401, "This server is no longer linked to app.inferazo.com", "not_linked");
   const link = { tenantId: row.tenant_id, linkId: row.id, name: row.name };
   const off = await withTenant(db(), link.tenantId, async (tx) => {
     const [s] = await tx

@@ -34,7 +34,7 @@ import {
 import { and, asc, desc, eq } from "drizzle-orm";
 import { type ChatResult, meteredChat, PgSpendMeterFactory } from "./ask-deps";
 import { forgetDocumentInChats } from "./chats";
-import { ADMIN_ROLES, type TenantContext } from "./context";
+import { ADMIN_ROLES, personName, type TenantContext } from "./context";
 import { HttpError } from "./http";
 import { resolveModel } from "./models";
 import { db, embedder, files, vectorStore } from "./services";
@@ -59,7 +59,7 @@ const MAX_PROMPT = 4000;
 
 type Doc = typeof docs.$inferSelect;
 const isAdmin = (ctx: TenantContext) => (ADMIN_ROLES as readonly string[]).includes(ctx.role);
-const label = (ctx: TenantContext) => ctx.email;
+const label = (ctx: TenantContext) => personName(ctx);
 
 export const canRead = (ctx: TenantContext, d: Doc) =>
   d.visibility === "workspace" || d.createdBy === ctx.userId || isAdmin(ctx);

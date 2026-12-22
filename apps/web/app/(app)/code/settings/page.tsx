@@ -71,7 +71,7 @@ export default function CodeSettings() {
       {!s.runsHere && (
         <OnYourServer
           what="Connect your repositories here; tasks run in sandboxes on your own server."
-          why="Inferazo Cloud does not run coding sandboxes, so tasks can't start here."
+          why="app.inferazo.com does not run coding sandboxes, so tasks can't start here."
         />
       )}
       {err && <p className="err">{err}</p>}
@@ -135,7 +135,7 @@ export default function CodeSettings() {
       >
         <h3>Connect a repository</h3>
         {!s.runsHere && (
-          <p className="note am">Runs on your own server: repositories can't be connected on Inferazo Cloud.</p>
+          <p className="note am">Runs on your own server: repositories can't be connected on app.inferazo.com.</p>
         )}
         <fieldset disabled={!s.runsHere} style={{ border: 0, padding: 0, margin: 0 }}>
           <div className="opts">
@@ -250,12 +250,12 @@ export default function CodeSettings() {
       </div>
       <p className="note">
         {s.mode === "saas"
-          ? `${whereItRuns("saas", "code", { model: s.model?.model })} Counted against the trial's $2 cap.`
+          ? `${whereItRuns("saas", "code", { model: s.model?.model })} Counted against your plan's AI allowance.`
           : "Picking an OpenRouter model allows OpenRouter for coding only; the code in the prompt then goes to OpenRouter and the model's provider."}
       </p>
 
       <h2>Sandbox internet</h2>
-      {!s.runsHere && <p className="note am">Runs on your own server: Inferazo Cloud has no coding sandboxes.</p>}
+      {!s.runsHere && <p className="note am">Runs on your own server: app.inferazo.com has no coding sandboxes.</p>}
       <div className={`opts${s.runsHere ? "" : " off-here"}`}>
         <button
           type="button"

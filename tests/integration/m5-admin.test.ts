@@ -120,7 +120,16 @@ describe("saas: tenant isolation and roles", () => {
   it("setup in the trial: no hardware, the trial's ZDR models", async () => {
     const s = await a.json("GET", "/api/setup");
     expect(s.hardware).toBeNull();
-    expect(s.models.map((m: any) => m.name)).toEqual(["Qwen4 35B-A3B (default)", "Gemma 4 26B-A4B", "Mistral 5 Nano"]);
+    expect(s.models.map((m: any) => m.name)).toEqual([
+      "Qwen4 35B-A3B (default)",
+      "Gemma 4 26B-A4B",
+      "Mistral 5 Nano",
+      "DeepSeek V4.1 Flash",
+      "Gemma 4 31B",
+      "Mistral 5 Flash",
+      "Kimi K3.1 Pro",
+      "Kimi K3",
+    ]);
     const other = s.models.find((m: any) => m.id !== s.current).id;
     await a.json("PATCH", "/api/setup", { model: other, step: 3 });
     expect((await a.json("GET", "/api/setup")).current).toBe(other);

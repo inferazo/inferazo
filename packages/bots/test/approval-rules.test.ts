@@ -46,7 +46,7 @@ describe("modes", () => {
     expect(effectiveMode("never", null, "saas")).toBe("ask");
     expect(effectiveMode("ask", "never", "saas")).toBe("ask");
     expect(effectiveMode("bogus", null, "onprem")).toBe("ask");
-    expect(modeRefusal("never", "saas")).toMatch(/not available in the trial/);
+    expect(modeRefusal("never", "saas")).toMatch(/not available on app\.inferazo\.com/);
     expect(modeRefusal("never", "onprem")).toBeNull();
     expect(modeRefusal("auto", "saas")).toBeNull();
     expect(modeRefusal("yolo", "onprem")).toMatch(/ask, auto or never/);

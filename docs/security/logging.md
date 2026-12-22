@@ -34,7 +34,7 @@ No log line is sent to Inferazo or any other outside service. If you want the au
 | Audio of a spoken question or dictation    | Not kept                                           |
 | A value typed into a bot's secure form     | Wiped within 10 minutes                            |
 | A code typed for a computer's sign-in page | Not kept                                           |
-| Hosted trial: site sign-ins on a computer  | Never kept; the computer is wiped after every task |
+| Hosted: site sign-ins on a computer        | Never kept; the computer is wiped after every task |
 
 Scribe recordings, computer recordings and chat history have their own retention. See [Scribe](../guides/scribe.md), [Computers](../guides/computers.md) and [Chat](../guides/chat.md).
 

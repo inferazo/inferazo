@@ -5,10 +5,10 @@ For workspace owners and admins bringing a new server into use.
 ## Setup wizard (Admin → Setup wizard, `/setup`)
 
 1. **Hardware:** reads the graphics cards, processor, memory and free disk and marks each pass, check or fail (see
-   [Requirements](../self-hosting/requirements.md#what-the-setup-wizard-checks)). Inferazo Cloud skips this.
+   [Requirements](../self-hosting/requirements.md#what-the-setup-wizard-checks)). app.inferazo.com skips this.
 2. **Model:** offers the model setups that fit the largest card and whether it runs vLLM, and recommends one for the
    number of people you expect at once (default 8). On your own server the choice is recorded and Ask is pointed at
-   this server's model; you still load the model file on your model server. In the trial you pick one of the two
+   this server's model; you still load the model file on your model server. On app.inferazo.com you pick one of the two
    hosted models.
 3. **Packs:** switch industry packs on or off.
 4. **Test:** starts an acceptance run.
@@ -27,7 +27,7 @@ One run uses the same model as Ask on bundled samples, so no office data is need
 | Backup and restore check (throwaway key, temporary folder)                       | ok                            |
 
 The run continues in the background; one at a time per workspace. **Download report** gives a self-contained HTML
-file. In the trial it counts against the spend cap.
+file. On app.inferazo.com it counts against the plan's AI allowance.
 
 Run it after installing, after changing the model or model server, and after big updates.
 

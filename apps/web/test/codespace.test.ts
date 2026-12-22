@@ -336,7 +336,7 @@ describe("code workspace: templates and privacy", () => {
   it("warns on Inferazo Cloud with the owner's words and not on an install", () => {
     const saas = codeWorkspaceNotice("saas", { model: "qwen/qwen4-35b-a3b" });
     expect(saas.warning).toBe(
-      "On Inferazo Cloud, code you connect is processed by Qwen4 through OpenRouter's zero-data-retention providers and stored in your workspace until you delete it.",
+      "On app.inferazo.com, code you connect is processed by Qwen4 through OpenRouter's zero-data-retention providers and stored in your workspace until you delete it.",
     );
     expect(codeWorkspaceNotice("onprem", { model: "local" }).warning).toBeNull();
   });

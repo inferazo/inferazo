@@ -20,7 +20,7 @@ export const PUT = handle(async (req) => {
     if (saas)
       throw new HttpError(
         400,
-        "Inferazo Cloud uses its own media service; workspaces don't set addresses",
+        "app.inferazo.com uses its own media service; workspaces don't set addresses",
         "saas_fixed",
       );
     areas[a] = parseService(a, b[a] ?? null);

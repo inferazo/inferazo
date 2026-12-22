@@ -17,7 +17,7 @@ import {
 import { loadConfig } from "@inferazo/core";
 import { botRuns, bots, type Tx, tasks, withTenant } from "@inferazo/db";
 import { and, asc, eq, inArray } from "drizzle-orm";
-import { ADMIN_ROLES, type TenantContext } from "./context";
+import { ADMIN_ROLES, personName, type TenantContext } from "./context";
 import { HttpError, notFound } from "./http";
 import { db } from "./services";
 import { assertTrialActive, getSettings } from "./tenants";
@@ -32,7 +32,7 @@ import { assertTrialActive, getSettings } from "./tenants";
  * is simply not found. Handing a card to a bot starts a run, so it needs an active trial like any other run, and the
  * person must be allowed to use that bot (bot sharing; createRun and the bot_run_access trigger check it).
  */
-const actor = (ctx: TenantContext): TaskActor => ({ kind: "person", id: ctx.userId, label: ctx.email });
+const actor = (ctx: TenantContext): TaskActor => ({ kind: "person", id: ctx.userId, label: personName(ctx) });
 
 /** Typed input errors become a 400 with the sentence; a switched-off bot too. */
 async function guarded<T>(fn: () => Promise<T>): Promise<T> {

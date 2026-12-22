@@ -55,6 +55,6 @@ A bot reaches contacts only when an admin ticks **Contacts** in the bot's "Can r
 
 Every change, delete and import is in the activity log with the fields that changed, never the notes.
 
-## Trial and own server
+## Hosted and own server
 
-Contacts work the same on Inferazo Cloud and on your own server.
+Contacts work the same on app.inferazo.com and on your own server.

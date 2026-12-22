@@ -238,7 +238,12 @@ describe("the bot details panel", () => {
   it("says Bot's computer Awake/Asleep (Grok Bot's words) with a Show screen button", async () => {
     mockFetch({
       "GET /api/bots/routines": () => ({ routines: [] }),
-      "GET /api/bots/b1/computer": () => ({ ...running, state: "off", session: null }),
+      "GET /api/bots/b1/computer": () => ({
+        ...running,
+        state: "off",
+        session: null,
+        computer: { id: "c1", name: "Ada", status: "stopped", doing: null },
+      }),
       "GET /api/bots/voices": () => ({ available: false, metered: false, voices: [], model: null, why: "Off" }),
     });
     let opened = 0;
@@ -259,6 +264,41 @@ describe("the bot details panel", () => {
     expect(el.textContent).not.toMatch(/Online|Offline/);
     await click([...el.querySelectorAll("button")].find((b) => b.textContent === "Show screen")!);
     expect(opened).toBe(1);
+    unmount();
+  });
+});
+
+describe("a bot with no computer yet", () => {
+  it("says so and an admin gives it one with a button (it was shown as Asleep and could never wake)", async () => {
+    const calls = mockFetch({
+      "GET /api/bots/routines": () => ({ routines: [] }),
+      "GET /api/bots/b1/computer": () => ({ ...running, state: "off", session: null, computer: null }),
+      "POST /api/bots/b1/computer": () => ({
+        ...running,
+        state: "off",
+        session: null,
+        computer: { id: "c1", name: "Ada", status: "stopped", doing: null },
+      }),
+      "GET /api/bots/voices": () => ({ available: false, metered: false, voices: [], model: null, why: "Off" }),
+    });
+    const { el, unmount } = await render(
+      <BotPanel
+        bot={{ id: "b1", name: "Ada", enabled: true, avatar: { color: "#000", glyph: "A" } }}
+        canEdit
+        voice={null}
+        onVoice={() => {}}
+        onOpenComputer={() => {}}
+        onClose={() => {}}
+        library={null}
+      />,
+    );
+    await flush();
+    expect(el.textContent).toContain("No computer yet");
+    expect(el.textContent).not.toContain("Asleep");
+    await click([...el.querySelectorAll("button")].find((b) => b.textContent === "Give it a computer")!);
+    await flush();
+    expect(calls.some((c) => c.method === "POST" && c.url === "/api/bots/b1/computer")).toBe(true);
+    expect(el.textContent).toContain("Asleep");
     unmount();
   });
 });
@@ -633,7 +673,7 @@ describe("round 3: account check before signing up, first-week check-ins", () =>
 
   it("where accounts cannot be kept (Inferazo Cloud), the card says so and offers nothing", async () => {
     const { el, unmount } = await signupCard({ available: false });
-    expect(el.textContent).toContain("Accounts are made on your own server, not in the trial");
+    expect(el.textContent).toContain("Accounts are made on your own server, not on app.inferazo.com");
     expect(el.querySelectorAll("button")).toHaveLength(0);
     unmount();
   });

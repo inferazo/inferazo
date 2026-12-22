@@ -27,7 +27,7 @@ export function assertOnprem(): void {
   if (loadConfig().mode === "saas") {
     throw new HttpError(
       403,
-      "Inferazo updates Inferazo Cloud; there is nothing to install here",
+      "Inferazo updates app.inferazo.com; there is nothing to install here",
       "managed_by_inferazo",
     );
   }

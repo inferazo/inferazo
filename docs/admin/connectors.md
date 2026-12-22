@@ -38,7 +38,7 @@ Where the data goes, as the card says it:
 - On your own server, for a company's service (Microsoft, Google, Slack, Xero and the like): your server talks to
   the app directly with your office's own keys; nothing goes through Inferazo. For an app on your network: it stays
   on your network.
-- On Inferazo Cloud: what bots read or send with the app passes through Inferazo Cloud and, for a company's
+- On app.inferazo.com: what bots read or send with the app passes through app.inferazo.com and, for a company's
   service, that company's own servers.
 
 ## Connected apps
@@ -104,7 +104,7 @@ They all work the same way:
 - **On and off.** **Switch off** stops every call without removing the keys.
 - **Keys** (tokens, app passwords, OAuth tokens) are sealed with the install key per workspace and connector, never
   shown again, and never sent anywhere but the app itself. Addresses an admin types (CalDAV, Nextcloud, Jira Data
-  Center) must be `https` on Inferazo Cloud and may be on the office network only on your own server; redirects
+  Center) must be `https` on app.inferazo.com and may be on the office network only on your own server; redirects
   from them are not followed.
 - **Tests**: every connector is tested against a stand-in of the app's API (`packages/gateway/test/`), so a change to
   one can be checked without a real account.
@@ -129,14 +129,14 @@ Apps page lists each with its licence and whether we tested it. Of these, Twenty
 To add one: press **Connect** on its card (or **Connect an app → Other apps**), pick the app, paste the key it asks for (the page says where the key
 comes from), **Save and start it**. It runs in a locked container started through the Docker socket proxy and starts
 with read-only tools for everyone; give bots more on the connector's page. The images are built with
-`scripts/build-mcp-images.sh`. Off on Inferazo Cloud.
+`scripts/build-mcp-images.sh`. Off on app.inferazo.com.
 
 ## Add your own MCP server
 
 **Apps → Add your own MCP server → Add MCP server** (`/connectors/new/mcp`):
 
 - **Remote:** a Streamable HTTP or SSE address, with no auth, a key in a header, or OAuth (discovery, dynamic client
-  registration, PKCE; callback `<APP_URL>/connectors/callback/mcp`). Redirects are not followed. On Inferazo Cloud
+  registration, PKCE; callback `<APP_URL>/connectors/callback/mcp`). Redirects are not followed. On app.inferazo.com
   only `https` addresses on public hosts are accepted, checked when saved and again at connect time.
 - **Local command (own server only):** a stdio server run in the `mcp-sandbox` image: user 65534, read-only root,
   temporary files only, no host folders, and no network unless you pick one the Docker socket proxy allows. Settings
@@ -157,7 +157,7 @@ workspace members. See [Chat apps](../guides/chat-apps.md).
 
 On your own server an admin can connect Bitwarden or Vaultwarden, or a 1Password Connect server, under **Settings → Vault →
 Logins → Connect a password manager**, then add a login whose password is fetched from one item. The login is read just in time for each
-sign-in and nothing is kept. Not available on Inferazo Cloud. See [Agent computers](../guides/computers.md).
+sign-in and nothing is kept. Not available on app.inferazo.com. See [Agent computers](../guides/computers.md).
 
 ## Removing
 

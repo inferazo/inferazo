@@ -2,7 +2,7 @@
 
 For an office that runs Inferazo on its own server (on-prem). People can use the app, and the phone web app with its
 approval notifications, away from the office. No port is opened in the office firewall, and Inferazo (the company) is
-never in the path: the office runs the tunnel itself. Inferazo Cloud does not have this page.
+never in the path: the office runs the tunnel itself. app.inferazo.com does not have this page.
 
 Admins manage it in **Settings → Remote access**.
 

@@ -27,7 +27,7 @@ left out until it is fixed.
 What you type into password, PIN, one-time code, card and secret fields is not recorded, and those fields are covered
 in the step pictures. The screen recording is kept like any session's.
 
-If the computer is busy with another task, stop that first. On Inferazo Cloud you can teach on the demo portal
+If the computer is busy with another task, stop that first. On app.inferazo.com you can teach on the demo portal
 only.
 
 ## What a playbook stores
@@ -51,10 +51,10 @@ No passwords are stored in a playbook. Sign-ins come from the bot's [saved sign-
 - **By site.** On every step the bot's computer looks up the playbook for the site it is on and follows it.
 - **Run.** In the skills list, **Run** asks for the inputs and starts a computer session at the start address.
   Approvals work as always.
-- **When the screen does not match,** the bot stops and asks. On your own server the session waits for a person; in
-  the trial it stops and says why.
+- **When the screen does not match,** the bot stops and asks. On your own server the session waits for a person; on
+  app.inferazo.com it stops and says why.
 - A read-only playbook never sends: a send is refused, and a second try ends the run.
-- On Inferazo Cloud, skills run on the demo portal only.
+- On app.inferazo.com, skills run on the demo portal only.
 
 ## The check
 

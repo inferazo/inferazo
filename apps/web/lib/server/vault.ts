@@ -53,7 +53,7 @@ export async function assertVaultHere(tenantId: string) {
   if (!e.limits?.vault)
     throw new HttpError(
       403,
-      "The vault is part of the paid plans and your own server, not the free trial. Upgrade at Settings → Plan & billing.",
+      "The vault comes with the Personal, Pro and Team plans and with your own server. Upgrade at Settings → Plan & billing.",
       "vault_onprem_only",
     );
   assertFeature(e, "vault", "The vault");

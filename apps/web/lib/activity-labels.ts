@@ -650,7 +650,7 @@ export const FIELDS: Record<string, string | null> = {
 const VALUE_WORDS: Record<string, Record<string, string>> = {
   feedback: { up: "Thumbs up", down: "Thumbs down", cleared: "Cleared" },
   mode: {
-    saas: "Inferazo Cloud",
+    saas: "app.inferazo.com",
     onprem: "Your own server",
     documents: "Documents",
     general: "General",

@@ -58,7 +58,7 @@ export default function Updates() {
         <WhatsNew />
         <OnYourServer
           what="On an install, Inferazo sends signed update packages with newer versions of the chat, the document reader and the models, each re-tested before release. Nothing updates until an admin approves it; offices without internet load the package from a USB stick."
-          why="Inferazo Cloud is kept up to date by Inferazo, so there is nothing to install here."
+          why="Inferazo keeps app.inferazo.com up to date, so there is nothing to install here."
         />
       </>
     );

@@ -75,9 +75,9 @@ against the daily limit of 50 events.
 Under **Spaces that may use it** you can limit the calendar to some spaces. People in other spaces, and bots working in
 them, don't see it.
 
-## Inferazo Cloud
+## On app.inferazo.com
 
-The connector works on Inferazo Cloud with a calendar on a public `https` address. `http://` addresses and private or
+The connector works on app.inferazo.com with a calendar on a public `https` address. `http://` addresses and private or
 local network addresses are refused, when you connect and again on every call.
 
 ## Troubleshooting
@@ -88,4 +88,4 @@ local network addresses are refused, when you connect and again on every call.
 | `No calendar found at this address`   | Give the calendar's own address (see the table above).                 |
 | `HTTP 412 … changed meanwhile`        | Someone changed the event first: the bot reads it again and retries.   |
 | `… it redirects elsewhere`            | Type the final address, with `https://` and the full path.             |
-| `… private or local address`          | Inferazo Cloud only: the calendar must be on a public `https` address. |
+| `… private or local address`          | app.inferazo.com only: the calendar must be on a public `https` address. |

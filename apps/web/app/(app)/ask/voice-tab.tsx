@@ -175,7 +175,7 @@ function TextToSpeech() {
         what="Type a phone greeting, training script or answer, pick a voice and speed, and download MP3 or WAV; clone a colleague's voice only with their recorded consent."
         why={
           mode === "saas"
-            ? "Speech isn't switched on on Inferazo Cloud."
+            ? "Speech isn't switched on at app.inferazo.com."
             : "No speech service is set up on this server yet."
         }
       />
@@ -271,7 +271,7 @@ function TrialSpeech({ d }: { d: any }) {
             {busy ? "Starting…" : "Speak"}
           </button>
           <span className="note">
-            {left} of {t.limits.speechPerDay} clips left today. Each costs well under a cent of the trial's budget.
+            {left} of {t.limits.speechPerDay} clips left today. Each costs well under a cent of your AI allowance.
           </span>
         </div>
         {err && <p className="err">{err}</p>}

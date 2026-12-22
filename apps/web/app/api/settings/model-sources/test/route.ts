@@ -8,7 +8,7 @@ export const dynamic = "force-dynamic";
 /** On-prem admins only: list the models an OpenAI-compatible server offers. Not available in SaaS (no outbound probes). */
 export const POST = handle(async (req) => {
   await requireTenant(req, ADMIN_ROLES);
-  if (loadConfig().mode === "saas") throw new HttpError(403, "Not available on Inferazo Cloud");
+  if (loadConfig().mode === "saas") throw new HttpError(403, "Not available on app.inferazo.com");
   const b = await readJson<{ baseUrl?: string; apiKey?: string }>(req);
   const baseUrl = checkBaseUrl(b.baseUrl);
   const t0 = Date.now();

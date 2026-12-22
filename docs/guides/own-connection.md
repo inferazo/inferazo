@@ -95,7 +95,7 @@ list exactly what the bot may open, one per line:
   metadata), multicast.
 - The list is checked twice: by the server, and by Inferazo Connect on your computer, which keeps its own copy signed
   for that one computer (a change reaches it within a minute; the server applies it at once).
-- On Inferazo Cloud this works too, because the traffic goes through your own computer. The trial's server still
+- On app.inferazo.com this works too, because the traffic goes through your own computer. The hosted server still
   never opens a private address itself.
 
 Reaching machines on a Tailscale network is not part of this yet. A `.local` name that only multicast DNS (Bonjour,
@@ -123,7 +123,7 @@ bots never use your connection; the server checks the person and the workspace o
 
 **Your address is now the one sites see.** That is the point, and it means a bot's actions are tied to your
 connection. Every rule still applies before anything leaves through your computer: the sites the computer may open,
-the trial's limits, send caps and approvals, the transfer budget per task, and per-computer caps (64 connections at
+the hosted limits, send caps and approvals, the transfer budget per task, and per-computer caps (64 connections at
 once, 600 new a minute, about 64 Mbit/s by default). If a bot misbehaved on a site, the site would see your address,
 so keep approvals on for posting and sending.
 
@@ -144,6 +144,6 @@ the app signs; a removed computer, or a person who left the workspace, cannot ge
   `/api/connect/pair` and `/api/connect/ticket`, so these three paths must be reachable from where people work.
 - Caps per connected computer: `CONNECT_MAX_STREAMS` (64), `CONNECT_MAX_NEW_PER_MINUTE` (600), `CONNECT_MAX_MBPS`
   (64, megabits a second into the bot's computer). The host port is `CONNECT_PORT` (3130 on an install, 5042 for
-  Inferazo Cloud).
+  app.inferazo.com).
 
 Related pages: [Computers](computers.md), [Permissions](../admin/approvals.md).

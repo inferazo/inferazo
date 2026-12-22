@@ -45,7 +45,7 @@ export const PATCH = handle(async (req) => {
     patch.reportEmailAllow = [...new Set(list)].slice(0, 100);
   }
   if (body.webSearchUrl !== undefined) {
-    if (loadConfig().mode === "saas") throw new HttpError(400, "The trial uses the hosted search service");
+    if (loadConfig().mode === "saas") throw new HttpError(400, "app.inferazo.com uses its hosted search service");
     const u = body.webSearchUrl === null ? "" : String(body.webSearchUrl).trim();
     if (u && !/^https?:\/\/[^\s]+$/i.test(u))
       throw new HttpError(400, "Give the search service's address (http:// or https://)");
@@ -54,12 +54,12 @@ export const PATCH = handle(async (req) => {
   const mode = loadConfig().mode;
   if (body.askModel !== undefined) {
     if (mode === "saas" && body.askModel !== null && !saasModels().includes(body.askModel)) {
-      throw new HttpError(400, "That model is not offered in the trial");
+      throw new HttpError(400, "That model is not offered on app.inferazo.com");
     }
     patch.askModel = body.askModel;
   }
   if (body.askSourceId !== undefined) {
-    if (mode === "saas") throw new HttpError(400, "The trial uses the hosted model source");
+    if (mode === "saas") throw new HttpError(400, "app.inferazo.com uses its hosted model source");
     if (body.askSourceId !== null) {
       const [src] = await withTenant(db(), ctx.tenantId, (tx) =>
         tx
@@ -77,11 +77,11 @@ export const PATCH = handle(async (req) => {
       body.approvalModel !== null &&
       !saasApprovalModels(loadConfig()).includes(body.approvalModel)
     )
-      throw new HttpError(400, "That model is not offered in the trial");
+      throw new HttpError(400, "That model is not offered on app.inferazo.com");
     patch.approvalModel = body.approvalModel === null ? null : String(body.approvalModel).slice(0, 200);
   }
   if (body.approvalSourceId !== undefined) {
-    if (mode === "saas") throw new HttpError(400, "The trial uses the hosted model source");
+    if (mode === "saas") throw new HttpError(400, "app.inferazo.com uses its hosted model source");
     if (body.approvalSourceId !== null) {
       const [src] = await withTenant(db(), ctx.tenantId, (tx) =>
         tx

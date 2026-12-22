@@ -67,7 +67,7 @@ export function checkCustomConfig(c: Record<string, unknown>, r: EgressRule): Cu
   if (transport === "stdio") {
     if (r.mode === "saas" && (r.env ?? process.env).GATEWAY_CUSTOM_STDIO_IN_SAAS !== "1")
       throw new Error(
-        "Runs on your own server: a command-line MCP server runs as a program, so it starts only on the office's own server. On Inferazo Cloud, add a server by its https address.",
+        "Runs on your own server: a command-line MCP server runs as a program, so it starts only on the office's own server. On app.inferazo.com, add a server by its https address.",
       );
     const command = Array.isArray(c.command)
       ? c.command.map(String)

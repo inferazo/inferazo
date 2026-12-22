@@ -306,6 +306,33 @@ export function ComputerCard({ botId, onOpen }: { botId: string; onOpen: () => v
 
   if (!c) return <section className="bp-sec">{err ? <p className="err">{err}</p> : null}</section>;
   if (!c.runsHere) return null;
+  if (!c.computer && !c.session) {
+    // No computer yet: the bot is not offered the computer tool until it has one (route POST /api/bots/<id>/computer).
+    const setUp = async () => {
+      setErr("");
+      setBusy(true);
+      try {
+        setC(await api<ComputerInfo>(`/api/bots/${botId}/computer`, { method: "POST" }));
+      } catch (e) {
+        setErr((e as Error).message);
+      }
+      setBusy(false);
+    };
+    return (
+      <section className="bp-sec" aria-labelledby="bp-computer">
+        <h4 id="bp-computer">Computer</h4>
+        <p className="note">
+          No computer yet. With one, this bot opens sites in its own browser when a task needs it, and you can watch.
+        </p>
+        {c.canControl && (
+          <button type="button" className="btn g small" disabled={busy} onClick={setUp}>
+            {busy ? "Setting up…" : "Give it a computer"}
+          </button>
+        )}
+        {err && <p className="err">{err}</p>}
+      </section>
+    );
+  }
   const on = c.state !== "off";
   return (
     <section className="bp-sec" aria-labelledby="bp-computer">
@@ -500,7 +527,7 @@ export function VoicePicker({
               </select>
             </label>
             {!canEdit && <p className="note">The voice is the bot's: a workspace admin picks it.</p>}
-            {v.metered && <p className="note">Answers read aloud count towards the trial's speech allowance.</p>}
+            {v.metered && <p className="note">Answers read aloud count towards your plan's AI allowance.</p>}
           </div>
         )}
       </div>

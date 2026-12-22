@@ -21,14 +21,14 @@ apps to install. For that one see [Packs and the Library](../admin/packs-and-lib
 a description, in your workspace's look (Settings → Brand); it is kept here under **Files**. Bots with "Docs and
 files" switched on make files the same way; see [Bots](bots.md).
 
-On your own server docs are kept and files are made on the server with its own model. On Inferazo Cloud they are
+On your own server docs are kept and files are made on the server with its own model. On app.inferazo.com they are
 kept and made on Inferazo's server, and Edit by asking and Create with AI use an open model through OpenRouter's
 zero-data-retention providers.
 
 ## Storage
 
-The Library has a workspace limit: 1 GB in the trial; on your own server 100 GB by default, which an admin can change
-(Settings → Bot's computer). One file can be up to 20 GB on your own server, 500 MB in the trial. When it is full you
+The Library has a workspace limit: 1 GB on app.inferazo.com; on your own server 100 GB by default, which an admin can change
+(Settings → Bot's computer). One file can be up to 20 GB on your own server, 500 MB on app.inferazo.com. When it is full you
 see "The Library is full: X of Y used".
 
 An admin can save an agent computer's downloads here with **Save to Library**; see [Agent computers](computers.md).

@@ -287,7 +287,7 @@ export function Nav(p: {
             </Link>{" "}
             · {p.role}
           </div>
-          <div>{p.mode === "saas" ? "Inferazo Cloud" : "This server"}</div>
+          <div>{p.mode === "saas" ? "app.inferazo.com" : "This server"}</div>
           <div>
             <Link href="/help" title="How to use and run Inferazo">
               Help

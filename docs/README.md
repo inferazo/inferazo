@@ -1,16 +1,16 @@
 # Inferazo documentation
 
-Inferazo is a private AI workspace an office runs on its own server, or tries as a hosted trial. These pages cover both. In the app they are under **Help** in the sidebar footer (`/help`).
+Inferazo is a private AI workspace an office runs on its own server, or uses hosted at app.inferazo.com. These pages cover both. In the app they are under **Help** in the sidebar footer (`/help`).
 
-Every page starts with a line saying who it is for. Where the hosted trial and your own server differ, the page says so.
+Every page starts with a line saying who it is for. Where app.inferazo.com and your own server differ, the page says so.
 
 ## Getting started
 
-| Page                                                          | What it covers                                               |
-| ------------------------------------------------------------- | ------------------------------------------------------------ |
-| [What Inferazo is](getting-started/what-is-inferazo.md)       | The product in one page, and who does what                   |
-| [Trial or own server](getting-started/trial-or-own-server.md) | The two ways to run it, side by side                         |
-| [Your first 15 minutes](getting-started/first-15-minutes.md)  | Workspace, model, first document, first bot, inviting people |
+| Page                                                           | What it covers                                               |
+| -------------------------------------------------------------- | ------------------------------------------------------------ |
+| [What Inferazo is](getting-started/what-is-inferazo.md)        | The product in one page, and who does what                   |
+| [Hosted or own server](getting-started/trial-or-own-server.md) | The two ways to run it, side by side                         |
+| [Your first 15 minutes](getting-started/first-15-minutes.md)   | Workspace, model, first document, first bot, inviting people |
 
 ## Self-hosting
 

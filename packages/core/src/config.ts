@@ -49,7 +49,17 @@ function env(name: string, fallback?: string): string {
 }
 
 /** The trial's extra models when OPENROUTER_EXTRA_MODELS is not set. */
-export const DEFAULT_EXTRA_MODELS = "mistralai/mistral-5-nano";
+// DeepSeek V4.1 Flash 1214 (14 Dec 2026, MIT weights, 552B MoE, 8B/16B active, 1M context): added 21 Dec 2026.
+// OpenRouter list price $0.034 in / $0.60 out per million tokens (Qwen4 35B-A3B is the default); about 60 ZDR
+// endpoints, all with tool calls. Not yet measured on our own answers.
+// Kimi K3.1 Pro, Gemma 4 31B and Mistral 5 Flash added the same day. Live check 21 Dec 2026 from the server, ZDR
+// routing forced, one plain question + one add_task tool call each: all 7 hosted models answered correctly and
+// made the right tool call. Cost of that pair: DeepSeek $0.00005, Gemma 4 31B $0.00004, Mistral 5 Flash $0.00009,
+// Kimi K3.1 Pro $0.00355 (list $0.23 in / $8.99 out per M: about 70x DeepSeek, so it eats a spend cap fastest).
+// There is no "Kimi K3 Pro" on OpenRouter; K3.1 Pro is the Pro model. Plain Kimi K3 added too (same test: right
+// answer and tool call, $0.00503; list $0.19 in / $15.90 out per M, the dearest output of all).
+export const DEFAULT_EXTRA_MODELS =
+  "mistralai/mistral-5-nano, deepseek/deepseek-v4.1-flash-1214, google/gemma-4-31b-it, mistralai/mistral-5-flash, moonshotai/kimi-k3.1-pro, moonshotai/kimi-k3";
 
 /** "a/b, c/d" -> ["a/b", "c/d"]; "none" or "" -> []. */
 export function parseModelList(v: string): string[] {

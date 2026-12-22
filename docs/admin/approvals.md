@@ -16,7 +16,7 @@ The workspace has one mode; each bot can override it on its form ("Who approves"
 | **Auto-review**              | A second model call (the approval model) judges each risky action against your rules and the conversation. Clear routine ones go ahead; anything unclear, or matching an Ask-first rule, waits for a person. Its one-line reason is saved on the step, the card and the activity log. If it fails, answers out of format or takes longer than 15 seconds, a person decides. |
 | **Never ask**                | Only on your own server. Risky actions go ahead unless a rule or a safety check says ask.                                                                                                                                                                                                                                                                                   |
 
-The approval model is chosen in **Settings → Model sources → Approval reviews use**. On Inferazo Cloud it is one
+The approval model is chosen in **Settings → Model sources → Approval reviews use**. On app.inferazo.com it is one
 of the hosted models and counts against the spend cap.
 
 ## Exceptions: Ask first and Never ask

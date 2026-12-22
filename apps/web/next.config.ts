@@ -9,6 +9,8 @@ if (process.env.NODE_ENV !== "production" && existsSync(rootEnv)) process.loadEn
 
 // Ask → Code previews: the in-process preview server's port (lib/server/codespace/preview.ts reads the same variable).
 const previewPort = Number(process.env.CODE_PREVIEW_PORT ?? 3091);
+// The desk proxy as the web container reaches it on the compose network (fixed at build time, like previewPort).
+const deskProxy = process.env.DESK_PROXY_INTERNAL_URL ?? "http://desk-proxy:3090";
 
 const config: NextConfig = {
   output: "standalone",
@@ -52,6 +54,11 @@ const config: NextConfig = {
     return {
       beforeFiles: [
         { source: "/ask/code/preview/:path*", destination: `http://127.0.0.1:${previewPort}/ask/code/preview/:path*` },
+        // Agent computers' live screens and terminal (WebSockets) on an install with no reverse proxy in front, such
+        // as the desktop app's "This computer" (http://localhost:3000): the web app forwards /desk/ to the desk proxy
+        // (computers profile, service desk-proxy on the compose network). Behind nginx or Caddy, /desk/ is routed
+        // before it reaches here (docs/self-hosting/reverse-proxy.md). Without the profile running it answers 500.
+        { source: "/desk/:path*", destination: `${deskProxy}/desk/:path*` },
       ],
       afterFiles: [],
       fallback: [],

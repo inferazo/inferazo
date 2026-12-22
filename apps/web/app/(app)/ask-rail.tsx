@@ -470,7 +470,7 @@ export function AskRail(p: {
             {me.open && (
               <div ref={me.box} className="ar-pop ar-menu" role="menu" aria-label="Your account">
                 <p className="ar-sub">
-                  {p.tenantName} · {p.role} · {p.mode === "saas" ? "Inferazo Cloud" : "This server"}
+                  {p.tenantName} · {p.role} · {p.mode === "saas" ? "app.inferazo.com" : "This server"}
                 </p>
                 <SpaceSwitcher initial={p.spaces} />
                 <Link href="/status" role="menuitem" onClick={() => me.setOpen(false)}>

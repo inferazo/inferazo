@@ -46,9 +46,9 @@ switch on **Allow changes** on the connector's page (and tick the integration's 
 give each bot **read and act** under **Bots that may use it**. A bot's changes follow its approval settings (see
 [Approvals](../approvals.md)): by default a person approves each one.
 
-## Inferazo Cloud
+## On app.inferazo.com
 
-The connector works on Inferazo Cloud.
+The connector works on app.inferazo.com.
 
 ## Troubleshooting
 

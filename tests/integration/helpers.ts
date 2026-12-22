@@ -1,5 +1,7 @@
 import { readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
+import { openField } from "@inferazo/core";
+import { type Db, loadKeyring } from "@inferazo/db";
 
 /** A signed-in browser stand-in: keeps cookies, sends Origin like a browser does. */
 export class Client {
@@ -137,3 +139,17 @@ export const FIX = path.resolve(
   path.dirname(new URL(import.meta.url).pathname),
   "../../services/parser/tests/fixtures",
 );
+
+/**
+ * bot_runs rows read straight from the database, with their sealed text columns opened: content is encrypted at rest
+ * (fec373b), so a raw `select` gives "e1:…" where the app reads plain text.
+ */
+export async function openRunRows<R extends Record<string, any>>(db: Db, rows: R[]): Promise<R[]> {
+  const out: R[] = [];
+  for (const r of rows) {
+    const kr = await loadKeyring(db, r.tenant_id);
+    const open = (col: string) => (typeof r[col] === "string" ? openField(kr, `bot_runs.${col}`, r[col]) : r[col]);
+    out.push({ ...r, input: open("input"), result: open("result") });
+  }
+  return out;
+}

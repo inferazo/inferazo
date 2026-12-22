@@ -49,7 +49,7 @@ const computerOff = {
   state: "off",
   label: "Off",
   session: null,
-  computer: null,
+  computer: { id: "c1", name: "Bot", status: "stopped", doing: null },
   thumb: null,
   canControl: true,
 };

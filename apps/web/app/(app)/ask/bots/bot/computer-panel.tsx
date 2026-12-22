@@ -231,7 +231,9 @@ export function ComputerPanel({ botId, botName, onClose }: { botId: string; botN
                 ? "Loading…"
                 : info.runsHere === false
                   ? "Agent computers don't run on this server."
-                  : `The computer is asleep. Ask ${botName} for something that needs a browser and it wakes up.`}
+                  : !info.computer && !info.session
+                    ? `${botName} has no computer yet. An admin gives it one in ${botName}'s panel (Computer → Give it a computer).`
+                    : `The computer is asleep. Ask ${botName} for something that needs a browser and it wakes up.`}
             </p>
           </div>
         )}

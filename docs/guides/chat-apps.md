@@ -65,7 +65,7 @@ bot, can approve or reject this." The decision is recorded as the linked member.
 
 ## Limits
 
-| Messages an hour | On your own server | Inferazo Cloud |
+| Messages an hour | On your own server | app.inferazo.com |
 | ---------------- | ------------------ | -------------- |
 | Per connection   | 600                | 60             |
 | Per person       | 120                | 20             |
@@ -104,7 +104,7 @@ Without the manifest, paste the two addresses shown into the Slack app:
   `message.im`).
 - **Interactivity Request URL:** `<APP_URL>/api/chat/slack/<id>/actions`.
 
-With Socket Mode the worker connects out to Slack and no public address is needed. Inferazo Cloud refuses Socket
+With Socket Mode the worker connects out to Slack and no public address is needed. app.inferazo.com refuses Socket
 Mode.
 
 ### Microsoft Teams
@@ -155,7 +155,7 @@ Inside the window, answers and approval buttons go out as normal. After it:
 - **Webhook** (the default): Inferazo registers `<APP_URL>/api/chat/telegram/<id>/webhook` with Telegram for you,
   with a secret token. Calls without that token are refused.
 - **Long polling:** the worker asks Telegram for new messages. The server needs only outbound HTTPS to
-  `api.telegram.org`. Inferazo Cloud refuses long polling.
+  `api.telegram.org`. app.inferazo.com refuses long polling.
 
 In groups the bot answers only when mentioned, replied to, or sent `/ask`. Map a group by its chat id.
 

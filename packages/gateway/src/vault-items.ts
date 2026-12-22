@@ -245,7 +245,7 @@ export class PgVault implements GatewayVault, DeskVault {
     const refs = vaultRefs(args);
     if (!refs.length) return { args, secrets: [] };
     if (!(await this.enabled(tenantId)))
-      throw new Error("The vault is part of the paid plans and your own server, not the free trial");
+      throw new Error("The vault comes with the Personal, Pro and Team plans and with your own server");
     const got = new Map<string, { value: string; label: string }>();
     for (const ref of refs) {
       const v = await this.valueFor(tenantId, principal, ref.name, ref.field);
@@ -290,7 +290,7 @@ export class PgVault implements GatewayVault, DeskVault {
 
   async value(ctx: CallContext, item: string, field: string | null) {
     if (!(await this.enabled(ctx.tenantId)))
-      return { error: "The vault is part of the paid plans and your own server, not the free trial" };
+      return { error: "The vault comes with the Personal, Pro and Team plans and with your own server" };
     const v = await this.valueFor(ctx.tenantId, ctx.principal, item, field);
     if ("error" in v) return v;
     return { value: v.value, label: field ? `${v.row.name}.${field}` : v.row.name, sites: v.row.sites };

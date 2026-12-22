@@ -31,6 +31,13 @@ services:
       APP_URL: ${APP_URL:?set APP_URL}
       APP_SECRET: ${APP_SECRET:?set APP_SECRET}
       BETTER_AUTH_SECRET: ${BETTER_AUTH_SECRET:?set BETTER_AUTH_SECRET}
+      # Sign-in methods (packages/auth/src/auth.ts signInOptions): Google when both are set, Cloudflare Turnstile on
+      # sign-up and sign-in forms when both are set, email and password unless PASSWORD_SIGN_IN=0.
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+      GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-}
+      TURNSTILE_SITE_KEY: ${TURNSTILE_SITE_KEY:-}
+      TURNSTILE_SECRET_KEY: ${TURNSTILE_SECRET_KEY:-}
+      PASSWORD_SIGN_IN: ${PASSWORD_SIGN_IN:-1}
       DATABASE_URL: postgres://inferazo_app:${APP_DB_PASSWORD:?}@postgres:5432/inferazo
       DATABASE_OWNER_URL: postgres://inferazo:${POSTGRES_PASSWORD:?}@postgres:5432/inferazo
       APP_DB_PASSWORD: ${APP_DB_PASSWORD}

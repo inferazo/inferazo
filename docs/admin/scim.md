@@ -3,7 +3,7 @@
 For workspace owners and admins who want the identity provider to add and remove people.
 
 Your identity provider can add people to the workspace, keep their names and roles up to date, and remove them, with
-SCIM 2.0. Each workspace has its own endpoint and token. On Inferazo Cloud SCIM can only add addresses at the
+SCIM 2.0. Each workspace has its own endpoint and token. On app.inferazo.com SCIM can only add addresses at the
 domains your [single sign-on](sso.md) provider claims, so set up SSO first.
 
 ## Turn it on

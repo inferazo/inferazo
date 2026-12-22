@@ -124,7 +124,7 @@ export async function getStarted(ctx: TenantContext) {
         key: "model",
         title: "Connect a model source",
         hint: saas
-          ? "Inferazo Cloud comes with models. Add your own source when you want another one."
+          ? "app.inferazo.com comes with models. Add your own source when you want another one."
           : "Point Inferazo at the model server in your office, or add a cloud source.",
         href: "/settings/models",
         done: saas || sources > 0,

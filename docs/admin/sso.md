@@ -4,7 +4,7 @@ For workspace owners and admins who want people to sign in with the office's ide
 
 **Admin → Settings → Single sign-on** (`/settings/sso`). Works with Microsoft Entra ID, Okta and any OpenID Connect
 provider (Keycloak, Authentik, Zitadel, Google Workspace, JumpCloud, Dex and others). It works the same on your own
-server and on Inferazo Cloud; the trial refuses providers at private addresses, plain `http://`, and free-mail
+server and on app.inferazo.com; app.inferazo.com refuses providers at private addresses, plain `http://`, and free-mail
 domains such as gmail.com.
 
 ## How it works

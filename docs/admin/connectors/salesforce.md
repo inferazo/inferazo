@@ -69,10 +69,10 @@ Each change follows the approval rules: the app's own approval setting, else the
 `delete_record` counts as a delete, so it waits for a person unless a rule says otherwise. See
 [Approvals](../approvals.md).
 
-## Inferazo Cloud
+## On app.inferazo.com
 
-The connector runs on Inferazo Cloud too. What bots read and write passes through Inferazo Cloud and Salesforce's
-servers. Use a sandbox or a Developer Edition org, not real client data.
+The connector runs on app.inferazo.com too. What bots read and write passes through app.inferazo.com and Salesforce's
+servers.
 
 ## Troubleshooting
 

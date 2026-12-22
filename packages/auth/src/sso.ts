@@ -64,6 +64,18 @@ export async function ssoSettings(db: Db, tenantId: string): Promise<SsoSettings
  * are not its break-glass owner, or it requires a passkey or SSO for admins and they are one.
  */
 export async function magicLinkRefusal(db: Db, userId: string): Promise<string | null> {
+  return weakSignInRefusal(db, userId, "an email link");
+}
+
+/**
+ * Email links, passwords and Google sign-in follow the same workspace rules: refused where the workspace requires
+ * SSO, and for its admins where it asks admins for strong sign-in (passkey or SSO). `what` names the method.
+ */
+export async function weakSignInRefusal(
+  db: Db,
+  userId: string,
+  what: "an email link" | "a password" | "Google",
+): Promise<string | null> {
   const ms = await db
     .select({ orgId: member.organizationId, role: member.role })
     .from(member)
@@ -73,7 +85,7 @@ export async function magicLinkRefusal(db: Db, userId: string): Promise<string |
     if (s.breakGlassUserId === userId) continue;
     if (s.requireSso) return "Your workspace signs in with single sign-on. Use Sign in with SSO.";
     if (s.strongAuthForAdmins && (m.role === "owner" || m.role === "admin"))
-      return "Admins of your workspace sign in with a passkey or single sign-on, not an email link.";
+      return `Admins of your workspace sign in with a passkey or single sign-on, not ${what}.`;
   }
   return null;
 }

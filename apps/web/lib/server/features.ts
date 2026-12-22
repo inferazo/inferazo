@@ -51,7 +51,7 @@ export function assertRunsHere(f: Feature): void {
   if (!runsHere(f)) {
     throw new HttpError(
       403,
-      "This runs on your own server, not on Inferazo Cloud. Book an install at https://inferazo.com/contact.html to try it on your hardware.",
+      "This runs on your own server, not on app.inferazo.com. Book an install at https://inferazo.com/contact.html to try it on your hardware.",
       "runs_on_your_server",
     );
   }

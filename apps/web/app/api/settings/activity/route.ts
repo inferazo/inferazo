@@ -36,7 +36,7 @@ export const PUT = handle(async (req) => {
   await withTenant(db(), ctx.tenantId, async (tx) => {
     if (body.retentionDays !== undefined) {
       const cur = await retentionOf(tx, ctx.tenantId);
-      if (cur.fixed) throw new HttpError(400, `Inferazo Cloud keeps the activity log for ${RETENTION.trial} days`);
+      if (cur.fixed) throw new HttpError(400, `app.inferazo.com keeps the activity log for ${RETENTION.trial} days`);
       const d = Number(body.retentionDays);
       if (!Number.isInteger(d) || d < RETENTION.min || d > RETENTION.max)
         throw new HttpError(400, `Keep the log between ${RETENTION.min} days and 7 years (${RETENTION.max} days)`);

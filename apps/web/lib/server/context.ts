@@ -24,6 +24,17 @@ export interface TenantContext {
   spaceId?: string | null;
 }
 
+/**
+ * The name a person's chat messages carry: the name they set on their Profile, else the part of their email before
+ * the @ (and before any +tag). Until 21 Dec 2026 messages carried the whole email address, so every room, approval and
+ * screenshot showed it.
+ */
+export function personName(p: { name?: string | null; email: string }): string {
+  const n = (p.name ?? "").trim();
+  if (n) return n;
+  return p.email.split("@")[0]!.split("+")[0]! || p.email;
+}
+
 /** The cookie holding the space a person last switched to (per browser). Ignored unless they are a member of it. */
 export const SPACE_COOKIE = "iz_space";
 

@@ -85,18 +85,18 @@ Next to the message box anyone can pick the model for the next message, among th
 Under the last answer, **Undo** removes the question and answer and puts the question back in the box, and
 **Retry with…** asks again with another model. Admins control the list through the uses above.
 
-## On Inferazo Cloud
+## On app.inferazo.com
 
 Adding sources is not possible. Admins pick one of the hosted open models for Ask (Qwen4, `qwen/qwen4-35b-a3b`, by
 default; Gemma 4, `google/gemma-4-26b-a4b-it`; Mistral 5 Nano, `mistralai/mistral-5-nano`), all through OpenRouter's
-zero-retention providers and counted against the $2 cap. Anyone can also pick one of them for a single message in the
-model picker. The backups are the trial's other open models.
+zero-retention providers and counted against the plan's AI allowance. Anyone can also pick one of them for a single message in the
+model picker. The backups are the other hosted open models.
 
 Bots can each pick one of these models too, shown with their price per million tokens ([Bots](../guides/bots.md#a-model-per-bot)).
 
 Mistral 5 Nano is the cheapest of the three ($0.042 per million tokens in, $0.12 out; 1M-token context) and has
 not yet been through our office-task tests. Its weights are under Mistral's own licence (below), which lets a
-business use it; in the trial Inferazo only passes your requests to providers that host it.
+business use it; on app.inferazo.com Inferazo only passes your requests to providers that host it.
 
 ## Thinking
 

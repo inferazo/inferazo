@@ -39,7 +39,7 @@ import { type BotLibraryItem, linksIn, speakableText } from "../bot-page";
 import { adminsReadDms, assertMayUse, botError, isAdmin, roomForUser } from "./bots";
 import { ensureCheckins } from "./checkins";
 import { PRESENCE_LABEL, presenceOf, queuePosition } from "./computer-runtime";
-import type { TenantContext } from "./context";
+import { personName, type TenantContext } from "./context";
 import { runsHere } from "./features";
 import { HttpError } from "./http";
 import { listPages } from "./pages";
@@ -174,7 +174,7 @@ async function postToRoomTx(
       roomId: room.id,
       authorType: "user",
       authorId: ctx.userId,
-      authorName: ctx.email,
+      authorName: personName(ctx),
       body: text,
     });
     const via = dm && opts.via === "voice" ? "voice" : null;
@@ -206,7 +206,7 @@ async function postToRoomTx(
           roomId: room.id,
           authorType: "system",
           authorId: ctx.userId,
-          authorName: ctx.email,
+          authorName: personName(ctx),
           body: `Asked @${b.name}`,
           attachments: [{ type: "handoff", botId: b.id, botName: b.name }],
         });
@@ -601,7 +601,7 @@ export async function shareAnswer(ctx: TenantContext, botId: string, messageId: 
       roomId: target.id,
       authorType: "user",
       authorId: ctx.userId,
-      authorName: ctx.email,
+      authorName: personName(ctx),
       body: `Shared from my conversation with ${bot.name}:\n\n${quoted}`.slice(0, 20_000),
     });
     await logActivity(tx, {

@@ -69,7 +69,7 @@ export default function AddMcpServer() {
         connector: you choose which tools each bot may use and which wait for a person's approval, and every call is in
         the <Link href="/activity?action=connector.">Activity log</Link>.{" "}
         {saas
-          ? "Inferazo Cloud connects only to https addresses on the public internet."
+          ? "Hosted Inferazo connects only to https addresses on the public internet."
           : "On this server you can also run a command-line server; it runs in a locked container with no access to this server's files."}
       </p>
       {err && <p className="err">{err}</p>}

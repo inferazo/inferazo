@@ -206,6 +206,8 @@ export function isSignInPath(path: string | undefined): boolean {
   return (
     !!path &&
     (path.startsWith("/sign-in") ||
+      path.startsWith("/sign-up") ||
+      path.startsWith("/callback/") ||
       path.startsWith("/magic-link") ||
       path === "/passkey/verify-authentication" ||
       path.startsWith("/sso/callback"))

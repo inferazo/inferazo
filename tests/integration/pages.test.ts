@@ -150,7 +150,7 @@ describe("pages built by asking", () => {
 
   it("a reply without a page is an error, and nothing is saved", async () => {
     const before = (await A.json("GET", "/api/pages")).pages.length;
-    await A.json("POST", "/api/pages", { build: { request: "nothing please" } }, 502);
+    await A.json("POST", "/api/pages", { build: { request: "nothing please" } }, 424);
     expect((await A.json("GET", "/api/pages")).pages.length).toBe(before);
   });
 

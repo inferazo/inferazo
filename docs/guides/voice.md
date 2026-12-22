@@ -14,9 +14,9 @@ On your own server an admin must first point Voice at a speech service on the of
 server with an OpenAI-style `/audio/speech`). Inferazo bundles no speech model. Models we list, with their licences:
 Kokoro 82M (Apache-2.0), Qwen3-TTS 1.7B (Apache-2.0), Chatterbox (MIT), CosyVoice 3 0.5B (Apache-2.0).
 
-On Inferazo Cloud you pick one of six voices and a speed, and press **Speak**; the result is an MP3. Speech is made
+On app.inferazo.com you pick one of six voices and a speed, and press **Speak**; the result is an MP3. Speech is made
 by Kokoro 82M through OpenRouter's zero-data-retention providers. The limit is 20 clips a day per workspace (the day
-is counted in UTC), and each clip counts against the spend cap. Voice cloning is not part of the trial.
+is counted in UTC), and each clip counts against the spend cap. Voice cloning runs on your own server.
 
 ## Voice cloning (admins)
 
@@ -31,7 +31,7 @@ On the same page: press **Record**, or choose a file and press **Transcribe file
 audio is transcribed and not kept.
 
 Dictation and voice calls are transcribed the same way, by the server's own speech service (the `stt` container, or
-`STT_URL`). On Inferazo Cloud this runs on Inferazo's server and the audio does not go to an outside AI company.
+`STT_URL`). On app.inferazo.com this runs on Inferazo's server and the audio does not go to an outside AI company.
 
 ## Voice calls with a bot
 

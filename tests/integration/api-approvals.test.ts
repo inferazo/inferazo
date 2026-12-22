@@ -47,7 +47,7 @@ describe("approval settings in the trial", () => {
     expect(v.modes.find((m: any) => m.id === "never").available).toBe(false);
     const r = await A.req("PATCH", "/api/settings/approvals", { mode: "never" });
     expect(r.status).toBe(400);
-    expect((await r.json()).error).toMatch(/not available in the trial/);
+    expect((await r.json()).error).toMatch(/not available on app\.inferazo\.com/);
     await A.json("PATCH", "/api/settings/approvals", { mode: "auto" });
     expect((await A.json("GET", "/api/settings/approvals")).mode).toBe("auto");
     expect(await audit("approval.mode.change")).toEqual([{ mode: "auto" }]);

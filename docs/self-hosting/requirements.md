@@ -57,11 +57,11 @@ own server serves before answers take longer than 10 seconds.
 
 ## Memory used by the Inferazo containers
 
-The hosted trial runs the same containers with these memory limits (from `infra/docker-compose.saas.yml`). The
+app.inferazo.com runs the same containers with these memory limits (from `infra/docker-compose.saas.yml`). The
 on-prem compose file does not set limits on most services, so use this as a starting point for the CPU side only;
 the model server is extra.
 
-| Container                                   | Limit in the hosted trial |
+| Container                                   | Limit on app.inferazo.com |
 | ------------------------------------------- | ------------------------- |
 | web                                         | 1.5 GB                    |
 | parser (PDF, scans, Word)                   | 2 GB                      |
@@ -84,7 +84,7 @@ On top of that, while they run:
 
 ## Disk
 
-- The seven images the hosted trial runs (web, worker, bot sandbox, parser, embedder, speech to text, desktop) are
+- The seven images app.inferazo.com runs (web, worker, bot sandbox, parser, embedder, speech to text, desktop) are
   about 6.3 GB unpacked. An install also pulls the Code sandbox image and, if you use them, the meeting bot and MCP
   sandbox images; we have no measured size for those. The parser, embedder and speech-to-text images carry their
   models.

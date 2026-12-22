@@ -9,8 +9,10 @@
  *   approval -> Waiting on a person).
  * - Bots: the tenant, the bot and the run always come from the run (GatewayCallContext), never from the model's
  *   arguments. tasks.list is "read"; tasks.create and tasks.update are "write", so a bot whose writes wait for a
- *   person asks first. A bot may give a card to itself or to a person. A card a bot gives to itself is not started
- *   as a second run (it is already running); a bot cannot hand work to another bot here.
+ *   person asks first. A bot may give a card to itself, to a person or to another bot of the workspace (by name).
+ *   A card a bot gives to itself is not started as a second run (it is already running). A card a bot gives to
+ *   another bot is not started either: only a person starts a bot's work (createTask and updateTask start a run
+ *   only for a person), so bots cannot set each other running in a loop; the person presses "Have the bot do it".
  * - Every change is in the activity log (task.create, task.update, task.delete, task.run) with the card's id and
  *   what changed, not its notes.
  */
@@ -356,7 +358,9 @@ const statusProp = {
 };
 const ownerProp = {
   type: "string",
-  description: 'Who it is for: "me" (you), a member\'s email address, or "nobody". You cannot give it to another bot.',
+  description:
+    'Who it is for: "me" (you), a member\'s email address, another bot\'s name, or "nobody". A card you give to ' +
+    "another bot waits on the board until a person starts it.",
 };
 
 export const TASKS_TOOLS: ToolDef[] = [
@@ -437,9 +441,20 @@ async function botOwner(tx: Tx, ctx: GatewayCallContext, a: TaskActor, raw: unkn
   if (!v || v.toLowerCase() === "nobody") return NOBODY;
   if (v.toLowerCase() === "me") return { ownerType: "bot", ownerId: a.id, ownerLabel: a.label };
   const email = cleanEmail(v);
-  const p = email ? (await taskPeople(tx, ctx.tenantId)).find((x) => x.email.toLowerCase() === email) : undefined;
-  if (!p) throw new TaskInputError('The owner is "me", "nobody" or the email address of someone in this workspace');
-  return { ownerType: "person", ownerId: p.id, ownerLabel: p.name || p.email };
+  if (email) {
+    const p = (await taskPeople(tx, ctx.tenantId)).find((x) => x.email.toLowerCase() === email);
+    if (p) return { ownerType: "person", ownerId: p.id, ownerLabel: p.name || p.email };
+  } else {
+    const name = v.replace(/^@/, "").toLowerCase();
+    const found = (
+      await tx.select({ id: bots.id, name: bots.name }).from(bots).where(eq(bots.tenantId, ctx.tenantId))
+    ).filter((b) => b.name.toLowerCase() === name);
+    if (found.length === 1) return { ownerType: "bot", ownerId: found[0]!.id, ownerLabel: found[0]!.name };
+    if (found.length > 1) throw new TaskInputError(`More than one bot is called ${v}; give the card to a person`);
+  }
+  throw new TaskInputError(
+    'The owner is "me", "nobody", a bot\'s name or the email address of someone in this workspace',
+  );
 }
 
 const brief = (t: Task) => ({

@@ -3,7 +3,7 @@
  * server chooser and the approval card. The Rust side checks everything again (config.rs, approval.rs).
  */
 
-export type View = "choose" | "settings" | "link" | "local";
+export type View = "choose" | "settings" | "link" | "local" | "opening";
 export type Kind = "cloud" | "local" | "existing";
 
 export interface Server {
@@ -46,11 +46,13 @@ export function route(hash: string): { view: View; code?: string } {
   if (h === "local") return { view: "local" };
   if (h === "link") return { view: "link" };
   if (h.startsWith("link=")) return { view: "link", code: decodeURIComponent(h.slice(5)) };
+  // "Opening <server>…" while the server's first page loads (lib.rs open_main_at); the name is form-encoded.
+  if (h.startsWith("opening=")) return { view: "opening", code: decodeURIComponent(h.slice(8).replace(/\+/g, " ")) };
   return { view: "choose" };
 }
 
 export const CHOICES: { kind: Kind; title: string; says: string }[] = [
-  { kind: "cloud", title: "Inferazo Cloud", says: "Nothing to install." },
+  { kind: "cloud", title: "app.inferazo.com", says: "Hosted by us. Nothing to install." },
   { kind: "local", title: "This computer", says: "Your data stays on this computer." },
   { kind: "existing", title: "Existing server", says: "Connect to a server you or your team already run." },
 ];

@@ -44,7 +44,7 @@ This is the model shown as "This server" in the app. The setup wizard's model ch
 
 ## Mistral 5 Nano on an H100 (optional)
 
-Mistral 5 Nano is offered in the hosted trial through OpenRouter. An office can also run it itself:
+Mistral 5 Nano is offered on app.inferazo.com through OpenRouter. An office can also run it itself:
 
 - **Weights:** `mistralai/NemoChonk-Nano-95B-A7B-Preview` on Hugging Face: 95B parameters in all, 6.7B active per
   token (mixture of experts), FP8 with MXFP4 experts, 63 GB. It needs one H100 or H200 (80 GB or more); older cards

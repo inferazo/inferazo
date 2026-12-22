@@ -144,7 +144,8 @@ export default function BotEmail() {
         </div>
         {p.mode === "saas" ? (
           <p className="note">
-            On Inferazo Cloud addresses look like <code>bot-name.workspace@bots.inferazo.com</code>; nothing to set up.
+            On app.inferazo.com addresses look like <code>bot-name.workspace@bots.inferazo.com</code>; nothing to set
+            up.
           </p>
         ) : (
           <>

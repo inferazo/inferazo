@@ -1,3 +1,4 @@
+import { isCheckin } from "@inferazo/bots/checkins";
 import { mayUseBot, nextRoutineTime } from "@inferazo/bots/web";
 import { botApprovals, botRuns, bots, meetingSessions, routines, type Tx, withTenant } from "@inferazo/db";
 import { and, desc, eq, gte, inArray, or } from "drizzle-orm";
@@ -268,11 +269,14 @@ export async function calendarWeek(ctx: TenantContext, fromRaw?: string | null) 
         approval: a,
       });
     }
-    // Scheduled routines of bots this person may use: each run that falls in the week.
+    // Scheduled routines of bots this person may use: each run that falls in the week. Not first-week check-ins:
+    // they are an hourly schedule that posts only while the person is active (checkins.ts), so they filled the
+    // week with 24 "First-week check-ins" a day (seen live, 21 Dec 2026) without being appointments.
     const rs = await tx
       .select({
         id: routines.id,
         name: routines.name,
+        config: routines.config,
         trigger: routines.trigger,
         cron: routines.cron,
         nightOnly: routines.nightOnly,
@@ -287,7 +291,7 @@ export async function calendarWeek(ctx: TenantContext, fromRaw?: string | null) 
       .where(and(eq(routines.tenantId, ctx.tenantId), eq(routines.enabled, true), eq(routines.trigger, "schedule")))
       .limit(200);
     for (const r of rs) {
-      if (!(await mayUseBot(tx, ctx.tenantId, r, ctx.userId, ctx.role))) continue;
+      if (isCheckin(r) || !(await mayUseBot(tx, ctx.tenantId, r, ctx.userId, ctx.role))) continue;
       let t = nextRoutineTime(r, new Date(from.getTime() - 1));
       for (let n = 0; t && t < to && n < 30; n++) {
         entries.push({

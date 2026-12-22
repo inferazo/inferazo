@@ -27,6 +27,8 @@ describe("desktop app pages", () => {
     expect(route("#local")).toEqual({ view: "local" });
     expect(route("#link=izp1.abc%2D")).toEqual({ view: "link", code: "izp1.abc-" });
     expect(route("#anything")).toEqual({ view: "choose" });
+    expect(route("#opening=This+computer")).toEqual({ view: "opening", code: "This computer" });
+    expect(route("#opening=app.inferazo.com")).toEqual({ view: "opening", code: "app.inferazo.com" });
   });
 
   it("shows the exact command, its folder, the bot's reason and the server on the card", () => {

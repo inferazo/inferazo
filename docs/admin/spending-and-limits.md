@@ -11,8 +11,8 @@ invoices and the rest. Admins see everyone; members see only their own questions
   time zone.
 - **Filters (admins):** one bot, one person.
 - **Totals:** bot runs, model calls and tokens. On your own server also model (GPU) time and the cost of paid outside
-  models. On Inferazo Cloud, cost.
-- **Chart:** tokens per day on your own server, cost per day on Inferazo Cloud.
+  models. On app.inferazo.com, cost.
+- **Chart:** tokens per day on your own server, cost per day on app.inferazo.com.
 - **Tables:** by bot, by person (admins), and by model (source, calls, prompt tokens, answer tokens, model time,
   cost).
 - **Export CSV:** the same range, one line per day, bot, person and model.
@@ -42,15 +42,14 @@ Admins set limits at the bottom of the Usage page under **Set a limit**.
 
 Limits count dollars. On your own server local models cost nothing, so limits only count paid outside models.
 
-## Inferazo Cloud
+## On app.inferazo.com
 
-- **14 days** from when the workspace is made. After that requests answer 402 "Your 14-day trial has ended".
-- **$2 model spend cap** per workspace, fixed. Each model call reserves an estimate first and is settled at the cost
-  the provider reports. When the cap is reached, requests answer 402 "Spend cap reached" with the amounts (API code
-  `spend_cap_reached`). Settings and Usage show the meter.
-- Admins can add limits per bot or per person under the cap, but no workspace limit.
+- **The plan's monthly AI allowance**, plus any top-ups ([Cloud plans](../cloud-plans.md)). Each model call reserves
+  an estimate first and is settled at the cost the provider reports. When the allowance is used up, the bot stops and
+  says so, with a link to Settings → Plan & billing. Settings and Usage show the meter.
+- Admins can add limits per bot or per person under the allowance, but no workspace limit.
 - **Media per day** (UTC), per workspace: 10 pictures, 1 clip, 20 speech items. Each is also reserved against the
-  cap first.
+  allowance first.
 
 ## On your own server
 
@@ -75,9 +74,9 @@ also have their own daily caps: 20 sends and 50 calendar events by default.
 
 | Area            | Limit                                                                                                         |
 | --------------- | ------------------------------------------------------------------------------------------------------------- |
-| Triggers        | Trial: 10 runs an hour each (4 for a watched page). Own server: 60 an hour (120 for webhooks).                |
-| Bot email       | Incoming mail to one bot. Trial: 20 an hour. Own server: 200.                                                 |
-| Chat apps       | Messages per connection. Trial: 60 an hour, 20 from one person. Own server: 600 an hour, 120 from one person. |
+| Triggers        | Hosted: 10 runs an hour each (4 for a watched page). Own server: 60 an hour (120 for webhooks).                |
+| Bot email       | Incoming mail to one bot. Hosted: 20 an hour. Own server: 200.                                                 |
+| Chat apps       | Messages per connection. Hosted: 60 an hour, 20 from one person. Own server: 600 an hour, 120 from one person. |
 | API keys        | 1–600 requests a minute per key (default 60).                                                                 |
-| Agent computers | One task per workspace at a time; 30 steps; 15 minutes on your own server, 5 in the trial.                    |
+| Agent computers | One task per workspace at a time; 30 steps; 15 minutes on your own server, 5 when hosted.                    |
 | Code workspace  | 10 minutes and 60 model calls per task.                                                                       |

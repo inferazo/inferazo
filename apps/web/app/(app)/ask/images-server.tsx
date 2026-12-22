@@ -131,7 +131,7 @@ export function OnServerImages() {
       {mode === "onprem" ? (
         <WhereItRuns work="images" />
       ) : (
-        <p className="note">Made by Inferazo Cloud's own picture and video service, with open models.</p>
+        <p className="note">Made by Inferazo's own hosted picture and video service, with open models.</p>
       )}
       {err && <p className="err">{err}</p>}
       <div className="steps" role="tablist">
@@ -355,7 +355,7 @@ export function OnServerImages() {
               />
             </>
           ) : (
-            <p className="note">Inferazo Cloud uses its own media service.</p>
+            <p className="note">app.inferazo.com uses Inferazo's own media service.</p>
           )}
           <div className="card">
             <label className="check">

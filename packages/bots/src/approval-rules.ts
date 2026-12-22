@@ -75,7 +75,7 @@ export function effectiveMode(
 export function modeRefusal(mode: unknown, appMode: "saas" | "onprem"): string | null {
   if (!isApprovalMode(mode)) return "The approval mode must be ask, auto or never";
   if (mode === "never" && appMode === "saas")
-    return "Never ask is not available in the trial: risky actions are reviewed or wait for a person.";
+    return "Never ask is not available on app.inferazo.com: risky actions are reviewed or wait for a person.";
   return null;
 }
 

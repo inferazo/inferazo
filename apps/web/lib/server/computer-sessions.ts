@@ -324,6 +324,15 @@ export async function grantComputer(
   return bot;
 }
 
+/** Settings → the bot's panel → "Give it a computer": its own computer and its scope on it (admins). */
+export async function giveBotItsComputer(ctx: TenantContext, botId: string): Promise<void> {
+  requireAdmin(ctx);
+  assertRunsHere("computers");
+  const bot = await sessionBotRow(ctx, botId);
+  const { connector } = await ensureBotComputer(ctx, bot.id);
+  await grantComputer(ctx, bot, connector.handle, connector.id);
+}
+
 /** Allow-list for the session's desktop: the admin's list (both modes; the trial starts with TRIAL_ALLOW). */
 export async function allowList(tenantId: string): Promise<string[]> {
   return (await getComputerSettings(tenantId)).allow;
@@ -699,6 +708,13 @@ async function runSession(ctx: RunCtx, id: string, o: { handle: string; bot: { i
     // Inferazo Connect: browse through the computer of the person who asked, when they connected one and switched
     // "Route Bot's traffic through this computer" on (connect.ts); otherwise the server's own network.
     if (ip) await (await import("./connect")).applyRoute(tenantId, s.startedBy, ip);
+    // The browser opened the start page while it booted, before the egress proxy knew this desktop: that first load
+    // fails (ERR_TUNNEL_CONNECTION_FAILED, seen on the server 21 Dec, the task's recording opened on it). Open it again.
+    const startUrl = skill?.startUrl ?? fallbackUrl ?? (demo ? DEMO_HOME : "about:blank");
+    if (ip && startUrl !== "about:blank")
+      await (await deskRunner().session(containerId))
+        .call("open_url", { url: startUrl })
+        .catch((e) => ctx.log.warn("start page not reopened", { target_id: id, error: (e as Error).message }));
     poller = startFilesPoller(tenantId, id, containerId, ip, () => steps, actor);
     // Saved sessions (an install, paid plans): put this bot's sign-ins back before the task starts.
     if (await loginsOn(tenantId)) {

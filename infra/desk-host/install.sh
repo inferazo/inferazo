@@ -124,7 +124,10 @@ done
 install -d -o root -g izdesk -m 0750 "$VAR"
 install -d -o root -g root -m 0755 "$VAR/images"
 install -d -o izdesk -g izdesk -m 0750 "$VAR/homes" "$VAR/dl" "$VAR/log"
-install -d -o izdesk -g izdesk-api -m 0750 "$VAR/api"
+# setgid: the API socket the desk host makes here belongs to izdesk-api, the web container's group (apps/desk-host main.ts
+# also sets it). Without it the socket kept izdesk and the web app got EACCES (21 Dec 2026).
+install -d -o izdesk -g izdesk-api -m 2750 "$VAR/api"
+chmod 2750 "$VAR/api"
 install -d -o root -g root -m 0711 "$VAR/jail" "$VAR/jail/firecracker"
 install -d -o root -g root -m 0700 "$VAR/run"
 install -d -o root -g root -m 0755 "$OPT" "$ETC"

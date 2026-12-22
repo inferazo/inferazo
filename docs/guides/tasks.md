@@ -66,7 +66,7 @@ need approval waits in **Approvals** first, and the approval says what it would 
 Every change to a card, by a person or a bot, is in the [Activity log](../admin/activity-log.md) with the card's
 title and what changed, never its notes.
 
-## Trial and own server
+## Hosted and own server
 
-The board works the same on your own server and on Inferazo Cloud. In the trial, giving a card to a bot needs an
-active trial, like any other bot run, and the run counts against the spend cap.
+The board works the same on your own server and on app.inferazo.com. On app.inferazo.com, giving a card to a bot needs an
+active plan, like any other bot run, and the run counts against the plan's AI allowance.

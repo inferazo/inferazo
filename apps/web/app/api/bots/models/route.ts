@@ -60,7 +60,7 @@ export const GET = handle(async (req) => {
       // What "Workspace default" means here, in words.
       defaultLabel:
         cfg.mode === "saas"
-          ? `${modelLabel(cfg.openrouter.defaultModel)}, Inferazo Cloud's default`
+          ? `${modelLabel(cfg.openrouter.defaultModel)}, the hosted default`
           : cfg.localModel.model
             ? `${modelLabel(cfg.localModel.model)} on this server`
             : "This server's model",

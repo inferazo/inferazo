@@ -37,7 +37,7 @@ function ConnectorSettings() {
           </p>
           {saas ? (
             <p className="note">
-              Runs on your own server, not on Inferazo Cloud: shared folders on the server and other apps.
+              Runs on your own server, not on app.inferazo.com: shared folders on the server and other apps.
             </p>
           ) : (
             <p className="note">
@@ -197,8 +197,8 @@ export default function Settings() {
             <h3>Share pages by link</h3>
             <p className="note">
               People can share a page with someone outside the workspace through an unguessable link, with an optional
-              password and expiry{me.mode === "saas" ? " (in the trial, links last at most 14 days)" : ""}. Off: no new
-              links, and existing links stop opening.
+              password and expiry{me.mode === "saas" ? " (on app.inferazo.com, links last at most 14 days)" : ""}. Off:
+              no new links, and existing links stop opening.
             </p>
           </div>
           <label className="row" style={{ margin: 0, color: "var(--ink)" }}>

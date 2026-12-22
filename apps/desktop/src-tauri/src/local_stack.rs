@@ -67,6 +67,12 @@ pub fn compose_args(dir: &Path) -> Vec<String> {
         a.push("--env-file".into());
         a.push(ENV_FILE.into());
     }
+    // Bots' desktops on this computer need the computers profile (the desk image and the live-screen proxy, which the
+    // web app forwards /desk/ to). Without it a bot's computer never started on a desktop-app install (22 Dec 2026).
+    if desktops_here(dir) {
+        a.push("--profile".into());
+        a.push("computers".into());
+    }
     a.push("up".into());
     a.push("-d".into());
     a
@@ -87,6 +93,16 @@ pub fn local_url(dir: &Path) -> String {
 }
 
 /// Record where the bots' desktops run (DESKTOPS_PROVIDER=local|cloud) in the env file; other lines are kept.
+/// DESKTOPS_PROVIDER in the env file is local, or unset (the compose default is local).
+pub fn desktops_here(dir: &Path) -> bool {
+    let text = std::fs::read_to_string(dir.join(ENV_FILE)).unwrap_or_default();
+    text.lines()
+        .filter_map(|l| l.trim().strip_prefix("DESKTOPS_PROVIDER="))
+        .last()
+        .map(|v| v.trim().trim_matches('"') == "local")
+        .unwrap_or(true)
+}
+
 pub fn set_desktops(dir: &Path, choice: LocalDesktops) -> std::io::Result<()> {
     let p = dir.join(ENV_FILE);
     let text = std::fs::read_to_string(&p).unwrap_or_default();
@@ -135,7 +151,7 @@ mod tests {
         assert!(find_installs(home.path()).is_empty());
         std::fs::write(d.join(COMPOSE), "services: {}").unwrap();
         assert_eq!(find_installs(home.path()), vec![d.to_string_lossy().to_string()]);
-        assert_eq!(compose_args(&d), vec!["compose", "-f", COMPOSE, "up", "-d"]);
+        assert_eq!(compose_args(&d), vec!["compose", "-f", COMPOSE, "--profile", "computers", "up", "-d"]);
         assert_eq!(local_url(&d), "http://localhost:3000");
         std::fs::write(d.join(ENV_FILE), "A=1\nWEB_PORT=3300\n").unwrap();
         assert!(compose_args(&d).contains(&"--env-file".to_string()));
@@ -144,5 +160,8 @@ mod tests {
         set_desktops(&d, LocalDesktops::ThisComputer).unwrap();
         let env = std::fs::read_to_string(d.join(ENV_FILE)).unwrap();
         assert_eq!(env, "A=1\nWEB_PORT=3300\nDESKTOPS_PROVIDER=local\n");
+        assert!(compose_args(&d).contains(&"computers".to_string()));
+        set_desktops(&d, LocalDesktops::Cloud).unwrap();
+        assert!(!compose_args(&d).contains(&"computers".to_string()));
     }
 }

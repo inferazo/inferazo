@@ -5,7 +5,7 @@ For the person who runs the server, security reviewers, and developers who add s
 Inferazo stores a workspace's chats, bot conversations, memory, documents, files, recordings, meeting audio and
 transcripts, bot email and pages encrypted with a key that belongs to that workspace. A copy of the database, the
 files folder or a backup is unreadable without the key. The key can live in this server's key store (the default),
-in HashiCorp Vault or OpenBao, or, on the Team plan of Inferazo Cloud and on any self-hosted server, in the
+in HashiCorp Vault or OpenBao, or, on the Team plan of app.inferazo.com and on any self-hosted server, in the
 workspace's own Vault or OpenBao (bring your own key).
 
 Admins see the state and rotate keys in **Settings → Encryption**.
@@ -20,7 +20,7 @@ Protects against:
   with the workspace key. Once a workspace is deleted, its key is destroyed (crypto-shredding), so its data in older
   backups can never be opened again, even with the backup key.
 - **Someone at the hosting provider** who can read the disks or the database but not the running app's memory.
-- **With your own key** (bring your own key): Inferazo Cloud staff, and anyone who takes a copy of the hosted
+- **With your own key** (bring your own key): Inferazo staff, and anyone who takes a copy of the hosted
   database. The data keys are wrapped by a key in your Vault, which never leaves it. Revoke the token you gave and,
   within a minute, the server can no longer open the content.
 
@@ -73,7 +73,7 @@ operating system).
     with a key derived from the master key (`inferazo-byok`), never shown again. The server never creates, rotates
     or deletes the customer's key: they rotate it in their Vault, and "Rotate now" then re-wraps under its newest
     version. Unwrapped data keys are cached for 60 seconds, so revoking the token takes effect within a minute. On
-    Inferazo Cloud the Vault address must be https.
+    app.inferazo.com the Vault address must be https.
   - **A plugin** (`CONTENT_KEK=plugin`, `CONTENT_KEK_PLUGIN=/path/to/module.mjs`): a module whose default export
     makes a `KekProvider` (`packages/db/src/encryption/kek.ts`: `wrap`, `unwrap`, `rotate`, `rewrap`, `destroy`,
     `describe`). That is the way to use AWS KMS or Google Cloud KMS: `wrap` is KMS `Encrypt` with encryption
@@ -203,7 +203,7 @@ version are marked "not encrypted yet":
   from that moment, and the worker encrypts what is already stored in the background, with the same resumable job
   as a data key rotation. The app keeps working throughout (reads accept both plain and encrypted values).
   `CONTENT_ENCRYPTION_AUTO_MIGRATE=1` makes the worker start it for every such workspace itself.
-- **Inferazo Cloud:** on by default, with the server's master key, and existing workspaces are encrypted in the
+- **app.inferazo.com:** on by default, with the server's master key, and existing workspaces are encrypted in the
   background automatically.
 
 **Going back** (storing a workspace unencrypted) is possible only if the server's operator sets

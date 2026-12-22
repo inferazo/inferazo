@@ -3,12 +3,14 @@ import { sso } from "@better-auth/sso";
 import { loadConfig, log, SYSTEM_TENANT } from "@inferazo/core";
 import { getDb, invitation, logActivity, member, organization, user, withTenant } from "@inferazo/db";
 import * as schema from "@inferazo/db/schema";
+import { account, verification } from "@inferazo/db/schema";
 import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { APIError, createAuthMiddleware } from "better-auth/api";
 import { nextCookies } from "better-auth/next-js";
-import { magicLink, organization as organizationPlugin } from "better-auth/plugins";
+import { captcha, magicLink, organization as organizationPlugin } from "better-auth/plugins";
 import { and, asc, count, eq, gt, sql } from "drizzle-orm";
+import { desktopHandoff } from "./handoff";
 import { sendMail } from "./mail";
 import {
   afterRemoteSession,
@@ -28,6 +30,7 @@ import {
   provisionSsoMember,
   ssoTrust,
   tenantOfProviderId,
+  weakSignInRefusal,
 } from "./sso";
 
 export const ROLES = ["owner", "admin", "member"] as const;
@@ -46,6 +49,40 @@ export function passkeyRelyingParty(appUrl: string): { rpID: string; origin: str
   return { rpID: u.hostname, origin: u.origin };
 }
 
+/**
+ * Which sign-in methods this server offers besides email links, passkeys and SSO (read by the sign-in page):
+ * - Google: GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET (a Google Cloud OAuth client of type "Web application" with
+ *   the redirect URI <APP_URL>/api/auth/callback/google).
+ * - Email and password: on unless PASSWORD_SIGN_IN=0. A new address must be confirmed from its email first.
+ * - Cloudflare Turnstile on sign-up, password sign-in, email links and password resets: TURNSTILE_SITE_KEY and
+ *   TURNSTILE_SECRET_KEY. Off when unset (an office server without internet access cannot reach Cloudflare).
+ */
+export function signInOptions(): { google: boolean; password: boolean; turnstileSiteKey: string | null } {
+  return {
+    google: !!(process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET),
+    password: process.env.PASSWORD_SIGN_IN !== "0",
+    turnstileSiteKey: (process.env.TURNSTILE_SECRET_KEY && process.env.TURNSTILE_SITE_KEY) || null,
+  };
+}
+
+/** The endpoints Turnstile guards: everything that sends mail or tries a password. */
+export const CAPTCHA_ENDPOINTS = [
+  "/sign-up/email",
+  "/sign-in/email",
+  "/sign-in/magic-link",
+  "/request-password-reset",
+  "/send-verification-email",
+];
+
+/**
+ * A password set at sign-up before its email was confirmed is remembered here (identifier
+ * "unverified-password:<user id>", value: that password's hash) until the address is confirmed from the email we
+ * sent. If the address gets confirmed another way first (Google, an email link, SSO all mark it confirmed), that
+ * password was chosen by someone who never proved they own the address: it is removed at its first use, so nobody
+ * can sign up with someone else's email, wait for them to arrive by Google, and then sign in as them.
+ */
+const UNVERIFIED_PASSWORD = "unverified-password:";
+
 function build() {
   const cfg = loadConfig();
   const db = getDb(cfg.databaseUrl);
@@ -58,7 +95,43 @@ function build() {
     database: drizzleAdapter(db, { provider: "pg", schema }),
     // better-auth telemetry is off by default; pinned off here too (and BETTER_AUTH_TELEMETRY=0 in env files).
     telemetry: { enabled: false },
-    emailAndPassword: { enabled: false },
+    emailAndPassword: {
+      enabled: signInOptions().password,
+      requireEmailVerification: true,
+      minPasswordLength: 10,
+      maxPasswordLength: 128,
+      resetPasswordTokenExpiresIn: 60 * 60,
+      revokeSessionsOnPasswordReset: true,
+      sendResetPassword: async ({ user: u, url }) => {
+        await sendMail({
+          to: u.email,
+          subject: "Reset your Inferazo password",
+          text: `Set a new Inferazo password:\n\n${url}\n\nThe link works once and expires in an hour. If you did not ask for it, ignore this email: your password stays as it is.`,
+        });
+      },
+    },
+    emailVerification: {
+      sendOnSignUp: true,
+      sendOnSignIn: true,
+      autoSignInAfterVerification: true,
+      expiresIn: 60 * 60 * 24,
+      sendVerificationEmail: async ({ user: u, url }) => {
+        await sendMail({
+          to: u.email,
+          subject: "Confirm your email for Inferazo",
+          text: `Confirm this address to finish creating your Inferazo account:\n\n${url}\n\nThe link expires in 24 hours. If you did not sign up, ignore this email and no account is made for you.`,
+        });
+      },
+    },
+    socialProviders: signInOptions().google
+      ? {
+          google: {
+            clientId: process.env.GOOGLE_CLIENT_ID as string,
+            clientSecret: process.env.GOOGLE_CLIENT_SECRET as string,
+            prompt: "select_account",
+          },
+        }
+      : {},
     session: { expiresIn: 60 * 60 * 24 * 7, updateAge: 60 * 60 * 24 },
     advanced: { database: { generateId: () => crypto.randomUUID() } },
     // The SSO providers' own addresses (discovery, token, keys, userinfo) must be trusted for the plugin to call them.
@@ -123,6 +196,13 @@ function build() {
       "/sso/saml2/sp/metadata",
     ],
     plugins: [
+      // Always listed (a conditional entry loses the plugins' types); without keys it guards a path that never exists.
+      captcha({
+        provider: "cloudflare-turnstile",
+        secretKey: process.env.TURNSTILE_SECRET_KEY ?? "",
+        endpoints: signInOptions().turnstileSiteKey ? CAPTCHA_ENDPOINTS : ["/turnstile-is-off"],
+      }),
+      desktopHandoff(db),
       magicLink({
         expiresIn: 60 * 10,
         sendMagicLink: async ({ email, url }) => {
@@ -148,14 +228,9 @@ function build() {
         },
         organizationLimit: cfg.mode === "saas" ? 3 : 1,
         invitationExpiresIn: 60 * 60 * 48,
-        sendInvitationEmail: async (data) => {
-          await sendMail({
-            to: data.email,
-            tenantId: data.organization.id,
-            subject: `You're invited to ${data.organization.name} on Inferazo`,
-            text: `${data.inviter.user.email} invited you to ${data.organization.name} as ${data.role}.\n\nSign in with this email address at ${cfg.appUrl}/sign-in and accept the invitation at:\n${cfg.appUrl}/accept-invite?id=${data.id}\n`,
-          });
-        },
+        // No sendInvitationEmail here: better-auth runs that hook through runInBackgroundOrAwait, which logs and
+        // swallows a failure, so an invite whose email bounced (seen live: SMTP 550) still showed "Waiting to join".
+        // The invitations route sends it with sendInvitationMail and cancels the invitation when sending fails.
       }),
       passkey({
         rpID: rp.rpID,
@@ -210,6 +285,16 @@ function build() {
       },
       account: {
         create: {
+          after: async (a, ctx) => {
+            if (a.providerId !== "credential" || ctx?.path !== "/sign-up/email" || !a.password) return;
+            await db.delete(verification).where(eq(verification.identifier, UNVERIFIED_PASSWORD + a.userId));
+            await db.insert(verification).values({
+              id: crypto.randomUUID(),
+              identifier: UNVERIFIED_PASSWORD + a.userId,
+              value: a.password,
+              expiresAt: new Date(Date.now() + 1000 * 60 * 60 * 24 * 365 * 5),
+            });
+          },
           // An SSO identity may be linked to an existing person only if they belong to no workspace but the
           // provider's: a workspace's provider can never take over someone from another workspace.
           before: async (a) => {
@@ -238,6 +323,43 @@ function build() {
             if (ctx?.path?.startsWith("/magic-link")) {
               const refusal = await magicLinkRefusal(db, s.userId);
               if (refusal) throw new APIError("FORBIDDEN", { message: refusal });
+            }
+            // Passwords and Google follow the email link's rules.
+            const weak = ctx?.path?.startsWith("/callback/google")
+              ? ("Google" as const)
+              : ctx?.path === "/sign-in/email"
+                ? ("a password" as const)
+                : ctx?.path === "/verify-email"
+                  ? ("an email link" as const)
+                  : null;
+            if (weak) {
+              const refusal = await weakSignInRefusal(db, s.userId, weak);
+              if (refusal) throw new APIError("FORBIDDEN", { message: refusal });
+            }
+            if (ctx?.path === "/verify-email")
+              // The person who chose the password confirmed the address from our email: the password is theirs.
+              await db.delete(verification).where(eq(verification.identifier, UNVERIFIED_PASSWORD + s.userId));
+            if (ctx?.path === "/sign-in/email") {
+              const [mark] = await db
+                .select({ value: verification.value })
+                .from(verification)
+                .where(eq(verification.identifier, UNVERIFIED_PASSWORD + s.userId));
+              if (mark) {
+                await db.delete(verification).where(eq(verification.identifier, UNVERIFIED_PASSWORD + s.userId));
+                const [cred] = await db
+                  .select({ id: account.id, password: account.password })
+                  .from(account)
+                  .where(and(eq(account.userId, s.userId), eq(account.providerId, "credential")));
+                // Unchanged since sign-up (a reset sets a new one): it was never proved, so it goes.
+                if (cred && cred.password === mark.value) {
+                  await db.delete(account).where(eq(account.id, cred.id));
+                  log.warn("unconfirmed password removed", { tenant_id: SYSTEM_TENANT, user_id: s.userId });
+                  throw new APIError("FORBIDDEN", {
+                    message:
+                      "This password was set before the email address was confirmed, so it was removed. Use Forgot password to set a new one.",
+                  });
+                }
+              }
             }
             // Passkeys too where SSO is required; they do count as strong sign-in for admins.
             if (ctx?.path?.startsWith("/passkey/")) {
@@ -291,6 +413,10 @@ function signInMethod(path: string | undefined): Record<string, string> {
   if (path?.startsWith("/magic-link")) return { method: "magic_link" };
   if (path?.startsWith("/passkey/")) return { method: "passkey" };
   if (path?.startsWith("/sso/")) return { method: "sso" };
+  if (path?.startsWith("/callback/google")) return { method: "google" };
+  if (path === "/sign-in/email") return { method: "password" };
+  if (path === "/verify-email") return { method: "email_confirmation" };
+  if (path === "/desktop-handoff/redeem") return { method: "desktop_handoff" };
   return {};
 }
 
@@ -301,4 +427,22 @@ const g = globalThis as unknown as { __inferazoAuth?: Auth };
 export function getAuth(): Auth {
   if (!g.__inferazoAuth) g.__inferazoAuth = build();
   return g.__inferazoAuth;
+}
+
+/** The invitation email; throws when it cannot be sent (apps/web/app/api/admin/invitations/route.ts). */
+export async function sendInvitationMail(inv: {
+  id: string;
+  email: string;
+  role: string;
+  tenantId: string;
+  tenantName: string;
+  inviterEmail: string;
+}): Promise<void> {
+  const appUrl = loadConfig().appUrl;
+  await sendMail({
+    to: inv.email,
+    tenantId: inv.tenantId,
+    subject: `You're invited to ${inv.tenantName} on Inferazo`,
+    text: `${inv.inviterEmail} invited you to ${inv.tenantName} as ${inv.role}.\n\nSign in with this email address at ${appUrl}/sign-in and accept the invitation at:\n${appUrl}/accept-invite?id=${inv.id}\n`,
+  });
 }

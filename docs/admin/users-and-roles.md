@@ -58,5 +58,5 @@ There are no passwords. A session lasts 7 days and is refreshed once a day while
 
 ## Workspaces
 
-On your own server there is one workspace, made by the first person to sign in. On Inferazo Cloud anyone can make
+On your own server there is one workspace, made by the first person to sign in. On app.inferazo.com anyone can make
 a workspace (up to 3 per person).

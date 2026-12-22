@@ -113,7 +113,7 @@ export function openApiSpec(serverUrl: string) {
         post: {
           summary: "OpenAI-compatible chat completion",
           description:
-            "Uses the workspace's model (Inferazo Cloud: one of the two zero-data-retention models; on-prem: the Ask model). `stream: true` answers as server-sent events in OpenAI's chunk format. `use_workspace_documents: true` answers the last user message from the workspace's documents, with numbered citations (or says it is not in the documents).",
+            "Uses the workspace's model (app.inferazo.com: one of the two zero-data-retention models; on-prem: the Ask model). `stream: true` answers as server-sent events in OpenAI's chunk format. `use_workspace_documents: true` answers the last user message from the workspace's documents, with numbered citations (or says it is not in the documents).",
           tags: ["Chat"],
           "x-scope": "chat",
           requestBody: jsonBody({

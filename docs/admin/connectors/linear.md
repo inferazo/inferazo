@@ -47,9 +47,9 @@ person approves each one.
 A Linear OAuth app is registered in Linear for one callback address. A key made by your own Linear member works the
 same on any install, needs no app setup or review, and stays the office's own key.
 
-## Inferazo Cloud
+## On app.inferazo.com
 
-The connector works on Inferazo Cloud.
+The connector works on app.inferazo.com.
 
 ## Troubleshooting
 

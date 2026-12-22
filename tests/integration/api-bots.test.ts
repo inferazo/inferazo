@@ -167,7 +167,7 @@ describe("bots API", () => {
     await worker.drain();
     const msgs = (await A.json("GET", "/api/bots/rooms/general/messages")).messages;
     expect(msgs.map((m: any) => [m.authorType, m.authorName])).toEqual([
-      ["user", "sam@bots-a.example"],
+      ["user", "sam"],
       ["bot", "Mail Helper"],
     ]);
     expect(msgs[1].body).toContain("invoice 4471");
@@ -329,7 +329,7 @@ describe("chat room fixes", () => {
     const { messages, me } = await sam.json("GET", "/api/bots/rooms/general/messages");
     expect(me).toEqual({ id: expect.any(String), admin: false });
     const botMsg = messages.find((m: any) => m.authorType === "bot");
-    const annMsg = messages.find((m: any) => m.authorType === "user" && m.authorName === "ann@bots-a.example");
+    const annMsg = messages.find((m: any) => m.authorType === "user" && m.authorName === "ann");
     expect((await sam.del(`/api/bots/rooms/general/messages/${botMsg.id}`)).status).toBe(403);
     expect((await sam.del(`/api/bots/rooms/general/messages/${annMsg.id}`)).status).toBe(403);
     expect((await B.del(`/api/bots/rooms/general/messages/${mine.id}`)).status).toBe(404);

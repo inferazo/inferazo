@@ -115,7 +115,6 @@ fn open_main_at(app: &AppHandle, shared: &Shared, s: &Server, page: &str) {
     }
     let title = format!("Inferazo — {}", s.name);
     if let Some(w) = app.get_webview_window("main") {
-        // A different server: start a fresh window so its initialization script names the new origin.
         let same = w.url().map(|u| bridge::same_origin(&u, &s.url)).unwrap_or(false);
         if same {
             let _ = w.set_title(&title);
@@ -123,18 +122,72 @@ fn open_main_at(app: &AppHandle, shared: &Shared, s: &Server, page: &str) {
             let _ = w.set_focus();
             return;
         }
-        let _ = w.destroy();
     }
-    let _ = WebviewWindowBuilder::new(app, "main", WebviewUrl::External(url))
-        .title(&title)
-        .inner_size(1280.0, 840.0)
-        .min_inner_size(720.0, 520.0)
-        .initialization_script(&bridge::init_script(&s.url, server_api::VERSION, &server_api::platform()))
-        .build();
+    let _ = shared;
+    let (app, s) = (app.clone(), s.clone());
+    tauri::async_runtime::spawn(async move {
+        // This computer's server may be stopped: say so and offer Start (the "local" view) instead of an empty
+        // window. Seen on 22 Dec 2026: the window stayed blank with nothing to press.
+        if s.kind == ServerKind::Local && !server_api::check(&s.url, &[]).await.ok {
+            if let Some(w) = app.get_webview_window("main") {
+                let _ = w.hide();
+            }
+            open_home(&app, "local");
+            return;
+        }
+        // A different server: start a fresh window so its initialization script names the new origin. The old one
+        // must be gone first: building "main" while it still exists failed silently and left no window at all
+        // (switching servers from the menu closed the window, 22 Dec 2026).
+        if let Some(w) = app.get_webview_window("main") {
+            let _ = w.destroy();
+            for _ in 0..100 {
+                if app.get_webview_window("main").is_none() {
+                    break;
+                }
+                tokio::time::sleep(Duration::from_millis(20)).await;
+            }
+        }
+        // Until the server's first page has loaded the window would be empty (a busy server took a minute):
+        // the app's own window says "Opening…" and the server's window shows once its page is in.
+        let name: String = url::form_urlencoded::byte_serialize(s.name.as_bytes()).collect();
+        open_home(&app, &format!("opening={name}"));
+        let shown = Arc::new(std::sync::atomic::AtomicBool::new(false));
+        let on_load = shown.clone();
+        let built = WebviewWindowBuilder::new(&app, "main", WebviewUrl::External(url))
+            .title(&title)
+            .inner_size(1280.0, 840.0)
+            .min_inner_size(720.0, 520.0)
+            .visible(false)
+            .initialization_script(&bridge::init_script(&s.url, server_api::VERSION, &server_api::platform()))
+            .on_page_load(move |w, p| {
+                if p.event() == tauri::webview::PageLoadEvent::Finished
+                    && !on_load.swap(true, std::sync::atomic::Ordering::SeqCst)
+                {
+                    reveal_main(w.app_handle());
+                }
+            })
+            .build();
+        if let Err(e) = built {
+            eprintln!("main window: {e}");
+            open_home(&app, "choose");
+            return;
+        }
+        // A page that never finishes loading (a stuck request) still gets its window after a while.
+        tokio::time::sleep(Duration::from_secs(20)).await;
+        if !shown.swap(true, std::sync::atomic::Ordering::SeqCst) {
+            reveal_main(&app);
+        }
+    });
+}
+
+fn reveal_main(app: &AppHandle) {
+    if let Some(w) = app.get_webview_window("main") {
+        let _ = w.show();
+        let _ = w.set_focus();
+    }
     if let Some(h) = app.get_webview_window("home") {
         let _ = h.hide();
     }
-    let _ = shared;
 }
 
 /// The approval card window. `focus`: only when the person opened it (menu, tray); a new request shows it in front
@@ -1003,6 +1056,15 @@ fn open_desktop_settings(app: AppHandle, webview: tauri::Webview, state: S<'_>) 
     Ok(())
 }
 
+/// The server's page asked to open one of its own pages in the system browser: Google sign-in, which refuses embedded
+/// app windows (desktop handoff, packages/auth/src/handoff.ts).
+#[tauri::command]
+fn open_in_browser(app: AppHandle, webview: tauri::Webview, state: S<'_>, path: String) -> Result<(), String> {
+    let s = bridge_server(&webview, &state)?;
+    let u = bridge::browser_url(&s.url, &path).ok_or("Only this server's own pages can be opened")?;
+    app.opener().open_url(u.as_str(), None::<&str>).map_err(|e| e.to_string())
+}
+
 // ---------------------------------------------------------------------------------------------------------------
 
 fn handle_deep_link(app: &AppHandle, url: &str) {
@@ -1068,6 +1130,7 @@ pub fn run() {
             desktop_pair,
             desktop_status,
             open_desktop_settings,
+            open_in_browser,
         ])
         .setup(|app| {
             let config_dir = app.path().app_config_dir()?;

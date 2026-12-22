@@ -117,13 +117,13 @@ export async function cloudCall(
   try {
     r = await fetch(`${link.url}/api/cloud-desk/v1${path}`, init);
   } catch (e) {
-    throw new HttpError(503, `Inferazo Cloud did not answer: ${(e as Error).message.slice(0, 120)}`, "cloud_down");
+    throw new HttpError(503, `app.inferazo.com did not answer: ${(e as Error).message.slice(0, 120)}`, "cloud_down");
   }
   if (!r.ok) {
     const j = (await r.json().catch(() => null)) as { error?: string; code?: string } | null;
     throw new HttpError(
       r.status === 401 ? 409 : r.status,
-      j?.error ?? `Inferazo Cloud answered ${r.status}`,
+      j?.error ?? `app.inferazo.com answered ${r.status}`,
       j?.code ?? "cloud_error",
     );
   }
@@ -191,7 +191,7 @@ export async function linkCloud(ctx: TenantContext, b: { cloudUrl?: unknown; cod
     });
     const j = (await r.json().catch(() => null)) as any;
     if (!r.ok)
-      throw new HttpError(r.status === 402 ? 402 : 400, j?.error ?? `Inferazo Cloud answered ${r.status}`, j?.code);
+      throw new HttpError(r.status === 402 ? 402 : 400, j?.error ?? `app.inferazo.com answered ${r.status}`, j?.code);
     out = j;
   } catch (e) {
     if (e instanceof HttpError) throw e;
@@ -206,7 +206,7 @@ export async function linkCloud(ctx: TenantContext, b: { cloudUrl?: unknown; cod
         cloudUrl: url,
         linkId: out.linkId,
         tokenEnc,
-        accountName: String(out.accountName ?? "Inferazo Cloud").slice(0, 120),
+        accountName: String(out.accountName ?? "app.inferazo.com").slice(0, 120),
         useCloud: true,
         linkedBy: ctx.userId,
       })
@@ -216,7 +216,7 @@ export async function linkCloud(ctx: TenantContext, b: { cloudUrl?: unknown; cod
           cloudUrl: url,
           linkId: out.linkId,
           tokenEnc,
-          accountName: String(out.accountName ?? "Inferazo Cloud").slice(0, 120),
+          accountName: String(out.accountName ?? "app.inferazo.com").slice(0, 120),
           useCloud: true,
           linkedBy: ctx.userId,
           linkedAt: new Date(),
@@ -237,7 +237,7 @@ export async function chooseDesktops(ctx: TenantContext, b: { useCloud?: unknown
   if (typeof b.useCloud === "boolean") set.useCloud = b.useCloud;
   if (typeof b.keepSignIns === "boolean") set.keepSignIns = b.keepSignIns;
   if (!r && (set.useCloud || set.keepSignIns))
-    throw new HttpError(409, "Link an Inferazo Cloud account first", "not_linked");
+    throw new HttpError(409, "Link an app.inferazo.com account first", "not_linked");
   if (r && Object.keys(set).length)
     await withTenant(db(), ctx.tenantId, (tx) =>
       tx.update(cloudDeskAccounts).set(set).where(eq(cloudDeskAccounts.tenantId, ctx.tenantId)),

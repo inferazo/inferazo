@@ -49,7 +49,7 @@ export function BackupModels(p: { saas: boolean }) {
           When the main model for a use takes too long, has a server error, is rate limited or answers with nothing, the
           next backup is tried, in order. The answer says which model replied.{" "}
           {p.saas
-            ? "The trial's backups are its other open models (zero-retention providers only)."
+            ? "On app.inferazo.com the backups are its other open models (zero-retention providers only)."
             : "Only models allowed for the use are offered: a cloud source appears only where OpenRouter is allowed for that use."}
         </p>
         {err && <p className="err">{err}</p>}

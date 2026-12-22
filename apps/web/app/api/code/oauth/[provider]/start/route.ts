@@ -21,7 +21,7 @@ export const GET = handle(async (req, { params }: { params: Promise<{ provider: 
   const cfg = loadConfig();
   const q = new URL(req.url).searchParams;
   if (cfg.mode === "saas" && q.get("ack") !== "1")
-    throw new HttpError(400, "Read and accept the hosted-trial notice first", "notice_required");
+    throw new HttpError(400, "Read and accept the notice about your code first", "notice_required");
   const nonce = newNonce();
   const state = signState(
     {

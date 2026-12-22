@@ -34,7 +34,7 @@ export async function runMigrations(opts: { ownerUrl: string; appUser: string; a
     await c2.query(readFileSync(path.join(here, "rls.sql"), "utf8"));
     await c2.query(readFileSync(path.join(here, "functions.sql"), "utf8"));
     await c2.query(
-      `GRANT EXECUTE ON FUNCTION claim_bot_job(), claim_due_routines(integer), expire_bot_approvals(), expire_form_requests(),
+      `GRANT EXECUTE ON FUNCTION claim_bot_job(), claim_bot_job(text[]), claim_due_routines(integer), expire_bot_approvals(), expire_form_requests(),
         bot_run_by_token(text), due_scribe_audio(), expired_uploads(), expired_live_sessions(), purge_activity_log(), verify_activity_log(),
         due_activity_forwards(), routine_by_hook(text), push_tenants(), bot_address_lookup(text),
         botmail_imap_tenants(), scim_user_blocked(text), chat_connection_tenant(text),

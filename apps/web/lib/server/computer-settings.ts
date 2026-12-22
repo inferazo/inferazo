@@ -228,7 +228,7 @@ export async function saveComputerSettings(ctx: TenantContext, body: Record<stri
 
   if (body.allowInternal !== undefined) {
     if (trial && body.allowInternal === true)
-      throw new HttpError(403, "Inferazo Cloud opens public sites only", "public_sites_only");
+      throw new HttpError(403, "app.inferazo.com opens public sites only", "public_sites_only");
     next.allowInternal = body.allowInternal === true;
     if (next.allowInternal !== cur.allowInternal) changed.allowInternal = next.allowInternal;
   }
@@ -263,7 +263,7 @@ export async function saveComputerSettings(ctx: TenantContext, body: Record<stri
   if (body.sites !== undefined) {
     if (body.sites !== "open" && body.sites !== "list") throw new HttpError(400, 'sites is "open" or "list"');
     if (trial && body.sites !== "open")
-      throw new HttpError(403, "Inferazo Cloud's computers open public websites", "fixed_in_trial");
+      throw new HttpError(403, "Computers on app.inferazo.com open public websites only", "fixed_in_trial");
     next.sites = body.sites;
     if (next.sites !== cur.sites) changed.sites_mode = next.sites;
   }
@@ -290,7 +290,7 @@ export async function saveComputerSettings(ctx: TenantContext, body: Record<stri
       throw new HttpError(
         400,
         trial
-          ? `Inferazo Cloud allows files up to ${cap} MB`
+          ? `app.inferazo.com allows files up to ${cap} MB`
           : `Files up to ${cap / 1024} GB (${cap.toLocaleString("en-GB")} MB)`,
         "file_too_big",
       );
@@ -311,7 +311,7 @@ export async function saveComputerSettings(ctx: TenantContext, body: Record<stri
     if (!Number.isInteger(n) || n < 1 || n > max)
       throw new HttpError(
         400,
-        `${k} is a whole number from 1 to ${max}${caps ? " on your plan" : trial ? " on Inferazo Cloud" : ""}`,
+        `${k} is a whole number from 1 to ${max}${caps ? " on your plan" : trial ? " on app.inferazo.com" : ""}`,
         "bad_limit",
       );
     next[k] = n;
@@ -323,7 +323,7 @@ export async function saveComputerSettings(ctx: TenantContext, body: Record<stri
         403,
         caps
           ? `Your plan's Library holds ${caps.libraryGb} GB`
-          : `Inferazo Cloud's Library holds ${TRIAL_LIBRARY_GB} GB`,
+          : `The Library on app.inferazo.com holds ${TRIAL_LIBRARY_GB} GB`,
         "fixed_in_trial",
       );
     const gb = Number(body.libraryQuotaGb);

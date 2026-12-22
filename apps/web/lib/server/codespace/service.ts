@@ -347,7 +347,7 @@ export async function connectRepo(
   const provider = String(b.provider ?? "") as Forge;
   if (provider !== "github" && provider !== "gitlab") throw new HttpError(400, "Provider must be github or gitlab");
   if (loadConfig().mode === "saas" && b.acknowledged !== true && !o.oauthToken)
-    throw new HttpError(400, "Read and accept the hosted-trial notice first", "notice_required");
+    throw new HttpError(400, "Read and accept the notice about your code first", "notice_required");
   const pasted = typeof b.token === "string" && b.token.trim() ? b.token.trim() : null;
   if (pasted && (pasted.length > 400 || /\s/.test(pasted))) throw new HttpError(400, "That does not look like a token");
   const tok: ForgeToken | null = o.oauthToken ?? (pasted ? { kind: "pat", token: pasted } : null);
@@ -788,7 +788,8 @@ export async function terminalLog(ctx: TenantContext, id: string) {
 
 /** One command a person runs in the sandbox (Terminal tab; installs only: Inferazo Cloud shows the log only). */
 export async function runCommand(ctx: TenantContext, id: string, commandRaw: unknown) {
-  if (loadConfig().mode === "saas") throw new HttpError(403, "Inferazo Cloud shows the terminal log only", "log_only");
+  if (loadConfig().mode === "saas")
+    throw new HttpError(403, "app.inferazo.com shows the terminal log only", "log_only");
   const command = String(commandRaw ?? "").trim();
   if (!command || command.length > 2000) throw new HttpError(400, "Type a command");
   await withTenant(db(), ctx.tenantId, async (tx) => {

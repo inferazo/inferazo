@@ -299,7 +299,8 @@ export async function observe(ctx: TenantContext, id: string) {
 
 /** For the gateway's opener: the running desktop of a "computer" connector, looked up in the record's own tenant. */
 export async function deskForRecord(record: ConnectorRecord): Promise<DeskSession> {
-  if (!runsHere("computers")) throw new Error("Agent computers run on the office's own server, not on Inferazo Cloud");
+  if (!runsHere("computers"))
+    throw new Error("Agent computers run on the office's own server, not on app.inferazo.com");
   const id = String(record.config.computerId ?? "");
   const [r] = await withTenant(db(), record.tenantId, (tx) =>
     tx

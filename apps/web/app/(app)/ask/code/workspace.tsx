@@ -2,6 +2,7 @@
 import { TerminalView } from "@inferazo/terminal/react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { AnswerMarkdown } from "@/lib/answer-markdown";
 import { api, fmtDate } from "@/lib/client";
 import { askConfirm } from "@/lib/in-page-dialog";
 import { NewProjectDialog, PrDialog, PreviewSettingsDialog, RepoPicker } from "./dialogs";
@@ -627,7 +628,7 @@ export function Workspace({ info }: { info: Info }) {
                   key={item.m.id}
                   className={`${s.msg} ${item.m.role === "user" ? s.user : item.m.role === "agent" ? s.agent : s.system}`}
                 >
-                  {item.m.content}
+                  {item.m.role === "agent" ? <AnswerMarkdown text={item.m.content} /> : item.m.content}
                 </div>
               ) : (
                 <div key={`st-${item.taskId}`} className={s.steps}>
@@ -662,7 +663,11 @@ export function Workspace({ info }: { info: Info }) {
             )}
             {live && (
               <div>
-                {live.draft ? <div className={`${s.msg} ${s.agent}`}>{live.draft}</div> : null}
+                {live.draft ? (
+                  <div className={`${s.msg} ${s.agent}`}>
+                    <AnswerMarkdown text={live.draft} streaming />
+                  </div>
+                ) : null}
                 <div className={s.thinking} title={live.thinking}>
                   {live.thinking ? `Thinking: ${live.thinking.replace(/\s+/g, " ").slice(-160)}` : "Working…"}
                 </div>
@@ -710,9 +715,10 @@ export function Workspace({ info }: { info: Info }) {
               disabled={project?.status !== "ready"}
               onChange={(e) => setPrompt(e.target.value)}
               onKeyDown={(e) => {
-                if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) {
+                // Enter sends, as in Ask; Shift+Enter is a new line. Not while an input method is composing.
+                if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) {
                   e.preventDefault();
-                  void send();
+                  if (prompt.trim() && !running) void send();
                 }
               }}
             />
@@ -984,7 +990,7 @@ export function Workspace({ info }: { info: Info }) {
                   ? d?.sandbox.running && !running
                     ? "Type a command and press Enter; it runs in the project's sandbox (10 minutes at most)."
                     : "Commands can be typed when the sandbox is running and the agent is not."
-                  : "Inferazo Cloud shows what ran in the sandbox; typing commands is for installs on your own server."}
+                  : "app.inferazo.com shows what ran in the sandbox; typing commands is for installs on your own server."}
               </p>
               <h3 style={{ fontSize: 13 }}>Commands</h3>
               <TerminalView

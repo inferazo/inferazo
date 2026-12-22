@@ -275,7 +275,7 @@ export class CreateGateway implements McpGateway {
               gte(creationVersions.createdAt, since),
             ),
           );
-        if ((r?.n ?? 0) >= perDay) throw new Error(`the trial's ${perDay} drafts a day are used; try tomorrow`);
+        if ((r?.n ?? 0) >= perDay) throw new Error(`today's ${perDay} drafts are used; try tomorrow`);
       }
       const size = str(args.size, 20);
       const options: Record<string, unknown> = {

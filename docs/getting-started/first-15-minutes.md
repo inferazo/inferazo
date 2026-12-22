@@ -1,6 +1,6 @@
 # Your first 15 minutes
 
-For the first person in a new workspace: the owner of a fresh server, or someone starting a trial.
+For the first person in a new workspace: the owner of a fresh server, or someone starting a workspace on app.inferazo.com.
 
 You will make the workspace, give it a model, ask a question about a document, make a bot and invite a colleague.
 
@@ -15,7 +15,7 @@ On your own server the first person to sign in becomes the owner, and there is o
 
 ## 2. Give it a model (3 minutes)
 
-- **Hosted trial:** nothing to do. The trial comes with its models.
+- **app.inferazo.com:** nothing to do. It comes with its models.
 - **Own server:** open **Admin → Setup wizard** (`/setup`). It checks the hardware, recommends a model setup, and runs a test. Model sources are managed in **Settings → Model sources** (`/settings/models`).
 
 Details: [Setup wizard and acceptance report](../admin/setup-and-acceptance.md), [Model sources](../admin/model-sources.md), [Models for self-hosting](../self-hosting/models.md).

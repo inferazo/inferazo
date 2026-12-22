@@ -101,6 +101,8 @@ describe("the desk host process", () => {
   it("resets the VMs at start and listens only on unix sockets, with the API socket group-only", () => {
     expect(existsSync(apiSock), logs).toBe(true);
     expect(statSync(apiSock).mode & 0o777).toBe(0o660);
+    // Same group as its directory (izdesk-api on the server), not the process's primary group.
+    expect(statSync(apiSock).gid).toBe(statSync(path.dirname(apiSock)).gid);
     expect(statSync(viewSock).mode & 0o777).toBe(0o666);
     expect(requests[0]).toEqual({ op: "reset" });
     expect(logs).toMatch(/"slots":4/);

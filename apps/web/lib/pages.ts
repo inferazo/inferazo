@@ -436,7 +436,7 @@ export const PAGES: PageDef[] = [
     group: "Admin",
     adminOnly: true,
     milestone: "M1",
-    summary: "Workspace settings: trial and spend, prompt-text logging, connectors.",
+    summary: "Workspace settings: plan and spend, prompt-text logging, connectors.",
   },
   {
     key: "billing",
@@ -447,7 +447,7 @@ export const PAGES: PageDef[] = [
     milestone: "M2",
     built: true,
     summary:
-      "Inferazo Cloud: your plan, this month's AI usage and computer-hours, top-ups, invoices, cancel; export and delete the workspace.",
+      "On app.inferazo.com: your plan, this month's AI usage and computer-hours, top-ups, invoices, cancel; export and delete the workspace.",
   },
   {
     key: "modelsources",

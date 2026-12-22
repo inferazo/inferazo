@@ -48,7 +48,7 @@ export function assertCreate(): void {
     throw new HttpError(
       403,
       loadConfig().mode === "saas"
-        ? "Create is not switched on on Inferazo Cloud."
+        ? "Create is not switched on at app.inferazo.com."
         : "Create is not set up on this server yet (the render image is missing).",
       "create_off",
     );
@@ -333,7 +333,7 @@ async function assertUnderDaily(tx: Tx, w: Who) {
   if ((r?.n ?? 0) >= limits.perDay)
     throw new HttpError(
       429,
-      `The trial allows ${limits.perDay} drafts and changes a day per workspace, and today's are used. Try again tomorrow (UTC).`,
+      `app.inferazo.com allows ${limits.perDay} drafts and changes a day per workspace, and today's are used. Try again tomorrow (UTC).`,
       "daily_limit",
     );
 }
@@ -749,7 +749,7 @@ export async function saveCreateSettings(ctx: TenantContext, b: Record<string, u
   if (b.concurrency !== undefined) {
     const n = Math.floor(Number(b.concurrency));
     if (!(n >= 1 && n <= maxConcurrency())) throw new HttpError(400, `Renders at once: 1 to ${maxConcurrency()}`);
-    if (loadConfig().mode === "saas" && n !== 1) throw new HttpError(400, "Inferazo Cloud makes one at a time");
+    if (loadConfig().mode === "saas" && n !== 1) throw new HttpError(400, "app.inferazo.com makes one at a time");
     conf.concurrency = n;
   }
   if (b.narration !== undefined) conf.narration = b.narration === true;

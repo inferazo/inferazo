@@ -209,7 +209,7 @@ export function assertUnderLimit(kind: TrialKind, used: UsedToday, l: TrialLimit
   if (have + n > max) {
     throw new HttpError(
       429,
-      `The trial allows ${max} ${what} a day per workspace, and today's are used. Try again tomorrow (UTC).`,
+      `app.inferazo.com allows ${max} ${what} a day per workspace, and today's are used. Try again tomorrow (UTC).`,
       "daily_limit",
     );
   }
@@ -224,7 +224,7 @@ export async function reserve(tenantId: string, usd: number, what: string): Prom
       const left = Math.max(0, e.capUsd - e.spentUsd);
       throw new HttpError(
         402,
-        `${what} costs about $${usd.toFixed(2)} and this trial has $${left.toFixed(2)} of its $${e.capUsd.toFixed(2)} left.`,
+        `${what} costs about $${usd.toFixed(2)} and this workspace has $${left.toFixed(2)} of its $${e.capUsd.toFixed(2)} AI allowance left.`,
         "spend_cap_reached",
       );
     }
@@ -266,7 +266,7 @@ async function logGeneration(
         model: e.model.id,
         costUsd: Number(e.costUsd.toFixed(6)),
         status: e.status,
-        via: e.model.provider === "kie" ? "kie.ai (Inferazo Cloud)" : "OpenRouter (Inferazo Cloud)",
+        via: e.model.provider === "kie" ? "kie.ai (hosted)" : "OpenRouter (hosted)",
         ...(e.n ? { n: e.n } : {}),
       },
       model: e.model.id,
@@ -281,7 +281,7 @@ const MAX_PROMPT = 2000;
 /** One picture or one clip per call (the trial keeps it small). */
 export async function startTrialMedia(ctx: TenantContext, b: { kind: string; prompt: string; size: string }) {
   if (b.kind !== "image" && b.kind !== "video") {
-    throw new HttpError(400, "The trial makes pictures and short clips; edits run on your own server");
+    throw new HttpError(400, "app.inferazo.com makes pictures and short clips; edits run on your own server");
   }
   const kind: TrialKind = b.kind;
   const prompt = String(b.prompt ?? "").trim();

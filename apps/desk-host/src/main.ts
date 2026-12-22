@@ -1,4 +1,4 @@
-import { chmodSync, existsSync, mkdirSync, unlinkSync } from "node:fs";
+import { chmodSync, chownSync, existsSync, mkdirSync, statSync, unlinkSync } from "node:fs";
 import path from "node:path";
 import { viewKey } from "@inferazo/desk";
 import { Alerts } from "./alerts.ts";
@@ -60,7 +60,10 @@ const api = createDeskHostApi({
   egressSocket: env.DESK_EGRESS_CONTROL_SOCKET ?? "/run/inferazo-desk-egress/control.sock",
 });
 api.listen(sock, () => {
-  // The web container reaches it through the group izdesk-api (compose group_add); nobody else may.
+  // The web container reaches it through the group izdesk-api (compose group_add); nobody else may. The socket is made
+  // with the process's primary group (izdesk), so give it the api directory's group (izdesk-api, which the unit adds as
+  // a supplementary group). Until 21 Dec 2026 it kept izdesk and the web app got EACCES: no bot computer could start.
+  chownSync(sock, process.getuid?.() ?? -1, statSync(path.dirname(sock)).gid);
   chmodSync(sock, 0o660);
   console.log(
     JSON.stringify({ tenant_id: "-", service: "desk-host", msg: "listening", socket: sock, ...vms.status() }),

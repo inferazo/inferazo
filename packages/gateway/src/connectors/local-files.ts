@@ -68,7 +68,7 @@ class LocalFiles implements ConnectorInstance {
 
   private root?: string;
   private async base(): Promise<string> {
-    if (this.d.mode === "saas") throw new Error("Server folders are not available on Inferazo Cloud");
+    if (this.d.mode === "saas") throw new Error("Server folders are not available on app.inferazo.com");
     this.root ??= await checkRoot(this.d.config.root, this.d.env);
     return this.root;
   }

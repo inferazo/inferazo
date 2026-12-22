@@ -308,7 +308,7 @@ describe("addresses and settings", () => {
 
   it("Inferazo Cloud stays off unless the operator switches it on with a webhook secret", () => {
     expect(botMailUnavailable("onprem", {})).toBeNull();
-    expect(botMailUnavailable("saas", {})).toContain("not switched on on Inferazo Cloud");
+    expect(botMailUnavailable("saas", {})).toContain("not switched on at app.inferazo.com");
     expect(botMailUnavailable("saas", { BOTMAIL_IN_SAAS: "1" })).toBeTruthy();
     expect(botMailUnavailable("saas", { BOTMAIL_IN_SAAS: "1", RESEND_INBOUND_WEBHOOK_SECRET: "whsec_x" })).toBeNull();
     expect(botMailSettings({ enabled: true }, "saas", {}).enabled).toBe(false);

@@ -289,7 +289,7 @@ function cleanConfig(kind: string, c: Record<string, unknown> | undefined): Reco
         config.allowPlain === true &&
         process.env.GATEWAY_ALLOW_PRIVATE_HOSTS !== "1"
       ) {
-        throw new Error("Inferazo Cloud only connects to mail servers over TLS");
+        throw new Error("app.inferazo.com only connects to mail servers over TLS");
       }
       return { ...v, allowPlain: config.allowPlain === true, allowSend: config.allowSend === true };
     } catch (e) {

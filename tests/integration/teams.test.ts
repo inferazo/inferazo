@@ -6,7 +6,7 @@ import pg from "pg";
 import { afterAll, beforeAll, describe, expect, inject, it } from "vitest";
 import { T } from "./env";
 import { type FakeAgentLlm, startFakeAgentLlm, toolResults } from "./fake-agent-llm";
-import { type Client, newTenant } from "./helpers";
+import { type Client, newTenant, openRunRows } from "./helpers";
 
 /**
  * Bots working together (saas, over HTTP, with an in-process worker on the same database): a coordinator in a group
@@ -36,7 +36,10 @@ const drain = async () => {
   for (let i = 0; i < 10 && (await worker.drain()) > 0; i++);
 };
 const runs = async (bot: string) =>
-  (await owner.query("select * from bot_runs where bot_id = $1 order by created_at", [id[bot]])).rows;
+  openRunRows(
+    app.db,
+    (await owner.query("select * from bot_runs where bot_id = $1 order by created_at", [id[bot]])).rows,
+  );
 
 beforeAll(async () => {
   ({ c: A, tenantId: tenantA } = await newTenant(base, outbox, "ann@teams-a.example", "Teams A"));

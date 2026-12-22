@@ -341,7 +341,7 @@ export function SignUpCard({
           <b>{info?.existing ? `Sign in to ${site} instead?` : `Create an account on ${site}?`}</b>
           <span className="note">
             {trial
-              ? "Accounts are made on your own server, not in the trial"
+              ? "Accounts are made on your own server, not on app.inferazo.com"
               : info?.existing
                 ? info.existing === "vault"
                   ? "A login for it is in the Vault"
@@ -466,7 +466,7 @@ export function SignInCard({
         <span className="bp-signin-body">
           <b>Sign in to {site}</b>
           <span className="note">
-            Vault · {trial ? "Sign-ins run on your own server, not in the trial" : "Opens a secure form"}
+            Vault · {trial ? "Sign-ins run on your own server, not on app.inferazo.com" : "Opens a secure form"}
           </span>
         </span>
         {open && canAct && !trial && state !== "signed_in" && (

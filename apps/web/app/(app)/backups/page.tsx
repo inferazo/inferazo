@@ -65,7 +65,7 @@ export default function Backups() {
       <h1>Backups</h1>
       <p className="note">
         {saas
-          ? "Inferazo Cloud's server is backed up by Inferazo. Here you can also make your own encrypted export of this workspace; only your key opens it. The last 3 are kept."
+          ? "Inferazo backs up the server behind app.inferazo.com. Here you can also make your own encrypted export of this workspace; only your key opens it. The last 3 are kept."
           : d.config.hour === null
             ? `Backups go to ${d.config.target}, encrypted with a key only your admins hold. No nightly schedule yet.`
             : `Nightly at ${String(d.config.hour).padStart(2, "0")}:00 to ${d.config.target}, encrypted with a key only your admins hold.`}

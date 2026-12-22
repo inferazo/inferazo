@@ -387,7 +387,7 @@ export async function startRun(ctx: TenantContext): Promise<{ id: string }> {
           key: "load",
           label: `People at once before answers slow past ${LOAD_LIMIT_S} s`,
           score: null,
-          value: "not measured on Inferazo Cloud (shared model provider); measured on your server",
+          value: "not measured on app.inferazo.com (shared model provider); measured on your server",
           pass: null,
         });
       }
@@ -476,7 +476,7 @@ export function reportHtml(r: typeof acceptanceRuns.$inferSelect, workspace: str
     )
     .join("");
   const d = r.detail as Record<string, unknown>;
-  const where = d.mode === "saas" ? "Inferazo Cloud" : "this office's server";
+  const where = d.mode === "saas" ? "app.inferazo.com" : "this office's server";
   const when = r.createdAt.toLocaleString("en-GB", { dateStyle: "long", timeStyle: "short", timeZone: "UTC" });
   const table = (title: string, intro: string, head: string[], body: string) =>
     body

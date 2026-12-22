@@ -46,7 +46,7 @@ export default function Report() {
       <h1>Acceptance report{last ? `: ${statusTitle(last.status)}` : ""}</h1>
       <p className="note">
         {last
-          ? `Run ${fmtDate(last.createdAt)} on ${mode === "saas" ? "Inferazo Cloud" : "this server"} · model ${last.model ?? "—"}`
+          ? `Run ${fmtDate(last.createdAt)} on ${mode === "saas" ? "app.inferazo.com" : "this server"} · model ${last.model ?? "—"}`
           : "Run the acceptance test with the model Ask uses: invoice fields, answers with citations, refusals, planted attacks, load and a backup check."}
       </p>
       {err && <p className="err">{err}</p>}
@@ -63,7 +63,7 @@ export default function Report() {
       </div>
       <p className="note" style={{ marginTop: 12 }}>
         The cases are bundled samples (invented invoices and documents), so the run uses none of the office's data.
-        {mode === "saas" ? " Model calls count towards the trial's spend cap (a run is about 15 short calls)." : ""}
+        {mode === "saas" ? " Model calls count towards your plan's AI allowance (a run is about 15 short calls)." : ""}
       </p>
       {runs.length > 1 && (
         <>

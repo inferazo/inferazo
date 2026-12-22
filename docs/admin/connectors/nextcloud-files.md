@@ -58,9 +58,9 @@ unless an approval rule says otherwise.
 
 Under **Spaces that may use it** you can limit the folder to some spaces.
 
-## Inferazo Cloud
+## On app.inferazo.com
 
-Works on Inferazo Cloud with a Nextcloud on a public `https` address. `http://` and private or local addresses are
+Works on app.inferazo.com with a Nextcloud on a public `https` address. `http://` and private or local addresses are
 refused, when you connect and again on every call.
 
 ## Troubleshooting

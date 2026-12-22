@@ -17,7 +17,7 @@ import pg from "pg";
 import { afterAll, beforeAll, describe, expect, inject, it } from "vitest";
 import { T } from "./env";
 import { type FakeAgentLlm, fn, startFakeAgentLlm, toolResults } from "./fake-agent-llm";
-import { type Client, inviteLink, newTenant, signIn } from "./helpers";
+import { type Client, inviteLink, newTenant, openRunRows, signIn } from "./helpers";
 
 /**
  * Every bot searches the web, and bots ask each other (18 Dec 2026), on the hosted-trial server with an in-process
@@ -55,7 +55,10 @@ const drain = async () => {
   for (let i = 0; i < 12 && (await worker.drain()) > 0; i++);
 };
 const runs = async (bot: string) =>
-  (await owner.query("select * from bot_runs where bot_id = $1 order by created_at", [id[bot]])).rows;
+  openRunRows(
+    app.db,
+    (await owner.query("select * from bot_runs where bot_id = $1 order by created_at", [id[bot]])).rows,
+  );
 async function dm(c: Client, bot: string) {
   return (await c.json("GET", `/api/bots/${id[bot]}/dm`)).room.slug as string;
 }

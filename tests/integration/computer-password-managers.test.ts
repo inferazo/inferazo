@@ -45,7 +45,7 @@ describe("saas: no password managers on Inferazo Cloud", () => {
       token: "t",
     });
     expect(r.status).toBe(403);
-    expect((await r.json()).error).toMatch(/paid plans and your own server/);
+    expect((await r.json()).error).toMatch(/Pro and Team plans and with your own server/);
   });
 });
 

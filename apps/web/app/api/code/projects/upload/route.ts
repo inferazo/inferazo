@@ -16,7 +16,7 @@ export const POST = handle(async (req) => {
   });
   const { loadConfig } = await import("@inferazo/core");
   if (loadConfig().mode === "saas" && fd.get("acknowledged") !== "1")
-    throw new HttpError(400, "Read and accept the hosted-trial notice first", "notice_required");
+    throw new HttpError(400, "Read and accept the notice about your code first", "notice_required");
   const file = fd.get("file");
   if (!(file instanceof File)) throw new HttpError(400, "Attach a .zip file");
   if (file.size > zipLimitBytes())

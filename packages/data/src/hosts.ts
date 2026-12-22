@@ -39,7 +39,7 @@ export async function pinHost(
   if (mode !== "saas") return isIP(h) ? { address: h } : { address: h, servername: h };
   const refused = () =>
     new HostRefused(
-      `${h} is a private or local address. Inferazo Cloud only connects to databases on the public internet; upload a file instead, or use Inferazo on your own server.`,
+      `${h} is a private or local address. app.inferazo.com only connects to databases on the public internet; upload a file instead, or use Inferazo on your own server.`,
     );
   if (isIP(h)) {
     if (isPrivateAddress(h)) throw refused();

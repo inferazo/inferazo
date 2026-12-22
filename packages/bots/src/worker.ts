@@ -108,6 +108,14 @@ export class BotWorker {
     if (this.timer) clearTimeout(this.timer);
   }
 
+  /**
+   * The job kinds this worker runs, as one Postgres array literal ("{run,resume,scribe}"). A JS array in Drizzle's sql
+   * template becomes a list of separate parameters ("($1, $2)::text[]"), which Postgres rejects, so no job was claimed.
+   */
+  private kindsLiteral(): string {
+    return `{${["run", "resume", ...Object.keys(this.o.handlers ?? {})].join(",")}}`;
+  }
+
   private async claim() {
     const r = await this.o.db.execute<{
       id: string;
@@ -115,7 +123,7 @@ export class BotWorker {
       kind: string;
       ref_id: string;
       attempts: number;
-    }>(sql`select * from claim_bot_job()`);
+    }>(sql`select * from claim_bot_job(${this.kindsLiteral()}::text[])`);
     const j = r.rows[0];
     return j ? { id: j.id, tenantId: j.tenant_id, kind: j.kind, refId: j.ref_id, attempts: j.attempts } : null;
   }

@@ -4,7 +4,8 @@
 //! selected server's). Approving This computer requests is never reachable from here: that is the app's own window.
 
 /// The commands the server's pages may call (the remote capability lists exactly these).
-pub const REMOTE_COMMANDS: &[&str] = &["desktop_info", "desktop_pair", "desktop_status", "open_desktop_settings"];
+pub const REMOTE_COMMANDS: &[&str] =
+    &["desktop_info", "desktop_pair", "desktop_status", "open_desktop_settings", "open_in_browser"];
 
 pub fn init_script(origin: &str, version: &str, platform: &str) -> String {
     let o = serde_json::to_string(origin).unwrap();
@@ -24,7 +25,8 @@ pub fn init_script(origin: &str, version: &str, platform: &str) -> String {
     info: function () {{ return call("desktop_info"); }},
     status: function () {{ return call("desktop_status"); }},
     pair: function (code) {{ return call("desktop_pair", {{ code: String(code) }}); }},
-    openSettings: function () {{ return call("open_desktop_settings"); }}
+    openSettings: function () {{ return call("open_desktop_settings"); }},
+    openInBrowser: function (path) {{ return call("open_in_browser", {{ path: String(path) }}); }}
   }});
   document.documentElement.setAttribute("data-desktop", "1");
 }})();"#
@@ -34,6 +36,16 @@ pub fn init_script(origin: &str, version: &str, platform: &str) -> String {
 /// Is this page (its URL) the selected server's? Bridge commands refuse every other origin.
 pub fn same_origin(page: &url::Url, server: &str) -> bool {
     page.origin().ascii_serialization() == server
+}
+
+/// `open_in_browser`: a path on the server's own origin only (the desktop sign-in page, /sign-in/desktop?h=...), never
+/// another site, so a server page cannot make the app open arbitrary addresses.
+pub fn browser_url(server: &str, path: &str) -> Option<url::Url> {
+    if !path.starts_with('/') || path.starts_with("//") || path.contains('\\') {
+        return None;
+    }
+    let u = url::Url::parse(&format!("{server}{path}")).ok()?;
+    same_origin(&u, server).then_some(u)
 }
 
 #[cfg(test)]
@@ -47,6 +59,20 @@ mod tests {
         assert!(s.contains("Object.freeze"));
         let evil = init_script("https://a\"};alert(1)//", "0", "x");
         assert!(evil.contains(r#""https://a\"};alert(1)//""#));
+    }
+
+    #[test]
+    fn opens_only_the_servers_own_pages() {
+        let s = "https://a.example.com";
+        assert_eq!(
+            browser_url(s, "/sign-in/desktop?h=abc").unwrap().as_str(),
+            "https://a.example.com/sign-in/desktop?h=abc"
+        );
+        assert!(browser_url(s, "https://evil.net/").is_none());
+        assert!(browser_url(s, "//evil.net/").is_none());
+        assert!(browser_url(s, "/\\evil.net").is_none());
+        assert!(browser_url(s, "@evil.net/").is_none());
+        assert!(browser_url(s, ".evil.net/").is_none());
     }
 
     #[test]

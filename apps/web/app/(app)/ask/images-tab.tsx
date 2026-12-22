@@ -39,7 +39,7 @@ export function ImagesTab() {
     <>
       <OnYourServer
         what="Describe a picture or a 5-second clip, pick a model, and the server's GPU makes it; the gallery keeps the workspace's pictures."
-        why={mode === "saas" ? "Pictures aren't switched on on Inferazo Cloud." : "No picture service is set up yet."}
+        why={mode === "saas" ? "Pictures aren't switched on at app.inferazo.com." : "No picture service is set up yet."}
       />
       <OpenModelSamples />
       <h3>Models on an install</h3>
@@ -137,7 +137,7 @@ function TrialImages({ d }: { d: any }) {
             {busy ? "Starting…" : kind === "video" ? `Make a ${t.limits.videoSeconds}-second clip` : "Make a picture"}
           </button>
           <span className="note">
-            {left} of {max} left today · about ${m.estimateUsd.toFixed(2)} of the trial's budget each ·{" "}
+            {left} of {max} left today · about ${m.estimateUsd.toFixed(2)} of your AI allowance each ·{" "}
             {kind === "video" ? "takes a few minutes" : "takes a few seconds"}
           </span>
         </div>

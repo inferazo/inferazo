@@ -11,7 +11,7 @@ export function OnYourServer(p: { what: string; why: string; children?: React.Re
       <p className="note">{p.why}</p>
       {p.children}
       <p className="note">
-        On Inferazo Cloud this page shows what you get; on an install it works with the office's own hardware.{" "}
+        On app.inferazo.com this page shows what you get; on an install it works with the office's own hardware.{" "}
         <a href="https://inferazo.com/contact.html" target="_blank" rel="noreferrer">
           Book an install
         </a>

@@ -116,7 +116,7 @@ describe("saas: code workspace", () => {
     ({ c: B } = await newTenant(base, outbox, "bob@cws-b.example", "Workspace B"));
     const info = await A.json("GET", "/api/code/workspace");
     expect(info).toMatchObject({ enabled: true, mode: "saas", terminal: "log" });
-    expect(info.notice.warning).toMatch(/^This is a Inferazo Cloud\. Code you connect is processed by /);
+    expect(info.notice.warning).toMatch(/^On app\.inferazo\.com, code you connect is processed by /);
     expect(info.templates.map((t: any) => t.key).sort()).toEqual(["fastapi", "nextjs", "react-vite", "static"]);
     const page = await A.get("/ask/code");
     expect(page.status).toBe(200);

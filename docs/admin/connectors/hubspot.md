@@ -51,9 +51,9 @@ connector's page. With the sign-in, **Sign in again** afterwards so HubSpot gran
 for only when Allow changes is on). Then give each bot **read and act** under **Bots that may use it**. Deleting
 always waits for a person; other changes follow the bot's approval settings (see [Approvals](../approvals.md)).
 
-## Inferazo Cloud
+## On app.inferazo.com
 
-The connector works on Inferazo Cloud (HubSpot is a public service).
+The connector works on app.inferazo.com (HubSpot is a public service).
 
 ## Troubleshooting
 

@@ -72,7 +72,7 @@ export function ComputerSettingsCard(p: {
         One site per line, as many as you need: intranet.example.com, or *.example.com for every subdomain. The demo
         portal is always open. Everything else is blocked.{" "}
         {L.mode === "saas"
-          ? "Inferazo Cloud opens public sites only: internal names, private addresses and our own services are refused, and addresses are checked again when the computer connects."
+          ? "Hosted Inferazo opens public sites only: internal names, private addresses and our own services are refused, and addresses are checked again when the computer connects."
           : "Office sites on internal names or private addresses need “Allow internal sites”."}
       </p>
       <textarea

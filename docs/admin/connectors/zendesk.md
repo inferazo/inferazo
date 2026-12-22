@@ -51,9 +51,9 @@ Each change follows the approval rules: the app's own approval setting, else the
 otherwise. A common setup is **Ask every time** for the app, or an Ask-first rule on `reply_to_ticket` only. See
 [Approvals](../approvals.md).
 
-## Inferazo Cloud
+## On app.inferazo.com
 
-The connector runs on Inferazo Cloud too. What bots read and write passes through Inferazo Cloud and Zendesk's servers.
+The connector runs on app.inferazo.com too. What bots read and write passes through app.inferazo.com and Zendesk's servers.
 
 ## Troubleshooting
 

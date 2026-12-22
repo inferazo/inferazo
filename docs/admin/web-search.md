@@ -14,7 +14,7 @@ API key. They are tried first, and SearXNG stays the fallback. See [Search servi
 **Settings → Allow web search** (on by default). Off: the switches disappear from Ask.
 
 On your own server, SearXNG comes with the install (`searxng` and `search-egress`). An admin can point Ask at another
-SearXNG instead: **Your own SearXNG (optional)**, for example `http://searxng:8080`. On Inferazo Cloud Inferazo's own
+SearXNG instead: **Your own SearXNG (optional)**, for example `http://searxng:8080`. On app.inferazo.com Inferazo's own
 SearXNG is used.
 
 The switches show in Ask when web search is allowed and there is something to search with: a SearXNG, or at least
@@ -74,9 +74,9 @@ How they are used:
 
 What each company does with the queries it receives is set by your agreement with that company, not by Inferazo.
 
-### On your own server and in the trial
+### On your own server and on app.inferazo.com
 
-|                        | On your own server                                                       | On Inferazo Cloud                     |
+|                        | On your own server                                                       | On app.inferazo.com                   |
 | ---------------------- | ------------------------------------------------------------------------ | ------------------------------------- |
 | Whose key              | Yours                                                                    | Yours                                 |
 | Switching a service on | Stays off until an admin confirms that search queries go to that company | On as soon as it is added             |
@@ -119,7 +119,7 @@ so with no service switched on it reaches nothing. A workspace's searches only e
 
 A call to a hosted search service may take up to 20 seconds and asks for up to 8 results.
 
-Bots: at most 6 searches and 8 pages per run, and per workspace 300 searches and pages an hour on Inferazo Cloud
+Bots: at most 6 searches and 8 pages per run, and per workspace 300 searches and pages an hour on app.inferazo.com
 (3,000 on your own server, `BOT_WEB_PER_HOUR`). Each is logged as `bot.web.search` or `bot.web.read` with the bot's
 name and, for a search, how many calls went to each service.
 

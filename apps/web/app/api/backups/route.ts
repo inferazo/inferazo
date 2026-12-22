@@ -64,7 +64,7 @@ export const POST = handle(async (req) => {
 export const PATCH = handle(async (req) => {
   const ctx = await requireTenant(req, ADMIN_ROLES);
   if (loadConfig().mode === "saas") {
-    throw new HttpError(400, "Inferazo Cloud keeps your last 3 exports; there is no schedule to set");
+    throw new HttpError(400, "app.inferazo.com keeps your last 3 exports; there is no schedule to set");
   }
   const b = await readJson<{ hour?: unknown; keep?: unknown }>(req);
   const patch: Record<string, unknown> = {};

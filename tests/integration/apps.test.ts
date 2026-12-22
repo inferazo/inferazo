@@ -42,7 +42,7 @@ describe("the Apps catalog", () => {
       expect(cats.has(c), c).toBe(true);
     const gl = r.cards.find((c: any) => c.id === "google");
     expect(gl).toMatchObject({ how: "ours", licence: "Apache-2.0" });
-    expect(gl.dataLabel).toMatch(/^Trial: .*Google.*don't use real client data/i);
+    expect(gl.dataLabel).toMatch(/^What bots read or send with Gmail.*passes through app\.inferazo\.com/i);
     const bw = r.cards.find((c: any) => c.id === "bitwarden");
     expect(bw).toMatchObject({ how: "planned", licence: "GPL-3.0" });
     expect(bw.connectHref).toBeUndefined();

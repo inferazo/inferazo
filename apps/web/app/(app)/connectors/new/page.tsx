@@ -364,7 +364,7 @@ function ImapForm({ saas }: { saas: boolean }) {
       <p className="note">
         For offices that run their own mail server, or personal accounts with an app password.
         {saas
-          ? " On Inferazo Cloud the mail is read over an encrypted connection to our server."
+          ? " On app.inferazo.com the mail is read over an encrypted connection to our server."
           : " With the mail server and Inferazo both in the office, the mail stays in the building."}
       </p>
       {err && <p className="err">{err}</p>}

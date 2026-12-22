@@ -221,7 +221,7 @@ describe("status", () => {
     expect(s.kpis.answersToday).toBe(0);
     expect(s.connectors).toEqual([]);
     expect(s.host).toBeNull();
-    expect(s.hostHidden).toMatch(/Inferazo Cloud/);
+    expect(s.hostHidden).toMatch(/app\.inferazo\.com/);
     expect(s.cloudOn).toBe(false);
     expect(s.versions.app).toBe("0.1.0");
   });

@@ -31,10 +31,10 @@ install. Models outside this list are not offered even if your service has them.
 Pictures of named real people are off by default. An admin can switch on **Allow pictures of named real people**
 in the Images settings. The check catches prompts that name a person; it is a guard, not a guarantee.
 
-## Inferazo Cloud
+## On app.inferazo.com
 
-The trial has two tabs, **Picture** and **Short video**, one result at a time; editing a picture is not part of the
-trial. Pictures (Z-Image Turbo, Apache-2.0) and clips (LTX 2.5 Fast, 6 seconds at 720p; open weights under
+It has two tabs, **Picture** and **Short video**, one result at a time; editing a picture runs on your own
+server. Pictures (Z-Image Turbo, Apache-2.0) and clips (LTX 2.5 Fast, 6 seconds at 720p; open weights under
 Lightricks' community licence, which is not an OSI licence) are made through kie.ai, a third-party API: kie keeps the
 files for 14 days and its logs for 2 months, and its terms let it use what you send to run and improve its service
 without saying whether that includes training. Limits: 10 pictures and 1 clip a day per workspace (the day is counted

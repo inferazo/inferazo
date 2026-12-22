@@ -48,13 +48,12 @@ describe("Inferazo Cloud media through kie.ai and OpenRouter", () => {
     expect((await A.json("GET", "/api/me")).createAvailable).toBe(false);
   });
 
-  it("the Images tab shows the trial state with its label and warning", async () => {
+  it("the Images tab shows the Cloud models with their label and no trial warning", async () => {
     const r = await A.json("GET", "/api/media");
     expect(r.runsHere).toBe(false);
-    expect(r.trial.warning).toBe("Trial only: don't use real client data here.");
-    expect(r.trial.image.label).toMatch(
-      /^Trial preview: made by Z-Image Turbo \(open weights, Apache-2\.0\) via kie\.ai/,
-    );
+    // There is no free trial: paid workspaces saw "Trial only", so the warning is gone (86850fc).
+    expect(r.trial.warning).toBeUndefined();
+    expect(r.trial.image.label).toMatch(/^Made by Z-Image Turbo \(open weights, Apache-2\.0\) via kie\.ai/);
     expect(r.trial.limits).toMatchObject({ imagesPerDay: 10, videosPerDay: 1 });
   });
 
@@ -67,7 +66,7 @@ describe("Inferazo Cloud media through kie.ai and OpenRouter", () => {
     );
     const i = await item(A, ids[0]);
     expect(i.status).toBe("ready");
-    expect(i.label).toMatch(/Trial preview: made by Z-Image Turbo/);
+    expect(i.label).toMatch(/^Made by Z-Image Turbo/);
     // Served from our own storage: the item never carries kie's URL.
     expect(JSON.stringify(i)).not.toMatch(/kie-files/);
     const f = await A.get(`/api/media/${ids[0]}/file`);
@@ -91,7 +90,7 @@ describe("Inferazo Cloud media through kie.ai and OpenRouter", () => {
       kind: "image",
       costUsd: 0.004,
       status: "ready",
-      via: "kie.ai (Inferazo Cloud)",
+      via: "kie.ai (hosted)",
     });
     expect(Number(log.rows[0].cost_usd)).toBeCloseTo(0.004, 6);
   });
@@ -101,7 +100,7 @@ describe("Inferazo Cloud media through kie.ai and OpenRouter", () => {
     await owner.query("update tenant_settings set spent_usd = 1.9 where tenant_id = $1", [tenantA]);
     const capped = await A.post("/api/media", { kind: "video", prompt: "Steam over a cup of tea", size: "16:9" });
     expect(capped.status).toBe(402);
-    expect((await capped.json()).error).toMatch(/A clip costs about \$0\.33 and this trial has \$0\.10/);
+    expect((await capped.json()).error).toMatch(/A clip costs about \$0\.33 and this workspace has \$0\.10/);
     await owner.query("update tenant_settings set spent_usd = 0 where tenant_id = $1", [tenantA]);
 
     const { ids } = await A.json(

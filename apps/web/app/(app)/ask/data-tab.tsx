@@ -198,7 +198,7 @@ function AddSource({ info, onAdded }: { info: Info; onAdded: (s: Source) => void
           <p className="note">
             Use a database user that can only read.{" "}
             {info.mode === "saas"
-              ? "Inferazo Cloud connects to databases on the public internet only, always over an encrypted connection."
+              ? "Hosted Inferazo connects to databases on the public internet only, always over an encrypted connection."
               : "The connection is made from your office's server."}
           </p>
           <label>

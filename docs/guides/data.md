@@ -20,7 +20,7 @@ What you add is yours until you tick **Everyone in the workspace can ask it ques
 workspace** later). Under **Tables and columns** you can see what was found; **Read the tables again** refreshes it
 after the database changes. **Remove** deletes the source, its uploaded file and its saved questions.
 
-On Inferazo Cloud you can upload files and connect databases that are on the public internet, always over an
+On app.inferazo.com you can upload files and connect databases that are on the public internet, always over an
 encrypted connection. A database inside a private network needs Inferazo on your own server.
 
 ## Asking

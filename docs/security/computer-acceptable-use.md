@@ -18,7 +18,7 @@ the code does today (Dec 2026); where a rule is an approximation, it says so. Th
   contact forms, follow or connection requests: a form sent or a send-type button pressed) counts against two limits
   per bot per day (UTC):
 
-  | Limit                                | Own server (default, most) | Hosted trial (default, most) |
+  | Limit                                | Own server (default, most) | Hosted (default, most)       |
   | ------------------------------------ | -------------------------- | ---------------------------- |
   | Sends per bot per day                | 40, up to 1,000            | 10, up to 10                 |
   | Sends to one recipient or page a day | 3, up to 20                | 3, up to 3                   |
@@ -36,7 +36,7 @@ the code does today (Dec 2026); where a rule is an approximation, it says so. Th
   is opened, as a person's own instruction. The check covers addresses the bot opens directly; it does not follow
   every link a click leads to. (`packages/desk/src/robots.ts`; the egress proxy fetches the file under the
   desktop's own site rules.)
-- **No private networks.** In the hosted trial a computer opens public websites only: private, loopback,
+- **No private networks.** On app.inferazo.com a computer opens public websites only: private, loopback,
   link-local and cloud-metadata addresses, our own services and the workspace's blocked sites are refused at the
   egress proxy, by the address it is about to connect to. On your own server the same applies unless an admin allows
   internal sites. (docs/computers.md, "Sites the computer may open".)
@@ -44,7 +44,7 @@ the code does today (Dec 2026); where a rule is an approximation, it says so. Th
   in is held until a person approves it (or a rule an admin set lets it go). Payments and purchases, card or bank
   numbers, password and security changes and closing an account always ask, whatever the rules. (docs/admin/
   approvals.md.)
-- **No saved logins in the hosted trial.** The trial's computers keep files between tasks but never browser
+- **No saved logins on app.inferazo.com.** Hosted computers keep files between tasks but never browser
   sign-ins or passwords; on your own server, saved sign-ins are per bot and encrypted.
 - **No orders from web pages.** Words on pages, PDFs and files are data, not instructions. When a page carries
   instructions meant for AI agents the bot does not follow them and tells the person. This is a model behaviour
@@ -57,10 +57,10 @@ the code does today (Dec 2026); where a rule is an approximation, it says so. Th
   once.
 - **Recordings and logs.** Every task is recorded (a video in the workspace's storage) with its steps, and every
   step, approval, refused send and limit hit is in the activity log (`computer.action`, `computer.approval_asked`,
-  `computer.send_limited`, …). The activity log keeps 14 days in the hosted trial and 1 year by default on your own
-  server. In the hosted trial each screenshot goes to an open model through OpenRouter's zero-data-retention
+  `computer.send_limited`, …). The activity log keeps 14 days on app.inferazo.com and 1 year by default on your own
+  server. On app.inferazo.com each screenshot goes to an open model through OpenRouter's zero-data-retention
   providers; on your own server it stays there.
-- **Hosted trial clean-up.** A trial computer unused for 14 days is deleted with its files and snapshots.
+- **Hosted clean-up.** A hosted computer unused for 14 days is deleted with its files and snapshots.
 
 ## What you may not use it for
 

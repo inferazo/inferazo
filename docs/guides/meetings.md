@@ -3,7 +3,7 @@
 For people who want notes from Teams, Zoom or Jitsi meetings, and admins who switch it on.
 
 **Ask → Scribe → Meeting bot** opens **Meeting notes** (`/ask/scribe/meetings`). It runs on your own server, with the
-`computers` profile running (see [Profiles](../self-hosting/profiles.md)). It is not part of Inferazo Cloud: the
+`computers` profile running (see [Profiles](../self-hosting/profiles.md)). It is not part of app.inferazo.com: the
 page says so there.
 
 ## Switch it on (admins)
@@ -87,7 +87,7 @@ update on first contact with a real meeting.
 
 For meetings organised in your own Microsoft 365, Inferazo can read the transcript or recording that Teams itself
 made, after the meeting. Nothing joins the meeting. This does not need the meeting bot or the `computers` profile.
-On Inferazo Cloud it runs only where the operator has switched Meetings on.
+On app.inferazo.com it runs only where the operator has switched Meetings on.
 
 It has been tested against stand-ins for Microsoft's services, not yet against a real Microsoft 365 tenant.
 

@@ -4,6 +4,7 @@ import {
   kieTrialLabel,
   modelLabel,
   trialPreviewLabel,
+  VAULT_TRIAL_PRIVACY,
   vaultPrivacy,
   whereItRuns,
 } from "../lib/privacy";
@@ -12,6 +13,11 @@ describe("privacy wording", () => {
   it("names models plainly", () => {
     expect(modelLabel("qwen/qwen4-35b-a3b")).toBe("Qwen4");
     expect(modelLabel("google/gemma-4-26b-a4b-it")).toBe("Gemma 4");
+    expect(modelLabel("deepseek/deepseek-v4.1-flash-1214")).toBe("DeepSeek V4.1 Flash");
+    expect(modelLabel("moonshotai/kimi-k3.1-pro")).toBe("Kimi K3.1 Pro");
+    expect(modelLabel("moonshotai/kimi-k3")).toBe("Kimi K3");
+    expect(modelLabel("google/gemma-4-31b-it")).toBe("Gemma 4 31B");
+    expect(modelLabel("mistralai/mistral-5-flash")).toBe("Mistral 5 Flash");
     expect(modelLabel("mistralai/mistral-5-nano")).toBe("Mistral 5 Nano");
     expect(modelLabel("openai/gpt-audio-mini")).toBe("GPT Audio Mini");
   });
@@ -59,8 +65,13 @@ describe("kie.ai trial labels", () => {
     expect(l).not.toMatch(/zero.data.retention|private|complian/i);
   });
   it("the trial's vault note does not claim Contacts are not kept", () => {
+    expect(VAULT_TRIAL_PRIVACY).not.toMatch(/secrets, contacts/);
+    expect(VAULT_TRIAL_PRIVACY).toContain("Your contact list (Contacts) is kept as usual");
+  });
+
+  it("paid Inferazo Cloud plans are told the vault is kept there, not that it runs only on your own server", () => {
     const v = vaultPrivacy("saas");
-    expect(v).not.toMatch(/secrets, contacts/);
-    expect(v).toContain("Your contact list (Contacts) is kept in the trial");
+    expect(v).toContain("kept on app.inferazo.com");
+    expect(v).not.toMatch(/not on app\.inferazo\.com|Inferazo Cloud|trial/);
   });
 });

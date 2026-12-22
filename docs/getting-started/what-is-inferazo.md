@@ -5,9 +5,9 @@ For anyone deciding whether Inferazo fits their office, and new people who want 
 Inferazo is a private AI workspace for an office. People ask questions about the office's own documents, and bots do routine work: sorting mail, reading invoices, writing notes, filling in web portals. It runs in one of two ways:
 
 - **On your own server.** The software and an open-source model run on a machine in your office or your own cloud account. Your files and questions stay there.
-- **As a hosted trial.** A 14-day workspace on our server, to try the product before you install it.
+- **Hosted, at app.inferazo.com.** A workspace on our server, on a monthly or yearly plan, with nothing to install.
 
-[Trial or own server](trial-or-own-server.md) compares the two.
+[Hosted or own server](trial-or-own-server.md) compares the two.
 
 ## What is in it
 

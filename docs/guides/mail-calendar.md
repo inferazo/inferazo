@@ -27,7 +27,7 @@ One week at a time, in your own time zone. Use the arrows or **This week**. Each
 | Waiting for approval | A bot wants to add this event. Approve or discard it on the card.     |
 | A bot's routine      | A scheduled routine of a bot you may use runs at this time.           |
 
-## Trial and own server
+## Hosted and own server
 
-Both pages work the same on Inferazo Cloud and on your own server, with whatever mailboxes and calendars are
+Both pages work the same on app.inferazo.com and on your own server, with whatever mailboxes and calendars are
 connected.

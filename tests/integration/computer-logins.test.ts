@@ -37,7 +37,7 @@ describe("saas: no saved logins on Inferazo Cloud", () => {
     ] as const) {
       const r = await c.req(m, p, b);
       expect(r.status, `${m} ${p}`).toBe(403);
-      expect((await r.json()).error).toMatch(/paid plans and your own server/);
+      expect((await r.json()).error).toMatch(/Pro and Team plans and with your own server|paid plans and your own server/);
     }
     // Removing is always allowed (a workspace that left a paid plan can still clear what it saved): 404 here.
     expect((await c.req("DELETE", "/api/computers/logins/x")).status).toBe(404);

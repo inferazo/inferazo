@@ -23,13 +23,13 @@ export const WHATS_NEW: Release[] = [
     date: "December 2026",
     items: [
       "Ask has tabs for chat, Scribe, voice, images and code, and can chat without your documents when an admin allows it.",
-      "On Inferazo Cloud you can make real pictures, short clips and speech with open-weight models.",
+      "On app.inferazo.com you can make real pictures, short clips and speech with open-weight models.",
       "Works on phones: the menu folds away and wide tables scroll on their own.",
       "Chats can be renamed and deleted.",
       "Bots can search and quote the workspace's documents.",
       "Invoice exports for Xero and QuickBooks carry real quantities, tax types, account codes and the right date format.",
       "Routines show their schedule in plain words and your own time zone.",
-      "Clearer wording about where your data goes, on Inferazo Cloud and on your own server.",
+      "Clearer wording about where your data goes, on app.inferazo.com and on your own server.",
     ],
   },
 ];

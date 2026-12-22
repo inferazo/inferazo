@@ -91,7 +91,7 @@ describe("task board over HTTP", () => {
     ]);
     const r2 = await M.json("POST", "/api/tasks", { title: "Draft the renewal" }, 201);
     second = r2.task.id;
-    expect(r2.task).toMatchObject({ position: 1, ownerType: null, createdByLabel: "mel@tasks-a.example" });
+    expect(r2.task).toMatchObject({ position: 1, ownerType: null, createdByLabel: "mel" }); // personName: no name set, so the email's local part
     // The member changes the owner's card.
     const p = await M.json("PATCH", `/api/tasks/${first}`, { notes: "Called; she will pay Friday.", dueOn: null });
     expect(p.task).toMatchObject({ notes: "Called; she will pay Friday.", dueOn: null, title: "Chase invoice 4471" });
@@ -394,8 +394,21 @@ describe("bots and the task board", () => {
     expect(mine.map((t: any) => t.title)).toEqual(["My follow-up"]);
     const all = JSON.parse((await gw.callTool(ctx(TA, bot.id), "tasks.list", { status: "todo" })).content);
     expect(all.map((t: any) => t.title)).toEqual(expect.arrayContaining(["Call the landlord", "My follow-up"]));
-    // Not another bot, not a stranger.
-    for (const who of ["Kimi", "stranger@elsewhere.example"])
+    // Another bot of this workspace, by name: the card is its, but nothing starts it (only a person starts work).
+    const scout = await newBot(TA, { name: "Scout Two" });
+    const c2 = await gw.callTool(ctx(TA, bot.id), "tasks.create", { title: "Trial Ollama", owner: "@scout two" });
+    expect(c2.isError).toBeFalsy();
+    const id2 = /task id (\S+)\)/.exec(c2.content)![1]!;
+    expect(await cardOf(TA, id2)).toMatchObject({
+      status: "todo",
+      ownerType: "bot",
+      ownerId: scout.id,
+      ownerLabel: "Scout Two",
+      runId: null,
+    });
+    // Not a bot of another workspace, not a name nobody has, not a stranger.
+    const elsewhere = await newBot(TB, { name: "Far Bot" });
+    for (const who of [elsewhere.name, "Nobody Here", "stranger@elsewhere.example"])
       expect((await gw.callTool(ctx(TA, bot.id), "tasks.create", { title: "x", owner: who })).isError).toBe(true);
     expect((await gw.callTool(ctx(TA, bot.id), "tasks.update", { id })).content).toBe("Say what to change");
     // Another workspace: nothing listed, nothing changed.

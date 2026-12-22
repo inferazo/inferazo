@@ -81,10 +81,19 @@ pub struct Store {
 
 impl Store {
     pub fn load(path: &Path) -> Store {
-        std::fs::read_to_string(path)
+        let mut s: Store = std::fs::read_to_string(path)
             .ok()
             .and_then(|s| serde_json::from_str(&s).ok())
-            .unwrap_or_default()
+            .unwrap_or_default();
+        s.rename_old_names();
+        s
+    }
+
+    /// 0.1.1 and older saved the hosted server as "Inferazo Cloud"; it is called by its address now.
+    fn rename_old_names(&mut self) {
+        for sv in self.servers.iter_mut().filter(|s| s.kind == ServerKind::Cloud && s.name == "Inferazo Cloud") {
+            sv.name = "app.inferazo.com".into();
+        }
     }
 
     pub fn save(&self, path: &Path) -> std::io::Result<()> {
@@ -347,6 +356,20 @@ mod tests {
         // A broken file starts empty instead of failing.
         std::fs::write(&p, "{not json").unwrap();
         assert_eq!(Store::load(&p), Store::default());
+    }
+
+    #[test]
+    fn the_old_hosted_name_is_renamed_on_load() {
+        let dir = tempfile::tempdir().unwrap();
+        let p = config_path(dir.path());
+        let mut s = Store::default();
+        s.upsert("Inferazo Cloud", CLOUD_URL, ServerKind::Cloud);
+        s.upsert("Inferazo Cloud", "https://team.example.com", ServerKind::Existing);
+        s.save(&p).unwrap();
+        let back = Store::load(&p);
+        assert_eq!(back.servers[0].name, "app.inferazo.com");
+        // Only the hosted server: a team may have named its own server that way.
+        assert_eq!(back.servers[1].name, "Inferazo Cloud");
     }
 
     #[test]

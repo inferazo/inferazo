@@ -41,7 +41,8 @@ check "nftables table inet inferazo_desk is loaded" "nft list table inet inferaz
 check "nftables table bridge inferazo_desk is loaded" "nft list table bridge inferazo_desk >/dev/null 2>&1"
 check "Docker's own firewall rules are still there" "iptables -S DOCKER >/dev/null 2>&1 || nft list ruleset 2>/dev/null | grep -q 'chain DOCKER'"
 check "/dev/kvm is still root:kvm 0660" "[ \"\$(stat -c '%U:%G %a' /dev/kvm)\" = 'root:kvm 660' ]"
-check "the API socket is reachable only by izdesk / izdesk-api" "[ \"\$(stat -c '%a %U %G' $VAR/api)\" = '750 izdesk izdesk-api' ]"
+# 2750: setgid, so the socket the desk host makes there gets the izdesk-api group (install.sh)
+check "the API socket is reachable only by izdesk / izdesk-api" "[ \"\$(stat -c '%a %U %G' $VAR/api)\" = '2750 izdesk izdesk-api' ]"
 
 echo "== Two throwaway VMs (slots 14 and 15)"
 python3 -I - "$SOCK" "$VAR" "$OWN" <<'PY'

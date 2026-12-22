@@ -33,7 +33,7 @@ spreadsheet never runs them. Each export is itself logged.
 New entries go out about every 30 seconds, in order, up to 500 at a time. A failed batch is retried with growing
 waits (up to an hour); after 10 failures (about 3 hours) it is counted as dead letters and skipped. The page shows
 sent and dead-letter counts and the last error. Forwarding starts from the newest entry; use an export for the past.
-**Send test event** checks the destination. On Inferazo Cloud the destination must be a public address and a
+**Send test event** checks the destination. On app.inferazo.com the destination must be a public address and a
 webhook must be https.
 
 ## Retention
@@ -43,7 +43,7 @@ Set under **How long entries are kept** on the same settings page.
 |                | Kept for                                                  |
 | -------------- | --------------------------------------------------------- |
 | Own server     | 90 or 180 days, or 1, 2, 3, 5 or 7 years. Default 1 year. |
-| Inferazo Cloud | 14 days, fixed.                                           |
+| app.inferazo.com | 14 days, fixed.                                         |
 
 Each night after 02:00 UTC older rows are removed and a row records how many and up to when.
 

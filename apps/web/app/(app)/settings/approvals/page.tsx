@@ -209,7 +209,7 @@ export default function ApprovalSettings() {
           {v.modes.map((m) => (
             <option key={m.id} value={m.id} disabled={!m.available}>
               {m.name} — {m.says}
-              {!m.available ? " (not in the trial)" : ""}
+              {!m.available ? " (not on app.inferazo.com)" : ""}
             </option>
           ))}
         </select>

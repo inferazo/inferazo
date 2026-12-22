@@ -340,7 +340,7 @@ export function accessOf(s: PlanState, now = new Date()): Access {
           status: "expired",
           code: "trial_ended",
           reason:
-            "Inferazo Cloud needs a subscription. Choose a plan to use your workspace; until then it is read-only and you can export it any time.",
+            "app.inferazo.com needs a subscription. Choose a plan to use your workspace; until then it is read-only and you can export it any time.",
           until: s.trialEndsAt,
         }
       : { plan, level: "full", status: "trialing", until: s.trialEndsAt ?? null };
@@ -369,7 +369,7 @@ export function accessOf(s: PlanState, now = new Date()): Access {
     return { plan, level: "full", status, until: s.periodEnd };
   return ended(
     "plan_ended",
-    "Your Inferazo Cloud plan has ended. Your workspace is read-only: export it, or choose a plan to carry on.",
+    "Your Inferazo plan has ended. Your workspace is read-only: export it, or choose a plan to carry on.",
     s.periodEnd,
   );
 }

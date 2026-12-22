@@ -66,9 +66,9 @@ follow its approval settings (see [Approvals](../approvals.md)): by default a pe
 Atlassian's OAuth apps are registered in Atlassian's developer console and are tied to one public address. A token made
 by your own Jira admin works the same on any install, needs no app review, and stays the office's own key.
 
-## Inferazo Cloud
+## On app.inferazo.com
 
-The connector works on Inferazo Cloud with Jira Cloud (or a Jira on a public `https` address). Addresses on a
+The connector works on app.inferazo.com with Jira Cloud (or a Jira on a public `https` address). Addresses on a
 private network are refused there.
 
 ## Troubleshooting

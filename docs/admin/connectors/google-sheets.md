@@ -52,10 +52,10 @@ changes** on on the connector's page, then press **Sign in again**.
 On the connector's page, give each bot **no**, **read** or **read and act**, and choose which spaces may use the
 app. Everyone's own session starts with the read tools only.
 
-## Inferazo Cloud
+## On app.inferazo.com
 
-On Inferazo Cloud what bots read or write passes through Inferazo Cloud and Google's servers. Don't use real
-client data there. On your own server, your server talks to Google directly with your office's own keys.
+On app.inferazo.com what bots read or write passes through app.inferazo.com and Google's servers.
+On your own server, your server talks to Google directly with your office's own keys.
 
 ## When something goes wrong
 

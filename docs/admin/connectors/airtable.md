@@ -59,9 +59,9 @@ Each change still follows the approval rules: the app's own approval setting, el
 Use the token's own scopes as the hard limit: if the token has no `data.records:write`, Airtable refuses every change
 whatever Inferazo allows.
 
-## Inferazo Cloud
+## On app.inferazo.com
 
-The connector runs on Inferazo Cloud too. What bots read and write passes through Inferazo Cloud and Airtable's servers.
+The connector runs on app.inferazo.com too. What bots read and write passes through app.inferazo.com and Airtable's servers.
 
 ## Troubleshooting
 

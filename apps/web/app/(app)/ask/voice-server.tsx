@@ -109,7 +109,7 @@ export function OnServerVoice() {
       {mode === "onprem" ? (
         <WhereItRuns work="tts" />
       ) : (
-        <p className="note">Spoken by Inferazo Cloud's own speech service, with open models.</p>
+        <p className="note">Spoken by Inferazo's own hosted speech service, with open models.</p>
       )}
       {err && <p className="err">{err}</p>}
       {!svc?.configured ? (
@@ -323,7 +323,7 @@ export function OnServerVoice() {
               test={() => api("/api/voice/settings/test", { method: "POST" })}
             />
           ) : (
-            <p className="note">Inferazo Cloud uses its own speech service.</p>
+            <p className="note">app.inferazo.com uses Inferazo's own speech service.</p>
           )}
         </>
       )}

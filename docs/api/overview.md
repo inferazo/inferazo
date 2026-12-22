@@ -8,7 +8,7 @@ The API lives under `/api/v1` on your Inferazo address, for example `https://inf
 - OpenAPI 3.1 specification: `/api/openapi.json`.
 - The chat endpoints are OpenAI-compatible. Point an OpenAI client's base URL at `<your address>/api/v1`.
 
-The API is the same on your own server and in the hosted trial. The differences are listed under [Limits](#limits).
+The API is the same on your own server and on app.inferazo.com. The differences are listed under [Limits](#limits).
 
 ## Keys
 
@@ -80,12 +80,12 @@ If an admin has turned off general chat for the workspace, a request without `us
 | Messages in one chat completion     | 60                                                             |
 | Characters in all messages together | 64,000                                                         |
 | Most answer tokens, own server      | 4,096                                                          |
-| Most answer tokens, hosted trial    | 2,000                                                          |
+| Most answer tokens, hosted          | 2,000                                                          |
 | Question length on `/ask`           | 4,000 characters                                               |
 | Upload size                         | 25 MB                                                          |
 | Rate                                | The key's own requests a minute, counted over a sliding minute |
 
-On your own server `/models` returns the one model set for Ask. In the hosted trial it returns the trial's models, and each call counts against the trial's spend cap. A trial that has ended answers `402` on model calls and bot runs.
+On your own server `/models` returns the one model set for Ask. On app.inferazo.com it returns the hosted models, and each call counts against the plan's AI allowance. A workspace without an active plan answers `402` on model calls and bot runs.
 
 Model calls made with a key count against the workspace's [usage and spending limits](../admin/spending-and-limits.md).
 
@@ -101,7 +101,7 @@ Errors use OpenAI's shape:
 | -------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
 | 400      | The request is malformed                                                                                                                      |
 | 401      | Missing, invalid or revoked key, or its maker is no longer an admin (`invalid_api_key`)                                                       |
-| 402      | A spending limit is reached (`spend_limit_reached`), the trial's cap is reached (`spend_cap_reached`), or the trial has ended (`trial_ended`) |
+| 402      | A spending limit is reached (`spend_limit_reached`), the AI allowance is used up (`spend_cap_reached`), or no plan is active (`trial_ended`) |
 | 415, 422 | An uploaded file could not be read (`parse_failed`)                                                                                           |
 | 403      | The key lacks the scope (`scope`), or general chat is off                                                                                     |
 | 404      | Unknown model (`model_not_found`), bot, run or document                                                                                       |

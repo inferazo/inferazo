@@ -275,7 +275,7 @@ export function kindAllowed(
       return {
         ok: false,
         reason:
-          "Runs on your own server: other apps run as separate programs with the office's own keys, so they start only on the office's own server, not in the shared Inferazo Cloud.",
+          "Runs on your own server: other apps run as separate programs with the office's own keys, so they start only on the office's own server, not on the shared app.inferazo.com.",
       };
     }
     return { ok: true };
@@ -286,7 +286,7 @@ export function kindAllowed(
       return {
         ok: false,
         reason:
-          "Runs on your own server: agent computers are sandboxed desktops on the office's own server, not in the shared Inferazo Cloud.",
+          "Runs on your own server: agent computers are sandboxed desktops on the office's own server, not on the shared app.inferazo.com.",
       };
     }
     return { ok: true };
@@ -298,8 +298,8 @@ export function kindAllowed(
       ok: false,
       reason:
         kind === "local_files"
-          ? "Runs on your own server: a shared folder exists only on the office's own server, not on Inferazo Cloud."
-          : `Runs on your own server: ${k.label} is reached with the office's own keys from the office's own server, not from Inferazo Cloud.`,
+          ? "Runs on your own server: a shared folder exists only on the office's own server, not on app.inferazo.com."
+          : `Runs on your own server: ${k.label} is reached with the office's own keys from the office's own server, not from app.inferazo.com.`,
     };
   }
   return { ok: true };

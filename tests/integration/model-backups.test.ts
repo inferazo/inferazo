@@ -78,7 +78,7 @@ describe("backup models and second opinion (on-prem)", () => {
 
   it("with no backup, a failing main model fails the question", async () => {
     const r = await admin.post("/api/ask", { question: "Hello there", mode: "general" });
-    expect(r.status).toBeGreaterThanOrEqual(500);
+    expect(r.status).toBe(424); // the 502 goes out as 424 (Cloudflare hides 502s: lib/server/http.ts)
   });
 
   it("lists only models the use allows: OpenRouter appears only once allowed for the use", async () => {
@@ -161,7 +161,7 @@ describe("backup models and second opinion (on-prem)", () => {
     await admin.json("PATCH", `/api/settings/model-sources/${cloud}`, { allowedUses: [] });
     await fetch(`${fake}/__reset`);
     const r = await admin.post("/api/ask", { question: "No cloud please", mode: "general" });
-    expect(r.status).toBeGreaterThanOrEqual(500);
+    expect(r.status).toBe(424); // the 502 goes out as 424 (Cloudflare hides 502s: lib/server/http.ts)
     expect((await fakeRequests(fake)).some((q) => q.body.model === "qwen/qwen4-35b-a3b")).toBe(false);
     await admin.json("PATCH", "/api/settings/model-fallbacks", { use: "ask", fallbacks: [] });
   });
@@ -196,7 +196,7 @@ describe("backup models and second opinion (on-prem)", () => {
       chatId,
       model: `${broken}::broken-model`,
     });
-    expect(again.status).toBeGreaterThanOrEqual(500);
+    expect(again.status).toBe(424);
     const ok = await askGeneral(admin, u.question, { chatId, model: "builtin::local-qwen" });
     expect(ok.message.model).toBe("local-qwen");
     await admin.json("PATCH", "/api/memory", { remember: false });

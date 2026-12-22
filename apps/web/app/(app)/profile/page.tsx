@@ -2,10 +2,11 @@ import { loadConfig } from "@inferazo/core";
 import { headers } from "next/headers";
 import Link from "next/link";
 import { vaultPrivacy } from "@/lib/privacy";
-import { requireTenant } from "@/lib/server/context";
+import { personName, requireTenant } from "@/lib/server/context";
 import { BackupNotes } from "./backup-notes";
 import { Passkeys } from "./passkeys";
 import { Preferences } from "./preferences";
+import { YourName } from "./your-name";
 
 /** Profile: who you are in this workspace, and your own settings (preferences, passkeys, Memory). */
 export default async function Page() {
@@ -22,6 +23,7 @@ export default async function Page() {
           </span>
         </p>
       </div>
+      <YourName initial={ctx.name ?? ""} fallback={personName({ email: ctx.email })} />
       <Preferences />
       <Passkeys />
       {loadConfig().mode === "onprem" && <BackupNotes privacy={vaultPrivacy("onprem")} />}

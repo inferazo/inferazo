@@ -190,8 +190,10 @@ describe("secure forms in a bot conversation", () => {
     const msgsText = await msgs.text();
     expect(msgsText).toContain("filled the secure form (2 fields)");
     const steps = (await owner.query("select args, detail from bot_steps where bot_id = $1", [botId])).rows;
-    expect(JSON.stringify(steps)).toContain("{{form:acct}}");
-    const runs = (await owner.query("select messages, status from bot_runs where bot_id = $1", [botId])).rows;
+    // The step log is encrypted at rest (e1:…), so read the placeholder back through the app, which decrypts.
+    const runs = (await owner.query("select id, messages, status from bot_runs where bot_id = $1", [botId])).rows;
+    const runView = await (await A.req("GET", `/api/bots/runs/${runs[0].id}`)).text();
+    expect(runView).toContain("{{form:acct}}");
     expect(runs[0].status).toBe("done");
     const acts = (await owner.query("select action, detail from activity_log where tenant_id = $1", [tenantA])).rows;
     expect(acts.find((a) => a.action === "form.filled")?.detail).toEqual({ what: "form filled: 2 fields", fields: 2 });
@@ -200,7 +202,7 @@ describe("secure forms in a bot conversation", () => {
     const row = (await owner.query("select * from form_requests where id = $1", [formId])).rows[0];
     expect(row).toMatchObject({ status: "used", values_enc: null });
     const activityRoute = await (await A.req("GET", "/api/activity?limit=500")).text();
-    const everywhere = [msgsText, JSON.stringify({ steps, runs, acts, calls, row }), activityRoute].join("\n");
+    const everywhere = [msgsText, runView, JSON.stringify({ steps, runs, acts, calls, row }), activityRoute].join("\n");
     expect(everywhere).not.toContain(ACCOUNT);
     expect(everywhere).not.toContain(CODE);
   });

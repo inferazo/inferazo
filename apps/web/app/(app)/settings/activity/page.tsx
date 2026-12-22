@@ -93,8 +93,8 @@ export default function ActivitySettings() {
         <h3>How long entries are kept</h3>
         {data.retention.fixed ? (
           <p className="note">
-            Inferazo Cloud keeps the activity log for {data.retention.days} days. On your own server you choose from 90
-            days to 7 years.
+            app.inferazo.com keeps the activity log for {data.retention.days} days. On your own server you choose from
+            90 days to 7 years.
           </p>
         ) : (
           <>

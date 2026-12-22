@@ -66,9 +66,9 @@ approval settings (see [Approvals](../approvals.md)): by default a person approv
 
 Under **Spaces that may use it** you can limit the address book to some spaces.
 
-## Inferazo Cloud
+## On app.inferazo.com
 
-Works on Inferazo Cloud with an address book on a public `https` address; private and local addresses are refused.
+Works on app.inferazo.com with an address book on a public `https` address; private and local addresses are refused.
 
 ## Troubleshooting
 

@@ -61,7 +61,7 @@ Good to know:
 | Outbound           | A notification is sent through the phone browser's own push service (Google, Apple, Mozilla or Microsoft), so the `web` service needs outbound HTTPS to it. Only the count goes there, encrypted for the device. A server with no way out sends no notifications; the Approvals page still works. |
 | `PUSH_LOOP`        | `0` switches notifications off.                                                                                                                                                                                                                                                                   |
 | `PUSH_INTERVAL_MS` | How often the server looks. Default `15000`.                                                                                                                                                                                                                                                      |
-| Inferazo Cloud     | Sends only to the known browser push services.                                                                                                                                                                                                                                                    |
+| app.inferazo.com   | Sends only to the known browser push services.                                                                                                                                                                                                                                                    |
 
 A device whose subscription has gone, or whose owner left the workspace, is removed.
 

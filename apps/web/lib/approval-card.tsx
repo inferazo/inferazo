@@ -32,6 +32,7 @@ export function ApprovalCard({
   onDecide,
   compact = false,
   canDecide = true,
+  messageBody,
 }: {
   a: CardApproval;
   /** Resolves when saved; throws with a readable message. */
@@ -39,6 +40,11 @@ export function ApprovalCard({
   compact?: boolean;
   /** false: shown read-only (an admin reading someone's conversation). */
   canDecide?: boolean;
+  /**
+   * The chat message the card sits under. When it already says the summary (the broker writes "<summary> It waits for
+   * a person to approve."), the card does not repeat it: until 21 Dec 2026 rooms and bot chats showed it twice.
+   */
+  messageBody?: string;
 }) {
   const shown = a.editedArgs ?? a.args;
   const draft = draftOf(a.tool, a.effect, shown);
@@ -72,7 +78,13 @@ export function ApprovalCard({
   if (!draft) {
     return (
       <div className="approval-card-body">
-        {a.summary ? <p>{a.summary}</p> : <pre className="log">{JSON.stringify(a.args, null, 1).slice(0, 600)}</pre>}
+        {a.summary ? (
+          messageBody?.includes(a.summary.trim()) ? null : (
+            <p>{a.summary}</p>
+          )
+        ) : (
+          <pre className="log">{JSON.stringify(a.args, null, 1).slice(0, 600)}</pre>
+        )}
         {a.reviewReason && <p className="note">Why it asks: {a.reviewReason}</p>}
         {err && <p className="err">{err}</p>}
         {pending && canDecide ? (

@@ -69,7 +69,7 @@ export function botMailUnavailable(
 ): string | null {
   if (mode !== "saas") return null;
   if (env.BOTMAIL_IN_SAAS !== "1" || !env.RESEND_INBOUND_WEBHOOK_SECRET)
-    return "Bot email addresses are not switched on on Inferazo Cloud yet. On your own server they work with your own domain.";
+    return "Bot email addresses are not switched on at app.inferazo.com yet. On your own server they work with your own domain.";
   return null;
 }
 

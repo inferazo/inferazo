@@ -90,7 +90,7 @@ What matters in it:
   use them.
 - **`proxy_buffering off`** and long timeouts: answers stream as they are written; uploads are read in the request.
 - **`X-Forwarded-For` set to `$remote_addr`**, not appended to: the sign-in rate limit trusts this header.
-- This is the configuration the hosted trial runs behind (`infra/nginx/app.inferazo.com.conf`), with your name and
+- This is the configuration app.inferazo.com runs behind (`infra/nginx/app.inferazo.com.conf`), with your name and
   the on-prem ports.
 - **Code previews** need nothing extra: the app proxies them itself under `/ask/code/preview/`. Only if you set
   `CODE_PREVIEW_DOMAIN` do you need a wildcard DNS name and certificate for `*.<that domain>`.

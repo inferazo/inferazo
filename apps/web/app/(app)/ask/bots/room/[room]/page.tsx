@@ -27,6 +27,7 @@ import { hideOpenChoices, splitQuickReplies } from "@/lib/quick-replies";
 import { applyMention, canDelete, mentionMatches, mentionQuery, mergeMessages, reconcile } from "@/lib/room-messages";
 import { BotAvatarIcon } from "../../bot/avatar";
 import { BotList } from "../../bot/bot-list";
+import { type ComputerAttachment, ComputerChatCard } from "../../bot/computer-card";
 import { SourceChips, type SourcesAttachment } from "../../bot/handoff";
 import { Icon } from "../../bot/icons";
 
@@ -283,6 +284,12 @@ export default function BotRoom() {
         </p>
         <div className="msgs" aria-live="polite" ref={msgBox}>
           {threadOrder(msgs).map((m) => {
+            // A bot's computer task in a room (computer-chat.ts writes into the run's room): its status line shows what
+            // the bot is doing and goes once the answer is in, as in a bot's own chat.
+            const status = m.attachments?.find(
+              (f): f is ComputerAttachment => f.type === "computer" && (f as ComputerAttachment).kind === "status",
+            );
+            if (status && (status.done || !m.body)) return null;
             const a = m.approvalId ? aps[m.approvalId] : undefined;
             const card = a && m.authorType === "bot" && lastRequest.get(a.id) === m.id;
             const final = m.authorType === "bot" && !m.state;
@@ -354,10 +361,27 @@ export default function BotRoom() {
                   m.attachments
                     ?.filter((f): f is SourcesAttachment => f.type === "sources")
                     .map((f) => <SourceChips key="sources" a={f} />)}
+                {/* The computer's cards: the step's Approve / Deny, the result's recording and files, "I need you". */}
+                {m.authorType === "bot" &&
+                  !m.state &&
+                  m.attachments
+                    ?.filter(
+                      (f): f is ComputerAttachment =>
+                        f.type === "computer" && (f as ComputerAttachment).kind !== "status",
+                    )
+                    .map((f) => (
+                      <ComputerChatCard
+                        key={`${f.sessionId}-${f.kind}`}
+                        a={f}
+                        canAct
+                        admin={!!me?.admin}
+                        onOpenComputer={() => router.push(`/ask/bots/dm/${m.authorId}?computer=1`)}
+                      />
+                    ))}
                 {m.authorType === "bot" && !m.state && <CheckNote check={m.check} />}
                 {card && (
                   <div style={{ marginTop: 8 }}>
-                    <ApprovalCard a={a} compact onDecide={(d, edits) => decide(a.id, d, edits)} />
+                    <ApprovalCard a={a} compact messageBody={m.body} onDecide={(d, edits) => decide(a.id, d, edits)} />
                   </div>
                 )}
                 {m.formId && m.authorType === "bot" && forms[m.formId] && (

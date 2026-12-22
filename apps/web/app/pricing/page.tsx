@@ -2,7 +2,7 @@ import { loadConfig } from "@inferazo/core";
 import { CLOUD_DESKTOPS, PAID_PLANS, PLANS, TOPUP_PACKS } from "@inferazo/core/plans";
 import type { Metadata } from "next";
 
-export const metadata: Metadata = { title: "Inferazo Cloud pricing" };
+export const metadata: Metadata = { title: "Inferazo pricing" };
 export const dynamic = "force-dynamic";
 
 /**
@@ -43,7 +43,7 @@ export default function Pricing() {
   const trialDays = loadConfig().trialDays;
   return (
     <main style={{ maxWidth: 1040, margin: "40px auto", padding: "0 20px", lineHeight: 1.55 }}>
-      <h1>Inferazo Cloud</h1>
+      <h1>Hosted Inferazo</h1>
       <p>
         A private bot with its own computer, hosted by us. Or run the same open-source software on your own server, free
         forever.

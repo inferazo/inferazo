@@ -271,6 +271,6 @@ describe("server folder connector", () => {
     await expect(call("list_files", {}, deps({ env: { FILES_ALLOWED_ROOTS: "/nonexistent-root" } }))).rejects.toThrow(
       /inside/,
     );
-    await expect(call("list_files", {}, deps({ mode: "saas" }))).rejects.toThrow(/Inferazo Cloud/);
+    await expect(call("list_files", {}, deps({ mode: "saas" }))).rejects.toThrow(/app\.inferazo\.com/);
   });
 });

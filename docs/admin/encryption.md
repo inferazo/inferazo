@@ -24,7 +24,7 @@ Workspaces made before this version start with new content encrypted only after 
    for you to tick "I have a backup of this workspace".
 2. Select **Encrypt existing data**. The worker encrypts what is already stored in the background.
 
-On Inferazo Cloud this happens by itself.
+On app.inferazo.com this happens by itself.
 
 ## Rotate keys
 
@@ -36,7 +36,7 @@ Both are recorded in the activity log.
 
 ## Use your own key
 
-On your own server, and on the Team plan of Inferazo Cloud, the key that protects the workspace's data key can be a
+On your own server, and on the Team plan of app.inferazo.com, the key that protects the workspace's data key can be a
 key in your own [HashiCorp Vault](https://developer.hashicorp.com/vault/docs/secrets/transit) or
 [OpenBao](https://openbao.org/docs/secrets/transit/) (Transit secrets engine). Inferazo never stores it and never
 sees it: it asks your Vault to unwrap the data key when it needs it, and keeps the result in memory for at most a
@@ -55,7 +55,7 @@ POL
 vault token create -policy=inferazo-acme -period=768h -orphan
 ```
 
-Then **Use my own key**: the Vault address (https on Inferazo Cloud), the mount (`transit`), the key name and the
+Then **Use my own key**: the Vault address (https on app.inferazo.com), the mount (`transit`), the key name and the
 token. Inferazo wraps and unwraps a test key first, and only then moves the data keys to your key. Renew the token
 before its period ends (`vault token renew`), or the workspace stops working.
 

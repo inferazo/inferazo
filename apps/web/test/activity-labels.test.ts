@@ -25,6 +25,8 @@ describe("activity log labels", () => {
     for (const f of files) for (const m of readFileSync(f, "utf8").matchAll(re)) found.add(m[1]!);
     // Routine triggers, not logged events.
     for (const t of ["document.new", "email.new"]) found.delete(t);
+    // The hosted service's address in visible text ("app.inferazo.com"), not an event.
+    found.delete("app.inferazo.com");
     expect(found.size).toBeGreaterThan(60);
     const missing = [...found].filter((a) => !ACTIONS[a]).sort();
     expect(missing).toEqual([]);
@@ -42,7 +44,7 @@ describe("activity log labels", () => {
       "Size: 46 KB",
       "File: scan.png",
     ]);
-    expect(describeDetail("x.y", { mode: "saas" })).toEqual(["Mode: Inferazo Cloud"]);
+    expect(describeDetail("x.y", { mode: "saas" })).toEqual(["Mode: app.inferazo.com"]);
     expect(describeDetail("media.generate", { costUsd: 0.0039, runId: "r1" })).toEqual(["Cost: $0.0039"]);
     expect(actionLabel("admin.setup", { step: 2 })).toBe("Setup wizard: went to step 2 of 4");
     expect(actionLabel("admin.setup", { completedAt: "2026-12-17" })).toBe("Finished the setup wizard");

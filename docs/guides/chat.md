@@ -111,7 +111,7 @@ When an admin allows web search and a search service is set up, two switches app
 While either is working, **Stop** ends it; nothing is saved.
 
 On your own server, searches go through the office's own search service (SearXNG) to public search engines, without
-your name or account. On Inferazo Cloud they go through Inferazo's own SearXNG the same way. Check the sources: web
+your name or account. On app.inferazo.com they go through Inferazo's own SearXNG the same way. Check the sources: web
 pages can be wrong. Setup: [Web search](../admin/web-search.md).
 
 An admin can also connect a hosted search service (for example Exa, Brave Search API or Tavily). Then your search
@@ -142,7 +142,7 @@ of page and builds one. See [Pages](pages.md).
 ## Where answers are written
 
 On your own server, by the office's model on the server, unless your admin chose OpenRouter for Ask in Model
-sources (the line above the chat says so). On Inferazo Cloud, your documents are searched on Inferazo's server and
+sources (the line above the chat says so). On app.inferazo.com, your documents are searched on Inferazo's server and
 answers are written by an open model through OpenRouter's zero-data-retention providers (they agree not to store or
 train on it). See
 [What leaves the server](../security/what-leaves-the-server.md).

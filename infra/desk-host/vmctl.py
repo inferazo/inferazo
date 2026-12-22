@@ -22,6 +22,7 @@ tap izd<slot> on the bridge izdesk0 (port isolation on: VMs cannot reach each ot
 
 Run `vmctl.py --selftest` to check the request validation without root (the unit tests do).
 """
+import errno
 import json
 import os
 import pwd
@@ -161,7 +162,14 @@ def link_image(src_dir, name, dst, uid, gid):
             raise Refused(f"{name}: not a plain image file of the desk host")
         os.fchown(fd, uid, gid)
         os.fchmod(fd, 0o600)
-        os.link(f"/proc/self/fd/{fd}", dst, follow_symlinks=True)
+        # linkat(AT_SYMLINK_FOLLOW) of that very inode. A dir fd is what makes Python use linkat: without one, Python
+        # before 3.14 calls link(2), which links the /proc symlink itself and fails with EXDEV (every desktop with a
+        # home or downloads drive failed with "OSError" on the server, Python 3.10, 21 Dec).
+        top = os.open("/", os.O_RDONLY | os.O_DIRECTORY | os.O_CLOEXEC)
+        try:
+            os.link(f"/proc/self/fd/{fd}", dst, src_dir_fd=top, follow_symlinks=True)
+        finally:
+            os.close(top)
     finally:
         os.close(fd)
 
@@ -426,7 +434,8 @@ def main():
         # A failed command's own stderr is the useful part (e.g. why "ip tuntap" or systemd-run refused).
         if isinstance(e, subprocess.CalledProcessError) and e.stderr:
             print(f"vmctl: stderr: {str(e.stderr).strip()[-2000:]}", file=sys.stderr)
-        out = {"ok": False, "error": f"{type(e).__name__}"}
+        code = errno.errorcode.get(getattr(e, "errno", None) or 0, "")
+        out = {"ok": False, "error": f"{type(e).__name__} {code}".strip()}
     sys.stdout.write(json.dumps(out) + "\n")
     sys.stdout.flush()
     return 0

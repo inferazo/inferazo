@@ -15,6 +15,20 @@ LANGUAGE sql SECURITY DEFINER SET search_path = public AS $$
   RETURNING j.id, j.tenant_id, j.kind, j.ref_id, j.attempts;
 $$;
 
+-- The same, for a worker that runs only some kinds of job: it never takes a job it has no handler for. A worker that
+-- took one marked it failed for good, so an app worker without the scribe handler (or an older image mid-deploy) lost
+-- Scribe notes that the full worker would have drafted. claim_bot_job() stays for workers still on the old code.
+CREATE OR REPLACE FUNCTION claim_bot_job(kinds text[])
+RETURNS TABLE (id text, tenant_id text, kind text, ref_id text, attempts integer)
+LANGUAGE sql SECURITY DEFINER SET search_path = public AS $$
+  UPDATE bot_jobs j SET status = 'running', locked_at = now(), attempts = j.attempts + 1
+  WHERE j.id = (
+    SELECT q.id FROM bot_jobs q WHERE q.status = 'queued' AND q.run_at <= now() AND q.kind = ANY(kinds)
+    ORDER BY q.run_at LIMIT 1 FOR UPDATE SKIP LOCKED
+  )
+  RETURNING j.id, j.tenant_id, j.kind, j.ref_id, j.attempts;
+$$;
+
 -- Routines whose schedule is due. Each claimed routine is pushed 5 minutes ahead at once, so another
 -- worker cannot claim it again; the worker then writes the real next time under the tenant's RLS.
 CREATE OR REPLACE FUNCTION claim_due_routines(lim integer)
@@ -200,7 +214,7 @@ LANGUAGE sql SECURITY DEFINER SET search_path = public AS $$
 $$;
 REVOKE ALL ON FUNCTION claim_due_data_questions(integer) FROM PUBLIC;
 
-REVOKE ALL ON FUNCTION claim_bot_job(), claim_due_routines(integer), expire_bot_approvals(), expire_form_requests(),
+REVOKE ALL ON FUNCTION claim_bot_job(), claim_bot_job(text[]), claim_due_routines(integer), expire_bot_approvals(), expire_form_requests(),
   bot_run_by_token(text), due_scribe_audio(), expired_uploads(), expired_live_sessions(), routine_by_hook(text), bot_address_lookup(text), botmail_imap_tenants(),
   chat_connection_tenant(text), chat_socket_connections(), chat_poll_connections(), due_playbook_checks(),
   chat_sessions_to_resume() FROM PUBLIC;

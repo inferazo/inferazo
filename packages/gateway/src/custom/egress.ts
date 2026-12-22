@@ -33,12 +33,12 @@ export function checkServerUrl(raw: unknown, r: EgressRule): URL {
   if (u.protocol !== "https:" && u.protocol !== "http:") throw new Error("The address must start with https://");
   if (u.username || u.password) throw new Error("Put credentials in the auth header, not in the address");
   if (strict(r)) {
-    if (u.protocol !== "https:") throw new Error("Inferazo Cloud connects to MCP servers over https only");
+    if (u.protocol !== "https:") throw new Error("app.inferazo.com connects to MCP servers over https only");
     const host = u.hostname.replace(/^\[|\]$/g, "");
     if (host === "localhost" || host.endsWith(".localhost") || host.endsWith(".internal") || host.endsWith(".local"))
-      throw new Error(`${host} is a local address, which Inferazo Cloud does not connect to`);
+      throw new Error(`${host} is a local address, which app.inferazo.com does not connect to`);
     if (isIP(host) && isPrivateAddress(host))
-      throw new Error(`${host} is a private or local address, which Inferazo Cloud does not connect to`);
+      throw new Error(`${host} is a private or local address, which app.inferazo.com does not connect to`);
   }
   u.hash = "";
   return u;
@@ -54,7 +54,7 @@ export async function assertPublicUrl(u: URL, r: EgressRule): Promise<void> {
         dnsLookup(host, { all: true }, (e, a) => (e ? rej(e) : res(a.map((x) => x.address)))),
       );
   if (addrs.length === 0 || addrs.some(isPrivateAddress))
-    throw new Error(`${host} resolves to a private or local address, which Inferazo Cloud does not connect to`);
+    throw new Error(`${host} resolves to a private or local address, which app.inferazo.com does not connect to`);
 }
 
 type LookupCb = (
@@ -89,7 +89,7 @@ export function guardedFetch(r: EgressRule): typeof fetch {
   return (async (input: RequestInfo | URL, init?: RequestInit) => {
     const url = new URL(typeof input === "string" || input instanceof URL ? input : input.url);
     if (isStrict) {
-      if (url.protocol !== "https:") throw new Error("Inferazo Cloud connects to MCP servers over https only");
+      if (url.protocol !== "https:") throw new Error("app.inferazo.com connects to MCP servers over https only");
       checkServerUrl(url.toString(), r);
     }
     const res = await undiciFetch(url, {

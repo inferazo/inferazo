@@ -202,9 +202,13 @@ export function BotPage({
   useEffect(() => {
     const u = new URL(window.location.href);
     const draft = u.searchParams.get("draft");
-    if (!draft) return;
-    setText(draft.slice(0, 4000));
+    // A room's computer card links here with ?computer=1 to show the bot's screen (rooms have no computer panel).
+    const showComputer = u.searchParams.get("computer") === "1";
+    if (!draft && !showComputer) return;
+    if (draft) setText(draft.slice(0, 4000));
+    if (showComputer) setComputer(true);
     u.searchParams.delete("draft");
+    u.searchParams.delete("computer");
     window.history.replaceState(window.history.state, "", u.toString());
   }, []);
 
@@ -520,6 +524,7 @@ export function BotPage({
                   a={a}
                   compact
                   canDecide={!info.readOnly}
+                  messageBody={m.body}
                   onDecide={(d, edits) => decide(a.id, d, edits)}
                 />
               </div>

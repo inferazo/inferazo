@@ -202,7 +202,7 @@ export async function tenantStatus(ctx: TenantContext, f: typeof fetch = fetch) 
     {
       key: "web",
       label: "Web app",
-      detail: `${cfg.mode === "saas" ? "Inferazo Cloud" : "this server"}`,
+      detail: `${cfg.mode === "saas" ? "app.inferazo.com" : "this server"}`,
       state: "ok",
       ms: 0,
       version: pkg.version,
@@ -261,7 +261,7 @@ export async function tenantStatus(ctx: TenantContext, f: typeof fetch = fetch) 
       ...Object.fromEntries(rows.filter((r) => r.version).map((r) => [r.key, r.version])),
     },
     host,
-    hostHidden: cfg.mode === "saas" ? "Inferazo Cloud: the server is shared" : admin ? null : "admins only",
+    hostHidden: cfg.mode === "saas" ? "app.inferazo.com: the server is shared" : admin ? null : "admins only",
   };
 }
 

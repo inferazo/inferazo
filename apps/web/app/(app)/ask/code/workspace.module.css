@@ -86,6 +86,8 @@
 .agent {
   background: transparent;
   padding: 2px 2px;
+  /* Rendered markdown keeps its own spacing; pre-wrap would double every line break. */
+  white-space: normal;
 }
 .system {
   font-size: 12px;

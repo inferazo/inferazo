@@ -162,7 +162,23 @@ function rowDetail(it: Item): string {
   return `{{vault:${it.name}}}`;
 }
 
-export function VaultView({ privacy, available }: { privacy: string; available: boolean }) {
+/**
+ * `available` false: this server never offers the vault. Otherwise the workspace's plan decides (GET /api/vault answers
+ * available: false on the free trial). Until 21 Dec 2026 every Inferazo Cloud workspace was passed false here, so the
+ * paid plans that include the vault could not open it.
+ */
+export function VaultView({
+  privacy,
+  available: offered,
+  trialPrivacy,
+}: {
+  privacy: string;
+  available: boolean;
+  /** Shown instead of `privacy` when the plan does not include the vault. */
+  trialPrivacy?: string;
+}) {
+  const [listed, setListed] = useState<boolean | null>(null);
+  const available = offered && listed !== false;
   const [items, setItems] = useState<Item[] | null>(null);
   const [sessions, setSessions] = useState<Session[]>([]);
   const [sources, setSources] = useState<Source[]>([]);
@@ -209,6 +225,8 @@ export function VaultView({ privacy, available }: { privacy: string; available: 
       personalLogins?: PersonalLogin[];
       switches?: Switches;
     }>("/api/vault");
+    setListed(r.available);
+    if (!r.available) return;
     setItems(r.items);
     setSessions(r.sessions ?? []);
     setSources(r.sources ?? []);
@@ -218,8 +236,8 @@ export function VaultView({ privacy, available }: { privacy: string; available: 
     setBots(b.bots.map((x) => ({ id: x.id, name: x.name })));
   }, []);
   useEffect(() => {
-    if (available) load().catch((e) => setErr(e.message));
-  }, [available, load]);
+    if (offered) load().catch((e) => setErr(e.message));
+  }, [offered, load]);
 
   function openForm(k: Kind, it: Item | null = null) {
     setEditing(it);
@@ -380,8 +398,8 @@ export function VaultView({ privacy, available }: { privacy: string; available: 
         <Link href="/settings">Settings</Link> / Vault
       </p>
       <h1>Vault</h1>
-      <p className="note">{privacy}</p>
-      {!available ? null : (
+      <p className="note">{listed === false && trialPrivacy ? trialPrivacy : privacy}</p>
+      {!available || listed === null ? null : (
         <>
           {err && <p className="err">{err}</p>}
           {msg && <p className="note">{msg}</p>}

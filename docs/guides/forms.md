@@ -7,7 +7,7 @@ policy or ID number. Instead of asking you to type it in the chat, it shows a **
 value into the chat itself: chat messages are read by the model and kept.
 
 Every bot can ask with a form (the tool is `form.request`). Nothing needs switching on. It works the same on your own
-server and on Inferazo Cloud.
+server and on app.inferazo.com.
 
 ## What you see
 

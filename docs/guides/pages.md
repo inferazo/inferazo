@@ -17,7 +17,7 @@ On `/pages`, under **Build a page**, say what the page should be (up to 4,000 ch
 can take up to a minute. Under **Give it data (optional JSON it can read)** you can paste JSON; the page reads that
 snapshot and never reads workspace data live. Data is limited to 200 KB and a page to 400 KB.
 
-The page is written by the workspace's Ask model. On Inferazo Cloud that call counts against the spend cap.
+The page is written by the workspace's Ask model. On app.inferazo.com that call counts against the spend cap.
 
 A built page runs in a locked frame. It has no network at all, cannot post forms, cannot open links away, and cannot
 read your sign-in or call Inferazo. So a form on a built page is a layout only: it can calculate and keep its own
@@ -59,7 +59,7 @@ refresh time (5 minutes to a day) reloads on its own while the page stays open.
 - Only the person who made the page sees its queries and prompts. Other people see only the results.
 
 **Limits.** A person can load 60 tables or charts a minute on a page, press 6 buttons or forms a minute, and 100 a
-day. Runs a button starts count against the spend cap like any other bot run. On Inferazo Cloud they stop when the
+day. Runs a button starts count against the spend cap like any other bot run. On app.inferazo.com they stop when the
 subscription ends.
 
 **Live pages and links.** Someone with a link is not signed in, so by default every live block asks them to sign in.
@@ -108,7 +108,7 @@ Under **Share**, **Link for people outside** makes a link of the form `<your add
 
 | Option              | Notes                                                                                                       |
 | ------------------- | ----------------------------------------------------------------------------------------------------------- |
-| expires in … days   | 1 to 365. Empty means no expiry on your own server. On Inferazo Cloud a link always expires within 14 days. |
+| expires in … days   | 1 to 365. Empty means no expiry on your own server. On app.inferazo.com a link always expires within 14 days. |
 | Password (optional) | At least 6 characters. The visitor is asked for it before the page opens.                                   |
 | **Revoke**          | Stops a link at once.                                                                                       |
 

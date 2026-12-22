@@ -62,7 +62,7 @@ export default function Status() {
       <h1 className={d.ok ? "" : "rd"}>{d.headline}</h1>
       <p className="note">
         {d.mode === "saas"
-          ? "Inferazo Cloud · answers come from open models through OpenRouter's zero-data-retention providers"
+          ? "app.inferazo.com · answers come from open models through OpenRouter's zero-data-retention providers"
           : "This server · office network"}
         {d.cloudOn && (
           <>

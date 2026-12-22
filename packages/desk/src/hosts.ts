@@ -142,7 +142,7 @@ export function siteProblem(raw: string, r: SiteRules): string | null {
     if (isNeverAddress(s)) return "is a loopback or link-local address";
     if (isPrivateIpv4(s) && !internalOk) {
       return r.publicOnly
-        ? "is a private address (Inferazo Cloud opens public sites only)"
+        ? "is a private address (app.inferazo.com opens public sites only)"
         : 'is a private address (tick "Allow internal sites" first)';
     }
     return null;
@@ -152,7 +152,7 @@ export function siteProblem(raw: string, r: SiteRules): string | null {
   if (isInfraHost(s, r.infraHosts)) return "is one of our own services";
   if (isInternalName(s) && !internalOk) {
     return r.publicOnly
-      ? "is an internal name (Inferazo Cloud opens public sites only)"
+      ? "is an internal name (app.inferazo.com opens public sites only)"
       : 'is an internal name (tick "Allow internal sites" first)';
   }
   return null;

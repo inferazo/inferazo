@@ -19,7 +19,7 @@ export function CodeTab({ initial }: { initial?: ChatPanelInitial | null }) {
             <h3>Repository tasks</h3>
             <p className="note">
               Repository tasks run on your own server: there a coding agent works on a connected repository in a locked
-              container and hands back the changes for a person to approve. Inferazo Cloud has the coding chat above
+              container and hands back the changes for a person to approve. app.inferazo.com has the coding chat above
               only.
             </p>
           </div>

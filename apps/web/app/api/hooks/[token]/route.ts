@@ -1,5 +1,5 @@
 import { fireRoutine, hashHookToken, maxHookBytes, recordSkipped, verifyHookSignature } from "@inferazo/bots/web";
-import { loadConfig } from "@inferazo/core";
+import { accessOf, loadConfig } from "@inferazo/core";
 import { routines, withTenant } from "@inferazo/db";
 import { and, eq, sql } from "drizzle-orm";
 import { HttpError, handle, json } from "@/lib/server/http";
@@ -48,8 +48,11 @@ export const POST = handle(async (req, { params }: { params: Promise<{ token: st
     }
     if (!r.enabled) return { status: 409, body: { error: "This trigger is paused" } };
     const s = await getSettings(tx, hit.tenant_id);
-    if (s.plan === "trial" && s.trialEndsAt && s.trialEndsAt.getTime() < Date.now())
-      return { status: 402, body: { error: "The workspace's trial has ended" } };
+    // The shared rule (packages/core plans.ts accessOf): until 21 Dec 2026 this looked only at an ended trial, so a
+    // workspace whose paid plan had lapsed still ran its webhooks.
+    const access = s.plan === "onprem" ? null : accessOf(s);
+    if (access && access.level !== "full")
+      return { status: 402, body: { error: access.reason ?? "This workspace is read-only" } };
 
     const text = new TextDecoder().decode(raw);
     let data: unknown = text;

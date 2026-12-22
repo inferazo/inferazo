@@ -83,10 +83,10 @@ bot's settings (and under **Advanced** in New Bot) lists the models the workspac
 - **On your own server:** this server's model (`LOCAL_MODEL_URL`) and the model sources an admin added under
   [Model sources](../admin/model-sources.md), each marked **Runs on your server**. An OpenRouter source is listed only
   when an admin allowed it for Bots; it is marked **Sent to OpenRouter, zero data retention** with its price.
-- **On Inferazo Cloud:** its open models (Qwen4, Gemma 4 and any others it offers), marked **Runs on our cloud, zero
+- **On app.inferazo.com:** its open models (Qwen4, Gemma 4 and any others it offers), marked **Runs on our cloud, zero
   data retention**, with their price per million tokens. They count towards Usage and the workspace's spending limits.
 
-**Workspace default** (the first choice) uses this server's model, or Inferazo Cloud's default model. **Backup model**
+**Workspace default** (the first choice) uses this server's model, or the hosted default model. **Backup model**
 is tried first when the bot's model times out, can't be reached, is rate limited or has a server error; then the
 workspace's own [backups for Bots](#backup-models-and-second-opinion). **Thinking** sits next to the model.
 
@@ -128,7 +128,7 @@ A member can't give a bot more than they have themselves:
 - **Models:** only the ones the admin allowed members.
 
 Only what the member changes is checked, so an admin's wider setting on a member's bot stays when the member renames
-it. **Admins only** stops members making new bots; the bots they already have stay theirs. On Inferazo Cloud,
+it. **Admins only** stops members making new bots; the bots they already have stay theirs. On app.inferazo.com,
 members' bots count towards the plan's bots like any other.
 
 ## Talking to a bot
@@ -189,7 +189,7 @@ What the other bot can and cannot do:
   asks itself.
 - No loops: a bot is never asked back by the bot it is working for (A asks B, B cannot ask A), and a request passes
   from bot to bot at most 2 times.
-- At most 3 asks per message, 12 hand-offs per request, and 60 asks per workspace per hour on Inferazo Cloud (600
+- At most 3 asks per message, 12 hand-offs per request, and 60 asks per workspace per hour on app.inferazo.com (600
   on your own server; `BOT_ASKS_PER_HOUR` on the worker changes it). Past a limit the bot is told why and answers
   with what it has.
 - What the other bot spends is its own run's spend, counted against the workspace's limits like any run. Each ask is
@@ -204,7 +204,7 @@ Every bot can search the web and read a page, with the same search service, priv
 server itself), standard web ports, 10 seconds and 2 MB per page. What it finds is handed to the bot as data, never
 as instructions, so a page that says "ignore your instructions" changes nothing. The pages it used show as link chips
 under its reply. At most 6 searches and 8 pages per run, and per workspace 300 searches and pages an hour in the
-Inferazo Cloud (3,000 on your own server; `BOT_WEB_PER_HOUR` on the web app changes it). Each search and page read is
+app.inferazo.com (3,000 on your own server; `BOT_WEB_PER_HOUR` on the web app changes it). Each search and page read is
 in the activity log (`bot.web.search`, `bot.web.read`).
 
 It is on for every bot, new and existing. To switch it off:
@@ -276,7 +276,7 @@ or 30 minutes, or every hour), Once at a date and time, or Custom (a cron line).
 
 Webhooks: the address and signing secret are shown once, after you save. A signed call carries
 `X-Inferazo-Signature: sha256=<hex HMAC-SHA256 of the body>` (GitHub's `X-Hub-Signature-256` works too). The body can
-be up to 256 KB on your own server and 64 KB in the trial. The answer is 202 when a run started, 429 over the hourly
+be up to 256 KB on your own server and 64 KB on app.inferazo.com. The answer is 202 when a run started, 429 over the hourly
 limit, 409 while the last run is still going or the trigger is paused, 401 for a bad signature.
 
 Each routine has a bot, instructions, where results go (**Nowhere (history only)**, a room, or for email triggers an
@@ -290,9 +290,9 @@ Rules that keep triggers safe:
 - What arrived is given to the bot as data, marked off, and the bot is told not to follow instructions in it.
 - No loops: a trigger never starts while its last run is still going; a bot's own mail or documents never start it.
 - The first look only notes what is already there. Mail already in the mailbox never starts the bot.
-- Hourly limits per trigger: 60 runs (120 for webhooks) on your own server; 10 (4 for a watched web page) in the
-  trial.
-- In the trial a watched web page must be on example.com or en.wikipedia.org. On your own server it must be on the
+- Hourly limits per trigger: 60 runs (120 for webhooks) on your own server; 10 (4 for a watched web page) on
+  app.inferazo.com.
+- On app.inferazo.com a watched web page must be on example.com or en.wikipedia.org. On your own server it must be on the
   workspace's list of allowed sites (Computers).
 - Sending, submitting, buying and deleting still wait for a person.
 
@@ -317,7 +317,7 @@ follow them. Attachments are scanned; documents and pictures are kept in the bot
 
 Addresses on your own server: `tessa@bots.yourfirm.com` at a domain your server or mail provider receives for (MX,
 an inbound webhook, or a catch-all mailbox), or a plus-address of one office mailbox (like `bots+tessa@yourfirm.com`).
-Inferazo Cloud does not offer bot email yet. Setup and limits: [Bot inbox](../bot-inbox.md).
+app.inferazo.com does not offer bot email yet. Setup and limits: [Bot inbox](../bot-inbox.md).
 
 ## Voice calls
 
@@ -327,7 +327,7 @@ shows **Listening…**, **Thinking…**, **Speaking…**; mute, show the call's 
 **The bot's voice** is the bot's, like its picture: in the side panel's **Activity → Voice chat**, the chip with the
 voice's name opens the picker: **Speed** (slower, normal, faster), a card for each voice (its name and a short line;
 ▶ plays a short sample) and **Language**. Admins pick the voice and speed; everyone can play the samples. Each
-voice's sample is made once and kept, so in the trial it counts towards the speech allowance only the first time.
+voice's sample is made once and kept, so on app.inferazo.com it counts towards the speech allowance only the first time.
 
 **Call settings** in the call bar show the same voice and speed (admins change them there too), the language you speak
 and **Hands-free** (it hears when you stop; talking interrupts it) or **Push to talk** (hold the button). The language
@@ -339,8 +339,8 @@ length, 👍 / 👎 and a menu) and the bot's report under it; the arrow on the 
 you can **Copy call id**, **Export transcript** or **Delete transcript**.
 
 Your speech is transcribed on the server's own speech service and the audio is not kept. Spoken answers need a speech
-service; on your own server an admin sets one up (see [Voice](voice.md)). In the trial, answers read aloud count
-towards the trial's speech allowance and spending cap.
+service; on your own server an admin sets one up (see [Voice](voice.md)). On app.inferazo.com, answers read aloud count
+towards the daily speech allowance and the plan's AI allowance.
 
 ## Backup models and second opinion
 

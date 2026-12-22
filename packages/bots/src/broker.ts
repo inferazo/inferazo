@@ -1590,7 +1590,7 @@ export class BotBroker {
       // 2026 this looked only at trial_ends_at, so a workspace that subscribed after its trial still got "The trial has
       // ended" from every bot.
       const access = settings ? accessOf(settings) : null;
-      if (access && access.level !== "full") return { err: access.reason ?? "The trial has ended" };
+      if (access && access.level !== "full") return { err: access.reason ?? "This workspace is read-only" };
       try {
         // The routine's or the bot's own model (bot-models.ts), then the bot's own backup and the backup models for
         // "bots" (Model sources): tried in order when the main one is unreachable, times out, has a server error or

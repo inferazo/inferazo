@@ -718,8 +718,9 @@ export async function askBot(
 
 /** Whether this run started a task on its computer (the computer tool answered "Started on your computer"). */
 export async function startedComputer(tx: Tx, tenantId: string, runId: string): Promise<boolean> {
-  const [r] = await tx
-    .select({ id: botSteps.id })
+  // detail is encrypted at rest, so it is matched here after it is opened, not with LIKE in SQL (which never matched).
+  const rows = await tx
+    .select({ detail: botSteps.detail })
     .from(botSteps)
     .where(
       and(
@@ -728,11 +729,9 @@ export async function startedComputer(tx: Tx, tenantId: string, runId: string): 
         eq(botSteps.kind, "tool"),
         eq(botSteps.status, "ok"),
         like(botSteps.tool, "%.use"),
-        like(botSteps.detail, "Started on your computer%"),
       ),
-    )
-    .limit(1);
-  return !!r;
+    );
+  return rows.some((r) => (r.detail ?? "").startsWith("Started on your computer"));
 }
 
 /**

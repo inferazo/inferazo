@@ -84,7 +84,7 @@ export function CloudComputerCard({ botId, botName }: { botId: string; botName: 
         {botName}'s computer: <b className={info.presence === "online" ? "ok" : ""}>{info.label}</b>
         {info.busy ? " · working on a task" : ""}. Files
         {info.keepsLogins ? " and logins" : ""} stay between tasks
-        {info.keepsLogins ? "" : " (Inferazo Cloud never keeps logins)"}. A task runs for up to {info.limits.minutes}{" "}
+        {info.keepsLogins ? "" : " (app.inferazo.com never keeps logins)"}. A task runs for up to {info.limits.minutes}{" "}
         minutes; the computer goes to sleep {info.limits.idleMinutes} minutes after its last task and wakes up for the
         next one.
         {info.limits.staleDays > 0 ? ` It is deleted after ${info.limits.staleDays} days without a task.` : ""} It never

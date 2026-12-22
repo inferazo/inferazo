@@ -68,7 +68,10 @@ async function handleInScope<A extends unknown[]>(
     return await fn(req, ...a);
   } catch (e) {
     const { status, body } = errorPayload(e);
-    return json(body, status);
+    // A 502 or 504 from us reaches the browser as Cloudflare's own "Bad gateway" page, without our message (seen
+    // live 21 Dec 2026 on a failed invite email and a page the model did not build). Our "something behind us
+    // failed" errors go out as 424 with the same JSON; a real gateway failure is still 502/504 from the proxy.
+    return json(body, status === 502 || status === 504 ? 424 : status);
   }
 }
 

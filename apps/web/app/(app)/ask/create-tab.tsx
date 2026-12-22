@@ -145,7 +145,7 @@ export function CreateTab(p: { open?: string; template?: string; fromChat?: bool
         <h2>Create</h2>
         <p className="note">
           {d.mode === "saas"
-            ? "Making carousels and videos is not switched on on Inferazo Cloud."
+            ? "Making carousels and videos is not switched on at app.inferazo.com."
             : "Making carousels and videos is not set up on this server yet. Your administrator turns it on during installation (see the Create section of the install guide)."}
         </p>
       </div>
@@ -179,7 +179,7 @@ export function CreateTab(p: { open?: string; template?: string; fromChat?: bool
       <p className="note">{d.privacy}</p>
       {d.limits.perDay > 0 && (
         <p className="note">
-          Trial: {d.limits.usedToday} of {d.limits.perDay} drafts and changes used today.
+          Today: {d.limits.usedToday} of {d.limits.perDay} drafts and changes used.
         </p>
       )}
       <div className="row" style={{ justifyContent: "space-between", alignItems: "baseline" }}>

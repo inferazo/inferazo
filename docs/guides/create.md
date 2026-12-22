@@ -27,7 +27,7 @@ material.
 
 - The request: up to 4,000 characters.
 - Up to 20 attached files: pictures (PNG, JPEG, WebP), videos (MP4, MOV, WebM), sounds (MP3, WAV, M4A), and
-  workspace documents for the facts. Up to 500 MB each on your own server, 200 MB on Inferazo Cloud.
+  workspace documents for the facts. Up to 500 MB each on your own server, 200 MB on app.inferazo.com.
 - Style: Bold, Clean or Editorial.
 - A video has up to 20 scenes of 2 to 15 seconds each.
 - Without pictures, it may make up to 3 itself (labelled as made), only where Images works.
@@ -61,7 +61,7 @@ and pictures are made on the same server, by the speech service and picture serv
 draft's text is written by an open model through OpenRouter's zero-data-retention providers (they agree not to store
 or train on it); pictures, narration, captions and the render stay on your server.
 
-**On Inferazo Cloud.** Create is off unless the operator switched it on; the tab then says so. When it is on:
+**On app.inferazo.com.** Create is off unless the operator switched it on; the tab then says so. When it is on:
 
 - The draft is written by an open model through OpenRouter's zero-data-retention providers, and rendered on
   Inferazo's server.

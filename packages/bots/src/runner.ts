@@ -19,6 +19,15 @@ import { Type } from "typebox";
 import { runSkillScript } from "./script-runner";
 import type { FinishRequest, ProgressRequest, RunSpec, ToolCallReply } from "./types";
 
+/**
+ * The answer to a call made in the same turn after one that waits for approval. Until 21 Dec 2026 it said "Not run: an
+ * earlier step is waiting for a person's approval. Stop here.", and after the approval a bot asked for four task cards
+ * added one and told the person the other three were "waiting on your approval in the queue": nothing was queued, they
+ * were simply not done. Now it says so, and tells the bot to make the call again once it continues.
+ */
+export const HELD_BACK =
+  "Held back, not done: an earlier call in this turn waits for a person's approval, so this one was not run and is NOT waiting for approval. Stop for now. When you continue after the decision, make this call again if it is still needed.";
+
 export interface RunnerOptions {
   brokerUrl: string;
   token: string;
@@ -129,7 +138,7 @@ export async function runBot(opts: RunnerOptions): Promise<FinishRequest> {
     async execute(toolCallId, params) {
       if (paused) {
         return {
-          content: [{ type: "text", text: "Not run: an earlier step is waiting for a person's approval. Stop here." }],
+          content: [{ type: "text", text: HELD_BACK }],
           details: { status: "skipped" },
         };
       }

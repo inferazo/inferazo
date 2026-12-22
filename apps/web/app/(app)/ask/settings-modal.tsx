@@ -18,7 +18,7 @@ import { authClient } from "@/lib/auth-client";
 import { api, usd } from "@/lib/client";
 import { Modal } from "@/lib/modal";
 import { useMode } from "@/lib/mode-context";
-import { vaultPrivacy } from "@/lib/privacy";
+import { VAULT_TRIAL_PRIVACY, vaultPrivacy } from "@/lib/privacy";
 import { GsRow, GsSection, GsSwitch } from "@/lib/settings-ui";
 import { PREFS_EVENT } from "../prefs-applier";
 import ApprovalSettings from "../settings/approvals/page";
@@ -144,7 +144,11 @@ export function SettingsModal(p: {
         )}
         {sec === "vault" && (
           <div className="gs-embed">
-            <VaultView privacy={vaultPrivacy(p.mode === "saas" ? "saas" : "onprem")} available={p.mode !== "saas"} />
+            <VaultView
+              privacy={vaultPrivacy(p.mode === "saas" ? "saas" : "onprem")}
+              available
+              trialPrivacy={VAULT_TRIAL_PRIVACY}
+            />
           </div>
         )}
         {sec === "computer" && (
@@ -275,7 +279,7 @@ function Account(p: { email: string; tenantName: string; role: string; mode: str
       <GsSection>
         <GsRow
           title={p.email}
-          sub={`${p.tenantName} · ${p.role} · ${p.mode === "saas" ? "Inferazo Cloud" : "This server"}`}
+          sub={`${p.tenantName} · ${p.role} · ${p.mode === "saas" ? "app.inferazo.com" : "This server"}`}
         >
           <button
             type="button"

@@ -18,7 +18,7 @@ export const GET = handle(async (req) => {
       mode: "saas",
       builtIn: [
         {
-          name: "OpenRouter (Inferazo Cloud)",
+          name: "OpenRouter (hosted)",
           kind: "openrouter",
           baseUrl: cfg.openrouter.baseUrl,
           models: saasModels(),
@@ -51,7 +51,7 @@ export const GET = handle(async (req) => {
 export const POST = handle(async (req) => {
   const ctx = await requireTenant(req, ADMIN_ROLES);
   const cfg = loadConfig();
-  if (cfg.mode === "saas") throw new HttpError(403, "Inferazo Cloud uses its built-in model source");
+  if (cfg.mode === "saas") throw new HttpError(403, "app.inferazo.com uses its built-in model source");
   const b = await readJson<{
     kind?: string;
     name?: string;

@@ -29,7 +29,7 @@ import {
   withTenant,
 } from "@inferazo/db";
 import { and, desc, eq, ilike, or, sql } from "drizzle-orm";
-import { ADMIN_ROLES, type TenantContext } from "./context";
+import { ADMIN_ROLES, personName, type TenantContext } from "./context";
 import { HttpError, notFound } from "./http";
 import { callConnector, reachable } from "./mailboxes";
 import { db } from "./services";
@@ -47,7 +47,7 @@ import { db } from "./services";
  * copied here. There is nothing outbound: no lists, no campaigns, no sending.
  */
 const isAdmin = (ctx: TenantContext) => (ADMIN_ROLES as readonly string[]).includes(ctx.role);
-const actor = (ctx: TenantContext): TaskActor => ({ kind: "person", id: ctx.userId, label: ctx.email });
+const actor = (ctx: TenantContext): TaskActor => ({ kind: "person", id: ctx.userId, label: personName(ctx) });
 
 async function guarded<T>(fn: () => Promise<T>): Promise<T> {
   try {
