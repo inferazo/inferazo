@@ -3,7 +3,9 @@
  * answers, pages and documents always come from the network, and nothing from /api/ is ever stored. Shows Web Push
  * notifications, which carry only a count ("1 approval waiting") and where to open.
  */
-const SHELL = "iz-shell-v2";
+// v3: the koala logo (Dec 2026). v2 served the old orange chip forever, because shell files were cache-first and
+// the rebrand changed them without changing this file, so the browser never installed a new worker.
+const SHELL = "iz-shell-v3";
 const SHELL_FILES = ["/offline.html", "/icons/logo-128.png", "/icons/logo-256.png", "/icons/logo-512.png", "/logo.svg"];
 
 self.addEventListener("install", (e) => {
@@ -34,7 +36,8 @@ self.addEventListener("fetch", (e) => {
     e.respondWith(fetch(req).catch(() => caches.match("/offline.html")));
     return;
   }
-  if (SHELL_FILES.includes(url.pathname)) e.respondWith(caches.match(req).then((r) => r || fetch(req)));
+  // Shell files: the network first (a changed logo shows at once), the copy cached at install only when offline.
+  if (SHELL_FILES.includes(url.pathname)) e.respondWith(fetch(req).catch(() => caches.match(req)));
 });
 
 self.addEventListener("push", (e) => {
