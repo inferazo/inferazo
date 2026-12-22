@@ -1,4 +1,4 @@
-import { encryptSecret, loadConfig } from "@inferazo/core";
+import { encryptSecret, loadConfig, modelHost, staysOnNetwork } from "@inferazo/core";
 import { modelSources, withTenant } from "@inferazo/db";
 import { asc, eq } from "drizzle-orm";
 import { audit } from "@/lib/server/admin";
@@ -41,10 +41,16 @@ export const GET = handle(async (req) => {
             kind: "local",
             baseUrl: cfg.localModel.baseUrl,
             models: cfg.localModel.model ? [cfg.localModel.model] : [],
+            // null: text stays on this server or the office network; otherwise the host it is sent to.
+            leavesTo: staysOnNetwork(cfg.localModel.baseUrl) ? null : modelHost(cfg.localModel.baseUrl),
+            note: staysOnNetwork(cfg.localModel.baseUrl) ? undefined : "Set by LOCAL_MODEL_URL on this server.",
           },
         ]
       : [],
-    sources: rows.map(publicSource),
+    sources: rows.map((r) => ({
+      ...publicSource(r),
+      leavesTo: r.kind === "openrouter" || staysOnNetwork(r.baseUrl) ? null : modelHost(r.baseUrl),
+    })),
   });
 });
 

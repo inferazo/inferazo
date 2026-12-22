@@ -67,12 +67,11 @@ export function useTurnstile(siteKey: string | null) {
     [siteKey],
   );
 
-  useEffect(
-    () => () => {
+  useEffect(() => {
+    return () => {
       if (widget.current && window.turnstile) window.turnstile.remove(widget.current);
-    },
-    [],
-  );
+    };
+  }, []);
 
   /** Headers for one guarded request; the widget then makes a fresh token for the next. */
   const headers = useCallback((): Record<string, string> => {

@@ -106,7 +106,10 @@ const count = async (_tx: Tx, q: Promise<{ n: number }[]>) => (await q)[0]?.n ??
 
 /** The checklist for a new workspace. Each step is read from what exists, so nothing has to be ticked by hand. */
 export async function getStarted(ctx: TenantContext) {
-  const saas = loadConfig().mode === "saas";
+  const cfg = loadConfig();
+  const saas = cfg.mode === "saas";
+  // LOCAL_MODEL_URL + LOCAL_MODEL_NAME (the desktop app's This computer sets them) already answer: nothing to connect.
+  const serverModel = Boolean(cfg.localModel.baseUrl && cfg.localModel.model);
   return withTenant(db(), ctx.tenantId, async (tx) => {
     const n = sql<number>`count(*)::int`;
     const sources = await count(tx, tx.select({ n }).from(modelSources).where(eq(modelSources.tenantId, ctx.tenantId)));
@@ -127,7 +130,7 @@ export async function getStarted(ctx: TenantContext) {
           ? "app.inferazo.com comes with models. Add your own source when you want another one."
           : "Point Inferazo at the model server in your office, or add a cloud source.",
         href: "/settings/models",
-        done: saas || sources > 0,
+        done: saas || serverModel || sources > 0,
         adminOnly: true,
       },
       {

@@ -14,6 +14,8 @@ interface Source {
   enabled: boolean;
   allowedUses: string[];
   hasKey: boolean;
+  /** A "local" source whose address is on the internet: the host text goes to. */
+  leavesTo: string | null;
 }
 
 export default function ModelSources() {
@@ -103,7 +105,9 @@ export default function ModelSources() {
                 </td>
                 <td className="note">{b.baseUrl}</td>
                 <td>{b.models.join(", ")}</td>
-                <td className={b.kind === "local" ? "ok" : "rd"}>{b.kind === "local" ? "No" : `To ${ZDR_PHRASE}`}</td>
+                <td className={b.kind === "local" && !b.leavesTo ? "ok" : "rd"}>
+                  {b.kind !== "local" ? `To ${ZDR_PHRASE}` : b.leavesTo ? `Yes: to ${b.leavesTo}` : "No"}
+                </td>
               </tr>
             ))}
             {data.sources.map((s: Source) => (
@@ -114,8 +118,8 @@ export default function ModelSources() {
                 <td className="note">{s.baseUrl}</td>
                 <td>{s.defaultModel ?? "—"}</td>
                 <td>
-                  <span className={s.kind === "local" ? "ok" : "rd"}>
-                    {s.kind === "local" ? "No" : `Yes: to ${ZDR_PHRASE}`}
+                  <span className={s.kind === "local" && !s.leavesTo ? "ok" : "rd"}>
+                    {s.kind !== "local" ? `Yes: to ${ZDR_PHRASE}` : s.leavesTo ? `Yes: to ${s.leavesTo}` : "No"}
                   </span>
                   {s.kind === "openrouter" && (
                     <label className="row" style={{ margin: "6px 0 0", color: "var(--ink)" }}>

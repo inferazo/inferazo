@@ -1,4 +1,4 @@
-import { type AppConfig, decryptSecret, trialModels } from "@inferazo/core";
+import { type AppConfig, decryptSecret, staysOnNetwork, trialModels } from "@inferazo/core";
 import { modelSources, type Tx, tenantSettings } from "@inferazo/db";
 import { and, eq } from "drizzle-orm";
 import { saasApprovalModels } from "./approval-rules";
@@ -54,7 +54,13 @@ export async function modelOptions(tx: Tx, cfg: AppConfig, tenantId: string, use
   const out: ModelOption[] = [];
   const lm = cfg.localModel;
   if (lm.baseUrl && lm.model)
-    out.push({ id: optionId(null, lm.model), sourceId: null, sourceName: "This server", model: lm.model, local: true });
+    out.push({
+      id: optionId(null, lm.model),
+      sourceId: null,
+      sourceName: "This server",
+      model: lm.model,
+      local: staysOnNetwork(lm.baseUrl),
+    });
   const rows = await tx.select().from(modelSources).where(eq(modelSources.tenantId, tenantId));
   rows.sort((a, b) => a.createdAt.getTime() - b.createdAt.getTime());
   for (const s of rows) {
@@ -62,7 +68,13 @@ export async function modelOptions(tx: Tx, cfg: AppConfig, tenantId: string, use
     if (s.kind === "openrouter" && !s.allowedUses.includes(use)) continue;
     const models = [...new Set([s.defaultModel, ...s.models].filter((m): m is string => Boolean(m)))];
     for (const m of models)
-      out.push({ id: optionId(s.id, m), sourceId: s.id, sourceName: s.name, model: m, local: s.kind !== "openrouter" });
+      out.push({
+        id: optionId(s.id, m),
+        sourceId: s.id,
+        sourceName: s.name,
+        model: m,
+        local: s.kind !== "openrouter" && staysOnNetwork(s.baseUrl),
+      });
   }
   return out;
 }

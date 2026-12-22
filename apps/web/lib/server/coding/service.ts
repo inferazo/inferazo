@@ -3,7 +3,7 @@ import { mkdir, rm } from "node:fs/promises";
 import http from "node:http";
 import os from "node:os";
 import path from "node:path";
-import { decryptSecret, loadConfig, tenantPrefix } from "@inferazo/core";
+import { decryptSecret, loadConfig, staysOnNetwork, tenantPrefix } from "@inferazo/core";
 import {
   codeEvents,
   codeRepos,
@@ -127,11 +127,21 @@ export async function modelChoices(tx: Tx, tenantId: string) {
   }
   const out: { sourceId: string | null; sourceName: string; model: string; cloud: boolean }[] = [];
   if (cfg.localModel.model)
-    out.push({ sourceId: null, sourceName: "This server", model: cfg.localModel.model, cloud: false });
+    out.push({
+      sourceId: null,
+      sourceName: "This server",
+      model: cfg.localModel.model,
+      cloud: !staysOnNetwork(cfg.localModel.baseUrl ?? ""),
+    });
   const rows = await tx.select().from(modelSources).where(eq(modelSources.tenantId, tenantId));
   for (const s of rows.filter((r) => r.enabled))
     for (const m of s.models)
-      out.push({ sourceId: s.id, sourceName: s.name, model: m, cloud: s.kind === "openrouter" });
+      out.push({
+        sourceId: s.id,
+        sourceName: s.name,
+        model: m,
+        cloud: s.kind === "openrouter" || !staysOnNetwork(s.baseUrl),
+      });
   return out;
 }
 
