@@ -140,7 +140,7 @@ function choose() {
         status(msg, "Connecting…");
         try {
           await invoke("add_server", {
-            name: kind === "cloud" ? "app.inferazo.com" : "",
+            name: kind === "cloud" ? "Inferazo Cloud" : "",
             url: kind === "cloud" ? state!.cloud_url : url.value,
             kind,
             headers: kind === "cloud" ? "" : headers.value,

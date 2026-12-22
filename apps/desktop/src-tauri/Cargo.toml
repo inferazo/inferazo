@@ -1,6 +1,6 @@
 [package]
 name = "inferazo-desktop"
-version = "0.1.2"
+version = "0.1.3"
 description = "Inferazo desktop app: a window onto an Inferazo server, with Inferazo Connect and This computer"
 authors = ["Inferazo"]
 license = "Apache-2.0"

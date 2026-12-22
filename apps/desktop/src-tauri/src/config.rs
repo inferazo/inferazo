@@ -89,10 +89,10 @@ impl Store {
         s
     }
 
-    /// 0.1.1 and older saved the hosted server as "Inferazo Cloud"; it is called by its address now.
+    /// 0.1.2 saved the hosted server under its address, "app.inferazo.com"; it is called "Inferazo Cloud" again.
     fn rename_old_names(&mut self) {
-        for sv in self.servers.iter_mut().filter(|s| s.kind == ServerKind::Cloud && s.name == "Inferazo Cloud") {
-            sv.name = "app.inferazo.com".into();
+        for sv in self.servers.iter_mut().filter(|s| s.kind == ServerKind::Cloud && s.name == "app.inferazo.com") {
+            sv.name = "Inferazo Cloud".into();
         }
     }
 
@@ -168,8 +168,38 @@ fn is_loopback(host: &str) -> bool {
     matches!(host, "localhost" | "127.0.0.1" | "[::1]" | "::1")
 }
 
-/// A server address as typed ("inferazo.example.com", "https://x.y/path") -> its origin. https only, except plain
-/// http for this computer itself (a local install) or when `allow_http_lan` (an office server on the LAN).
+/// An address inside the office network: a private, shared-address (Tailscale and other carrier-grade NAT, 100.64/10)
+/// or unique-local IPv6 address, a `.local` name or a one-word name ("inferazo-server"). Plain http is allowed only to
+/// these. Rakazo and OpenMausBot draw the same line (Dec 2026): most small offices have no certificates, and the
+/// browser already works there over plain http. Other internal names (.lan, .ts.net) are left out: macOS blocks plain
+/// http to them in the window, so the person is told to use the IP address or https.
+pub fn is_office_host(u: &Url) -> bool {
+    match u.host() {
+        Some(url::Host::Ipv4(ip)) => {
+            let [a, b, ..] = ip.octets();
+            ip.is_loopback() || ip.is_private() || (a == 100 && (64..=127).contains(&b))
+        }
+        Some(url::Host::Ipv6(ip)) => ip.is_loopback() || (ip.segments()[0] & 0xfe00) == 0xfc00,
+        Some(url::Host::Domain(d)) => {
+            let d = d.trim_end_matches('.').to_ascii_lowercase();
+            is_loopback(&d) || d.ends_with(".local") || (!d.is_empty() && !d.contains('.'))
+        }
+        None => false,
+    }
+}
+
+/// Plain http to another machine (an office server): it works, but nothing on the way is encrypted.
+pub fn is_office_http(origin: &str) -> bool {
+    Url::parse(origin)
+        .map(|u| u.scheme() == "http" && !u.host_str().map(is_loopback).unwrap_or(false))
+        .unwrap_or(false)
+}
+
+/// What the app says next to such a server.
+pub const OFFICE_HTTP_NOTE: &str = "Office network, not encrypted";
+
+/// A server address as typed ("inferazo.example.com", "https://x.y/path") -> its origin. https, or plain http to this
+/// computer itself (a local install) or to an office network address (is_office_host).
 pub fn normalize_url(raw: &str) -> Result<String, String> {
     let t = raw.trim();
     if t.is_empty() {
@@ -180,8 +210,13 @@ pub fn normalize_url(raw: &str) -> Result<String, String> {
     let host = u.host_str().ok_or("That is not a web address")?.to_string();
     match u.scheme() {
         "https" => {}
-        "http" if is_loopback(&host) => {}
-        "http" => return Err("Use https:// (plain http only works for this computer itself)".into()),
+        "http" if is_loopback(&host) || is_office_host(&u) => {}
+        "http" => {
+            return Err(
+                "Use https://. Plain http works only for an office network address, such as http://192.168.1.20:3000"
+                    .into(),
+            )
+        }
         _ => return Err("The address must start with https://".into()),
     }
     if !u.username().is_empty() || u.password().is_some() {
@@ -277,6 +312,13 @@ pub fn config_path(dir: &Path) -> PathBuf {
 mod tests {
     use super::*;
 
+    /// Without this App Transport Security key the window stays blank on an office http address (0.1.3 build, 22 Dec 2026).
+    #[test]
+    fn office_http_loads_in_the_window() {
+        let plist = include_str!("../Info.plist");
+        assert!(plist.contains("<key>NSAllowsArbitraryLoadsInWebContent</key>\n\t\t<true/>"));
+    }
+
     #[test]
     fn cloud_starts_at_its_start_page() {
         assert_eq!(first_page(ServerKind::Cloud, CLOUD_URL), "https://app.inferazo.com/cloud/start");
@@ -291,7 +333,24 @@ mod tests {
         assert_eq!(normalize_url("https://x.example.com:8443/").unwrap(), "https://x.example.com:8443");
         assert_eq!(normalize_url("http://localhost:3000").unwrap(), "http://localhost:3000");
         assert_eq!(normalize_url("http://127.0.0.1:3000/x").unwrap(), "http://127.0.0.1:3000");
+        // Office network addresses may use plain http; anything public may not.
+        assert_eq!(normalize_url("http://192.168.1.20:3000/ask").unwrap(), "http://192.168.1.20:3000");
+        assert_eq!(normalize_url("http://10.0.0.5").unwrap(), "http://10.0.0.5");
+        assert_eq!(normalize_url("http://172.20.1.1:3400").unwrap(), "http://172.20.1.1:3400");
+        assert_eq!(normalize_url("http://100.101.102.103:3400").unwrap(), "http://100.101.102.103:3400");
+        assert_eq!(normalize_url("http://inferazo.local:3000").unwrap(), "http://inferazo.local:3000");
+        assert_eq!(normalize_url("http://inferazo-server:3000").unwrap(), "http://inferazo-server:3000");
+        assert_eq!(normalize_url("http://[fd12::5]:3000").unwrap(), "http://[fd12::5]:3000");
         assert!(normalize_url("http://office.lan").is_err());
+        assert!(normalize_url("http://box.tail1234.ts.net").is_err());
+        assert!(normalize_url("http://inferazo.example.com").is_err());
+        assert!(normalize_url("http://8.8.8.8").is_err());
+        assert!(normalize_url("http://172.32.0.1").is_err());
+        assert!(normalize_url("http://100.128.0.1").is_err());
+        assert!(normalize_url("http://[2001:db8::1]").is_err());
+        assert!(is_office_http("http://192.168.1.20:3000"));
+        assert!(!is_office_http("http://localhost:3000"));
+        assert!(!is_office_http("https://x.example.com"));
         assert!(normalize_url("ftp://x.example.com").is_err());
         assert!(normalize_url("https://me:pw@x.example.com").is_err());
         assert!(normalize_url("").is_err());
@@ -363,13 +422,13 @@ mod tests {
         let dir = tempfile::tempdir().unwrap();
         let p = config_path(dir.path());
         let mut s = Store::default();
-        s.upsert("Inferazo Cloud", CLOUD_URL, ServerKind::Cloud);
-        s.upsert("Inferazo Cloud", "https://team.example.com", ServerKind::Existing);
+        s.upsert("app.inferazo.com", CLOUD_URL, ServerKind::Cloud);
+        s.upsert("app.inferazo.com", "https://team.example.com", ServerKind::Existing);
         s.save(&p).unwrap();
         let back = Store::load(&p);
-        assert_eq!(back.servers[0].name, "app.inferazo.com");
+        assert_eq!(back.servers[0].name, "Inferazo Cloud");
         // Only the hosted server: a team may have named its own server that way.
-        assert_eq!(back.servers[1].name, "Inferazo Cloud");
+        assert_eq!(back.servers[1].name, "app.inferazo.com");
     }
 
     #[test]

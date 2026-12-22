@@ -52,7 +52,7 @@ export function route(hash: string): { view: View; code?: string } {
 }
 
 export const CHOICES: { kind: Kind; title: string; says: string }[] = [
-  { kind: "cloud", title: "app.inferazo.com", says: "Hosted by us. Nothing to install." },
+  { kind: "cloud", title: "Inferazo Cloud", says: "Hosted by us. Nothing to install." },
   { kind: "local", title: "This computer", says: "Your data stays on this computer." },
   { kind: "existing", title: "Existing server", says: "Connect to a server you or your team already run." },
 ];

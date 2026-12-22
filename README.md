@@ -28,7 +28,7 @@ Scout opens Hacker News on its own computer, with the recording of that run.
 
 | App              | Get it                                                                                                                                                                                                           |
 | ---------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Mac (Apple chip) | [Inferazo_0.1.1_arm64.dmg](https://github.com/inferazo/inferazo/releases/latest/download/Inferazo_0.1.1_arm64.dmg), signed and notarized ([release notes](https://github.com/inferazo/inferazo/releases/latest)) |
+| Mac (Apple chip) | [Inferazo_0.1.3_arm64.dmg](https://github.com/inferazo/inferazo/releases/latest/download/Inferazo_0.1.3_arm64.dmg), signed and notarized ([release notes](https://github.com/inferazo/inferazo/releases/latest)) |
 | Web              | [app.inferazo.com](https://app.inferazo.com), or your own server                                                                                                                                                 |
 | Server images    | `ghcr.io/inferazo/inferazo-stack-*`, public, amd64 and arm64 ([install](docs/self-hosting/install.md))                                                                                                           |
 

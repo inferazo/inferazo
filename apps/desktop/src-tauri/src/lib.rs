@@ -113,7 +113,11 @@ fn open_main_at(app: &AppHandle, shared: &Shared, s: &Server, page: &str) {
     if let Err(e) = app.add_capability(cap) {
         eprintln!("bridge capability: {e}");
     }
-    let title = format!("Inferazo — {}", s.name);
+    let title = if config::is_office_http(&s.url) {
+        format!("Inferazo — {} ({})", s.name, config::OFFICE_HTTP_NOTE.to_lowercase())
+    } else {
+        format!("Inferazo — {}", s.name)
+    };
     if let Some(w) = app.get_webview_window("main") {
         let same = w.url().map(|u| bridge::same_origin(&u, &s.url)).unwrap_or(false);
         if same {
@@ -705,7 +709,20 @@ fn app_state(app: AppHandle, state: S<'_>) -> AppState {
 async fn check_server(url: String, headers: String) -> Result<server_api::CheckResult, String> {
     let u = config::normalize_url(&url)?;
     let h = config::parse_headers(&headers)?;
-    Ok(server_api::check(&u, &h).await)
+    office_headers_guard(&u, &h)?;
+    let mut r = server_api::check(&u, &h).await;
+    if r.ok && config::is_office_http(&u) {
+        r.message = format!("{} {}: use this address only inside the office.", r.message, config::OFFICE_HTTP_NOTE);
+    }
+    Ok(r)
+}
+
+/// Custom headers carry secrets (proxy tokens): never over plain http to another machine.
+fn office_headers_guard(origin: &str, h: &[(String, String)]) -> Result<(), String> {
+    if !h.is_empty() && config::is_office_http(origin) {
+        return Err("Headers are sent only over https://. Leave them out for an office network address.".into());
+    }
+    Ok(())
 }
 
 #[tauri::command]
@@ -719,6 +736,7 @@ async fn add_server(
 ) -> Result<Server, String> {
     let u = config::normalize_url(&url)?;
     let h = config::parse_headers(&headers)?;
+    office_headers_guard(&u, &h)?;
     let check = server_api::check(&u, &h).await;
     if !check.ok {
         return Err(check.message);
@@ -741,6 +759,7 @@ async fn add_server(
 async fn add_server_from_link(app: AppHandle, state: S<'_>, link: String, headers: String) -> Result<Server, String> {
     let p = config::parse_pairing_link(&link)?;
     let h = config::parse_headers(&headers)?;
+    office_headers_guard(&p.app, &h)?;
     let check = server_api::check(&p.app, &h).await;
     if !check.ok {
         return Err(check.message);

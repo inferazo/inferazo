@@ -21,9 +21,9 @@ First run: **Welcome to Inferazo — Choose where Inferazo runs** (copied from R
 
 | Choice          | What happens                                                                                                                                                                                                                                                                                                                                                                                                                           |
 | --------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| app.inferazo.com | `https://app.inferazo.com`; the first time it opens `/cloud/start` (sign up or sign in, workspace, plan). Nothing to install.                                                                                                                                                                                                                                                                                                          |
+| Inferazo Cloud   | `https://app.inferazo.com`; the first time it opens `/cloud/start` (sign up or sign in, workspace, plan). Nothing to install.                                                                                                                                                                                                                                                                                                          |
 | This computer   | v1 finds an Inferazo install (a folder with `infra/docker-compose.onprem.yml`, looked for in `~/inferazo`, `~/inferazo-stack`, `~/Documents/...`, or typed) and starts it with Docker, showing **Starting Inferazo… → Waiting for Inferazo to answer… → Inferazo is ready.** and a **>\_ Technical details** log. It also asks where the bots' desktops run (below). Without Docker it says so and links Docker and the install guide. |
-| Existing server | **Server address** (`https://inferazo.example.com`; plain http only for localhost), optional **Headers** (`Name: value` per line, e.g. Cloudflare Access service-token headers), **Check connection** (reads `GET /api/health`, which now answers `{ok, service: "inferazo", version, mode}`), **Continue**.                                                                                                                           |
+| Existing server | **Server address** (`https://inferazo.example.com`; plain http only for this computer or an office network address such as `http://192.168.1.20:3000`, `*.local` or a one-word name, shown as "Office network, not encrypted"; custom headers need https), optional **Headers** (`Name: value` per line, e.g. Cloudflare Access service-token headers), **Check connection** (reads `GET /api/health`, which now answers `{ok, service: "inferazo", version, mode}`), **Continue**.                                                                                                                           |
 
 Also: **Add server from pairing link** (paste what Settings → Permissions → Network → Connect this computer shows,
 `izp1.…` or the whole `inferazo-connect pair …` command: the link names the server and pairs this computer with it),
@@ -212,7 +212,7 @@ server's Settings → Bot's computer → Desktops opens the app.inferazo.com set
 from the cloud account.
 
 **app.inferazo.com sign-up:** the stable entry is `https://app.inferazo.com/cloud/start` (sign up or sign in, create
-the workspace, then the plan page). The "app.inferazo.com" choice opens it when the server is added; later starts open the root.
+the workspace, then the plan page). The "Inferazo Cloud" choice opens it when the server is added; later starts open the root.
 
 ## Mobile
 

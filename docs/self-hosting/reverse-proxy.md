@@ -4,6 +4,12 @@ For the person who gives the Inferazo server its address and certificate.
 
 ## Why you need a host name and HTTPS
 
+You can skip this at first. Inside the office, browsers and the desktop app (0.1.3 and later) work over plain http at
+the server's office address, such as `http://192.168.1.20:3000`. The desktop app marks such a server "Office network,
+not encrypted" and refuses plain http to public addresses. Set `APP_URL` to that address and `WEB_BIND=0.0.0.0` (or the
+server's office address). Anyone on the office network can read plain-http traffic, so add HTTPS when you can. These
+need it:
+
 - **Passkeys** are tied to the host name in `APP_URL` and need HTTPS. An IP address cannot hold passkeys. Changing
   the host name later makes existing passkeys stop working.
 - **Phone notifications and the installable app** need HTTPS (browsers allow them only on secure pages).
