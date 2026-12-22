@@ -347,7 +347,9 @@ async function startClaimed(
     tenantId: link.tenantId,
     computerId,
     name: String(b.name ?? "Bot computer").slice(0, 80),
-    homeUrl: cleanUrl(b.homeUrl),
+    // Blank until our egress proxy knows this desktop; the page opens below once it does (opened at boot it failed
+    // with ERR_TUNNEL_CONNECTION_FAILED and the recording began on that error page).
+    homeUrl: "about:blank",
     allow: b.open === false ? allow.flatMap((h) => [`https://${h.replace(/^\*\./, "")}`]) : undefined,
     deny: deny.map((h) => h.replace(/^\*\./, "")).slice(0, 500),
     record: b.record === true,
@@ -377,6 +379,9 @@ async function startClaimed(
       types,
       budgetBytes: BUDGET_BYTES,
     }).catch(() => null);
+  const homeUrl = cleanUrl(b.homeUrl);
+  if (homeUrl && homeUrl !== "about:blank" && !maintenance)
+    await (await runner.session(started.containerId)).call("open_url", { url: homeUrl }).catch(() => null);
   await withTenant(db(), link.tenantId, (tx) =>
     tx.insert(cloudDeskRuns).values({
       id,

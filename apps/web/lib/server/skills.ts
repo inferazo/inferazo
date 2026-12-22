@@ -198,7 +198,8 @@ export async function startTeach(ctx: TenantContext, b: { botId?: unknown; start
       tenantId: ctx.tenantId,
       computerId: computer.id,
       name: computer.name,
-      homeUrl: startUrl,
+      // Blank until the egress proxy knows this desktop; the start page opens once it does (below).
+      homeUrl: "about:blank",
       allow: sites.open ? undefined : browserAllow(cs.allow),
       deny: browserDeny(sites.deny),
       home: { volume: home, profile: !saas() },
@@ -213,6 +214,10 @@ export async function startTeach(ctx: TenantContext, b: { botId?: unknown; start
       // A person has the mouse and keyboard the whole time: on an install they may sign in themselves.
       if (!saas()) await egress("PATCH", "/__desk", { ip: started.ip, person: true }).catch(() => null);
     }
+    if (startUrl && startUrl !== "about:blank")
+      await (await deskRunner().session(containerId))
+        .call("open_url", { url: startUrl })
+        .catch((e) => ctx.log.warn("start page not opened", { target_id: id, error: (e as Error).message }));
     if (!saas())
       await restoreSessions(ctx.tenantId, bot, containerId, startUrl).catch((e) =>
         ctx.log.warn("saved logins not restored", { target_id: id, error: (e as Error).message }),

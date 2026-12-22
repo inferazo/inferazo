@@ -687,7 +687,9 @@ async function runSession(ctx: RunCtx, id: string, o: { handle: string; bot: { i
       name: pc?.name ?? "Bot computer",
       policy: deskPolicy(cs, loginHosts),
       here: routed,
-      homeUrl: skill?.startUrl ?? fallbackUrl ?? (demo ? DEMO_HOME : "about:blank"),
+      // A blank page until the egress proxy knows this desktop: the start page opens below, once it is registered.
+      // Opened at boot it failed (ERR_TUNNEL_CONNECTION_FAILED) and every recording began on that error page.
+      homeUrl: "about:blank",
       // the open web: no browser allow-list (the egress proxy decides), only the deny list; a list: the list
       allow: sites.open ? undefined : browserAllow(allow),
       deny: browserDeny(sites.deny),
@@ -708,13 +710,14 @@ async function runSession(ctx: RunCtx, id: string, o: { handle: string; bot: { i
     // Inferazo Connect: browse through the computer of the person who asked, when they connected one and switched
     // "Route Bot's traffic through this computer" on (connect.ts); otherwise the server's own network.
     if (ip) await (await import("./connect")).applyRoute(tenantId, s.startedBy, ip);
-    // The browser opened the start page while it booted, before the egress proxy knew this desktop: that first load
-    // fails (ERR_TUNNEL_CONNECTION_FAILED, seen on the server 21 Dec, the task's recording opened on it). Open it again.
+    // Now that the egress proxy knows this desktop (a cloud desktop's host registered it before answering), open the
+    // start page. Opened at boot, before that, it failed with ERR_TUNNEL_CONNECTION_FAILED (21-22 Dec 2026, every
+    // recording began on the error page).
     const startUrl = skill?.startUrl ?? fallbackUrl ?? (demo ? DEMO_HOME : "about:blank");
-    if (ip && startUrl !== "about:blank")
+    if (startUrl !== "about:blank")
       await (await deskRunner().session(containerId))
         .call("open_url", { url: startUrl })
-        .catch((e) => ctx.log.warn("start page not reopened", { target_id: id, error: (e as Error).message }));
+        .catch((e) => ctx.log.warn("start page not opened", { target_id: id, error: (e as Error).message }));
     poller = startFilesPoller(tenantId, id, containerId, ip, () => steps, actor);
     // Saved sessions (an install, paid plans): put this bot's sign-ins back before the task starts.
     if (await loginsOn(tenantId)) {
